@@ -765,7 +765,7 @@
     "new": "NEW",
     "username": "username",
     "number": "phone number",
-    "hint": "If you rent it, the gift shows here from {days} day(s). The real profile may look slightly different.",
+    "hint": "If you rent it, the gift appears in the «Gifts» tab of your profile. The empty cells stand for your other gifts. This is an approximate view; the real profile may look slightly different.",
     "paid": "✅ Paid from balance"
   },
   "ck": {

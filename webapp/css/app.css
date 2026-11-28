@@ -1279,3 +1279,4 @@ details.alt-way summary:focus { outline: none; }
 .pv-info small { color: #8d96a3; font-size: 12.5px; }
 .pv-new-txt { color: #63c2ff; font-size: 17px; padding: 2px 8px; margin-left: -8px; border-radius: 8px; box-shadow: 0 0 0 2px #ffc24d; width: fit-content; }
 .gift-sheet .gd-actions { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.pv-gift.empty { background: transparent; border: 1.5px dashed #2a3646; }

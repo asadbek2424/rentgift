@@ -1492,7 +1492,6 @@ function profilePreview(g) {
   const user = state.me?.user || {};
   const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username || 'Siz';
   const other = g.category && g.category !== 'gift';
-  const fillers = ['🌹', '🎂', '💝', '🧁', '🎈'];
   const html = `<div class="pv">
       <p class="pv-note">${esc(t('pv.title'))}</p>
       <div class="pv-phone">
@@ -1500,7 +1499,7 @@ function profilePreview(g) {
         ${other ? `<div class="pv-info"><small>${esc(t(g.category === 'username' ? 'pv.username' : 'pv.number'))}</small><b class="pv-new-txt">${esc(g.name)}</b></div>`
           : `<div class="pv-tabs"><span class="a">${esc(t('pv.gifts'))}</span><span>${esc(t('pv.posts'))}</span><span>${esc(t('pv.media'))}</span></div>
         <div class="pv-grid"><div class="pv-gift new">${giftImage(g.image, g.name)}<em>${esc(t('pv.new'))}</em></div>
-          ${fillers.map(e => `<div class="pv-gift">${e}</div>`).join('')}</div>`}
+          ${'<div class="pv-gift empty"></div>'.repeat(5)}</div>`}
       </div>
       <p class="note center">${esc(t('pv.hint', { days: g.min_days }))}</p>
     </div>`;

@@ -765,7 +765,7 @@
     "new": "YANGI",
     "username": "username",
     "number": "telefon raqami",
-    "hint": "Ijaraga olsangiz, gift shu yerda {days} kundan boshlab ko'rinadi. Haqiqiy profil biroz boshqacha bo'lishi mumkin.",
+    "hint": "Ijaraga olsangiz, gift profilingizdagi «Giftlar» bo'limida shunday turadi. Bo'sh kataklar — sizning boshqa giftlaringiz joyi. Bu taxminiy ko'rinish, haqiqiy profil biroz boshqacha bo'lishi mumkin.",
     "paid": "✅ Balansdan to'landi"
   },
   "ck": {
