@@ -121,7 +121,8 @@ class Order(Base):
     tg_wait_started: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     tg_reminded: Mapped[bool] = mapped_column(Boolean, default=False)
     tg_allow_other: Mapped[bool] = mapped_column(Boolean, default=False)   # customer chose to show on another account
-    tg_error: Mapped[str] = mapped_column(String(32), default="")          # last connect problem (shown to admins)
+    tg_error: Mapped[str] = mapped_column(String(32), default="")
+    tg_link_sent: Mapped[str] = mapped_column(String(512), default="")     # last «✅ Tasdiqlash» link sent in the chat          # last connect problem (shown to admins)
     promo_code: Mapped[str] = mapped_column(String(24), default="", index=True)
     discount_uzs: Mapped[int] = mapped_column(BigInteger, default=0)
 

@@ -308,7 +308,11 @@
     "open_app": "Ilovani ochish",
     "tg_reminder": "🎁 «{name}» ijarangiz tayyor, lekin hali Telegram profilingizga chiqarilmadi.\n\nIlovani oching → «Telegramni ulash» → Telegram'da «Tasdiqlash» ni bosing. Bu bir martalik qadam.",
     "tg_wrong_account": "⚠️ «{name}» uchun kirish boshqa akkauntdan ({account}) tasdiqlandi. Ilovani ochib, qaysi akkauntga qo'yishni tanlang.",
-    "tg_limit": "⏳ «{name}»: Fragment cheklovi (soatiga 3 marta). 20 daqiqadan keyin ilovada «Telegramni ulash» ni qayta bosing."
+    "tg_limit": "⏳ «{name}»: Fragment cheklovi (soatiga 3 marta). 20 daqiqadan keyin ilovada «Telegramni ulash» ni qayta bosing.",
+    "tg_confirm": "🔐 <b>Tasdiqlash kerak</b>\n\n<b>{name}</b> ijaraga olindi! U profilingizga qo'yilishi uchun Telegram tasdig'i kerak.\n\n1. Pastdagi «✅ Tasdiqlash» tugmasini bosing\n2. Ochilgan oynada «Log In» (yoki «Confirm») ni bosing\n\nShundan keyin gift o'zi profilingizga chiqadi. Bu bir martalik — keyingi ijaralarda tasdiqlash kerak bo'lmaydi.\nBuyurtma #{id} · havola taxminan 15 daqiqa amal qiladi.",
+    "tg_reminder_link": "⏰ <b>{name}</b> hali profilingizga chiqmadi.\n\n1. Pastdagi «✅ Tasdiqlash» tugmasini bosing\n2. Ochilgan oynada «Log In» (yoki «Confirm») ni bosing\n\nBuyurtma #{id} · yangi havola taxminan 15 daqiqa amal qiladi.",
+    "tg_confirm_btn": "✅ Tasdiqlash",
+    "tg_back_btn": "🔑 Ijaraga qaytish"
   },
   "admin": {
     "only": "Bu buyruq faqat admin uchun.",
@@ -736,5 +740,19 @@
     "rerent": "Yana ijaraga olish",
     "rerent_gone": "Bu gift hozir ijaraga berilmayapti",
     "just_now": "hozirgina"
+  },
+  "fg": {
+    "intro": "1-usul ishlamasa, shu yo'l bilan ulang. Taxminan 2 daqiqa vaqt oladi — rasmlardagi sariq belgilangan tugmalarni ketma-ket bosing.",
+    "s1": "«Fragment'ni ochish» tugmasini bosing. fragment.com sayti ochiladi — yuqori o'ng burchakdagi «Log in» ni bosing.",
+    "s2": "Telegram'dagi telefon raqamingizni kiriting va «NEXT» ni bosing.",
+    "s3": "Telegram'ga xabar keladi — undagi «Confirm» (Tasdiqlash) ni bosing, keyin Fragment saytiga qayting.",
+    "s4": "Fragment saytida yuqori o'ng burchakdagi «Connect TON» tugmasini bosing.",
+    "s5": "QR kodli oyna ochiladi. Uning ostidagi «Copy Link» (havolani nusxalash) tugmasini bosing.",
+    "s5_tip": "Hamyon (Tonkeeper va boshqalar) tanlamang va QR kodni skanerlamang — faqat havolani nusxalang. «Copy Link» ko'rinmasa, oynadagi QR belgisini bosing.",
+    "s6": "Shu yerga qayting, havolani pastdagi maydonga qo'ying va «Yuborish» ni bosing.",
+    "s7": "Tayyor! Gift bir necha soniyada ulanadi. Agar Fragment Telegram'ingizga so'rov yuborsa, «Accept» ni bosing.",
+    "paste": "Qo'yish",
+    "paste_fail": "Avtomatik qo'yib bo'lmadi — maydonni bosib turing va «Вставить / Paste» ni tanlang.",
+    "open_guide": "Qadam-baqadam ko'rsatmani ochish"
   }
 }

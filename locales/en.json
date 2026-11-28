@@ -308,7 +308,11 @@
     "open_app": "Open the app",
     "tg_reminder": "🎁 Your «{name}» rental is ready but not shown on your profile yet.\n\nOpen the app → «Connect Telegram» → tap «Confirm» in Telegram. You only do this once.",
     "tg_wrong_account": "⚠️ For «{name}» the login was confirmed from another account ({account}). Open the app and choose the account.",
-    "tg_limit": "⏳ «{name}»: Fragment limit (3 times an hour). Tap «Connect Telegram» again in 20 minutes."
+    "tg_limit": "⏳ «{name}»: Fragment limit (3 times an hour). Tap «Connect Telegram» again in 20 minutes.",
+    "tg_confirm": "🔐 <b>Confirmation needed</b>\n\n<b>{name}</b> is rented! To put it on your profile, Telegram needs your confirmation.\n\n1. Tap «✅ Confirm» below\n2. In the window that opens, tap «Log In» (or «Confirm»)\n\nThe gift then appears on your profile by itself. It's one time only — next rentals need no confirmation.\nOrder #{id} · the link works for about 15 minutes.",
+    "tg_reminder_link": "⏰ <b>{name}</b> isn't on your profile yet.\n\n1. Tap «✅ Confirm» below\n2. In the window that opens, tap «Log In» (or «Confirm»)\n\nOrder #{id} · the new link works for about 15 minutes.",
+    "tg_confirm_btn": "✅ Confirm",
+    "tg_back_btn": "🔑 Back to the rental"
   },
   "admin": {
     "only": "This command is for admins only.",
@@ -736,5 +740,19 @@
     "rerent": "Rent again",
     "rerent_gone": "This gift is not for rent right now",
     "just_now": "just now"
+  },
+  "fg": {
+    "intro": "If way 1 didn't work, connect this way. It takes about 2 minutes — tap the buttons ringed in yellow in the pictures.",
+    "s1": "Tap «Open Fragment». fragment.com opens — tap «Log in» in the top right corner.",
+    "s2": "Enter your Telegram phone number and tap «NEXT».",
+    "s3": "Telegram sends you a message — tap «Confirm» in it, then go back to the Fragment site.",
+    "s4": "On the Fragment site tap «Connect TON» in the top right corner.",
+    "s5": "A window with a QR code opens. Tap «Copy Link» under it.",
+    "s5_tip": "Don't pick a wallet (Tonkeeper etc.) and don't scan the QR — just copy the link. If you don't see «Copy Link», tap the QR icon in the window.",
+    "s6": "Come back here, paste the link into the field below and tap «Send».",
+    "s7": "Done! The gift connects in a few seconds. If Fragment sends a request to your Telegram, tap «Accept».",
+    "paste": "Paste",
+    "paste_fail": "Couldn't paste automatically — long-press the field and choose «Paste».",
+    "open_guide": "Open the step-by-step guide"
   }
 }

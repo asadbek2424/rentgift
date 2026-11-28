@@ -1057,14 +1057,55 @@ function paymentCard(o) {
     + `<button class="btn ghost mt" id="cancel">${esc(t('pay.cancel'))}</button>`;
 }
 
+// Fragment "Connect TON" way, as a picture guide: every step shows the screen and rings the button to press.
+const RING = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="none" stroke="#ffc24d" stroke-width="2" stroke-dasharray="4 3"/>`;
+const FG_HEAD = (button, w) => `<rect x="1" y="1" width="298" height="128" rx="16" fill="#1a2128" stroke="#2c3742"/>
+  <rect x="12" y="10" width="276" height="18" rx="9" fill="#10161c"/><text x="150" y="23" fill="#8e96a4" font-size="9.5" text-anchor="middle" font-family="Manrope,Arial">🔒 fragment.com</text>
+  <path d="M24 44l7-6 7 6-7 6z" fill="#fff"/><text x="44" y="48" fill="#fff" font-size="11" font-weight="800" letter-spacing="1.5" font-family="Manrope,Arial">FRAGMENT</text>
+  <rect x="${286 - w}" y="35" width="${w}" height="22" rx="11" fill="#248bda"/>
+  <text x="${286 - w / 2}" y="50" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle" font-family="Manrope,Arial">${button}</text>
+  ${RING(286 - w / 2, 46, w / 2 + 9, 17)}`;
+const FG_ART = {
+  1: `<svg class="tg-art" viewBox="0 0 300 130" aria-hidden="true">${FG_HEAD('Log in', 58)}
+    <rect x="24" y="72" width="170" height="10" rx="5" fill="#2c3742"/><rect x="24" y="90" width="120" height="10" rx="5" fill="#2c3742"/>
+    <rect x="24" y="108" width="150" height="10" rx="5" fill="#2c3742"/></svg>`,
+  2: `<svg class="tg-art" viewBox="0 0 300 130" aria-hidden="true"><rect x="1" y="1" width="298" height="128" rx="16" fill="#1a2128" stroke="#2c3742"/>
+    <text x="150" y="26" fill="#fff" font-size="12" font-weight="800" text-anchor="middle" font-family="Manrope,Arial">Log in to Fragment</text>
+    <text x="150" y="42" fill="#8e96a4" font-size="9.5" text-anchor="middle" font-family="Manrope,Arial">Please enter your phone number</text>
+    <rect x="50" y="52" width="200" height="26" rx="8" fill="#10161c" stroke="#248bda"/>
+    <text x="62" y="69" fill="#fff" font-size="11" font-family="Manrope,Arial">+998 90 123 45 67</text>
+    <rect x="100" y="90" width="100" height="26" rx="8" fill="#248bda"/><text x="150" y="107" fill="#fff" font-size="11" font-weight="800" text-anchor="middle" font-family="Manrope,Arial">NEXT</text>
+    ${RING(150, 103, 62, 20)}</svg>`,
+  4: `<svg class="tg-art" viewBox="0 0 300 130" aria-hidden="true">${FG_HEAD('◆ Connect TON', 104)}
+    <rect x="24" y="72" width="170" height="10" rx="5" fill="#2c3742"/><rect x="24" y="90" width="120" height="10" rx="5" fill="#2c3742"/>
+    <rect x="24" y="108" width="150" height="10" rx="5" fill="#2c3742"/></svg>`,
+  5: `<svg class="tg-art" viewBox="0 0 300 150" aria-hidden="true"><rect x="1" y="1" width="298" height="148" rx="16" fill="#1a2128" stroke="#2c3742"/>
+    <text x="150" y="24" fill="#fff" font-size="12" font-weight="800" text-anchor="middle" font-family="Manrope,Arial">Connect your wallet</text>
+    <rect x="112" y="34" width="76" height="76" rx="10" fill="#fff"/>
+    <g fill="#10161c"><rect x="119" y="41" width="18" height="18" rx="3"/><rect x="163" y="41" width="18" height="18" rx="3"/><rect x="119" y="85" width="18" height="18" rx="3"/>
+      <rect x="143" y="45" width="6" height="6"/><rect x="151" y="55" width="6" height="6"/><rect x="143" y="65" width="6" height="6"/><rect x="159" y="67" width="6" height="6"/>
+      <rect x="171" y="77" width="6" height="6"/><rect x="147" y="85" width="6" height="6"/><rect x="163" y="93" width="6" height="6"/><rect x="155" y="77" width="6" height="6"/></g>
+    <rect x="95" y="118" width="110" height="22" rx="11" fill="#2c3742"/><text x="150" y="133" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle" font-family="Manrope,Arial">⧉ Copy Link</text>
+    ${RING(150, 129, 66, 17)}</svg>`,
+};
+
 function linkCard(o, relink = false) {
-  return `<div class="card">
-    <h3 style="margin:0 0 6px;font-size:18px">${esc(t(relink ? 'active.relink' : 'link.title'))}</h3>
-    ${[1, 2, 3, 4].map(n => `<div class="instruction"><div class="n">${n}</div><p>${esc(t(`link.step${n}`))}</p></div>`).join('')}
-    <button class="btn secondary mt" id="open-fragment">${icons.link.replace('<svg', '<svg width="18" height="18"')} ${esc(t('link.open_fragment'))}</button>
-    <textarea class="input mt" id="tc-url" rows="3" placeholder="${esc(t('link.placeholder'))}"></textarea>
-    <button class="btn mt" id="send-link">${esc(t('link.send'))}</button>
-    <p class="note warn">${esc(t('link.note'))}</p></div>`;
+  const step = (n, extra = '') => `<li><div class="fg-n">${n}</div><div class="fg-body"><p>${esc(t(`fg.s${n}`))}</p>${extra}</div></li>`;
+  return `<div class="card fg-card">
+    <h3 style="margin:0 0 4px;font-size:18px">${esc(t(relink ? 'active.relink' : 'link.title'))}</h3>
+    <p class="note" style="margin-top:0">${esc(t('fg.intro'))}</p>
+    <ol class="fg-steps">
+      ${step(1, `${FG_ART[1]}<button class="btn secondary" id="open-fragment">${icons.link.replace('<svg', '<svg width="18" height="18"')} ${esc(t('link.open_fragment'))}</button>`)}
+      ${step(2, FG_ART[2])}
+      ${step(3, TG_CONFIRM_ART)}
+      ${step(4, FG_ART[4])}
+      ${step(5, `${FG_ART[5]}<p class="note warn fg-tip">⚠️ ${esc(t('fg.s5_tip'))}</p>`)}
+      ${step(6, `<div class="fg-paste"><textarea class="input" id="tc-url" rows="3" placeholder="${esc(t('link.placeholder'))}"></textarea>
+        <button class="btn secondary" id="tc-paste">📋 ${esc(t('fg.paste'))}</button></div>
+        <button class="btn mt" id="send-link">${esc(t('link.send'))}</button>
+        <p class="note warn">${esc(t('link.note'))}</p>`)}
+      ${step(7)}
+    </ol></div>`;
 }
 
 function numberCard(o) {
@@ -1115,7 +1156,7 @@ function tgCard(o, again = false) {
 function method2(o, relink = false) {
   return `<div class="card method2 mt"><div class="m2-head"><span class="m2-badge">2</span><b>${esc(t('tgc.method2'))}</b></div>
     <p class="note" style="margin-top:4px">${esc(t('tgc.alt_hint'))}</p>
-    <details class="alt-way"><summary>${esc(t('tgc.alt_title'))}</summary>${linkCard(o, relink)}</details></div>`;
+    <details class="alt-way fg-way"><summary><span>📖 ${esc(t('fg.open_guide'))}</span></summary>${linkCard(o, relink)}</details></div>`;
 }
 
 function bindTg(view, o) {
@@ -1280,6 +1321,13 @@ function bindOrder(view, o) {
   });
   const bindLink = root => {
     $('#open-fragment', root).onclick = () => openLink('https://fragment.com');
+    $('#tc-paste', root)?.addEventListener('click', async () => {
+      try {
+        const text = (await navigator.clipboard.readText()).trim();
+        if (!text) throw new Error('empty');
+        $('#tc-url', root).value = text; haptic();
+      } catch { toast(t('fg.paste_fail'), true); $('#tc-url', root).focus(); }
+    });
     $('#send-link', root).onclick = async e => {
       const url = $('#tc-url', root).value.trim();
       if (!url) return;

@@ -143,7 +143,7 @@ async def _flow():
     order = await svc.submit_link(ctx, 7, order.id, fragment_link())
     assert order.status == "active"
     sent = [k for _, oid, k in ctx.notifier.sent if oid == order.id]
-    assert {"payment_confirmed", "awaiting_link", "displayed"} <= set(sent)
+    assert {"payment_confirmed", "tg_confirm", "displayed"} <= set(sent)     # «✅ Tasdiqlash» link sent to the chat
 
     # the next rental of an already connected customer is displayed automatically
     second = await svc.create_order(ctx, 7, ctx.market.items[9]["nft_address"], 3)
@@ -696,18 +696,21 @@ def test_server_finishes_tg_login_when_app_is_closed():
         market = DemoMarketapp()
         rec = Recorder()
         ctx = AppContext(settings=get_settings(), market=market, rates=RateProvider(), notifier=rec)
-        a = await rented(ctx, market, 21, 7)
-        b = await rented(ctx, market, 22, 8)
-        assert (await svc.tg_connect(ctx, 21, a.id))["status"] == "waiting"      # app opens the link and dies
-        market.tg[svc.customer_id(21)] = 5                                       # customer confirms in Telegram
+        a = await rented(ctx, market, 621, 7)
+        b = await rented(ctx, market, 622, 8)
+        assert (await svc.tg_connect(ctx, 621, a.id))["status"] == "waiting"      # app opens the link and dies
+        market.tg[svc.customer_id(621)] = 5                                       # customer confirms in Telegram
         await svc.worker_tick(ctx)
         assert (await svc.get_order(a.id)).status == "active" and (a.id, "displayed") in rec.sent
+        assert (b.id, "tg_confirm") in rec.sent                                 # link sent right after the rent
+        market.tg[svc.customer_id(622)] = -100                                     # b never taps «Tasdiqlash»
         async with Session() as session:                                          # b never connected for 20 min
-            await session.execute(_update(Order).where(Order.id == b.id).values(rented_at=utcnow() - _td(minutes=20)))
+            await session.execute(_update(Order).where(Order.id == b.id).values(
+                rented_at=utcnow() - _td(minutes=20), tg_wait_started=utcnow() - _td(minutes=25)))
             await session.commit()
         await svc.worker_tick(ctx)
         await svc.worker_tick(ctx)
-        assert rec.sent.count((b.id, "tg_reminder")) == 1
+        assert rec.sent.count((b.id, "tg_reminder_link")) == 1                   # one reminder, with a fresh link
     _a.run(run())
 
 

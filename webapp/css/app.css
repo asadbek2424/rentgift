@@ -1226,3 +1226,21 @@ body.scroll-locked { position: fixed; left: 0; right: 0; width: 100%; overflow: 
   background: rgba(255, 170, 60, .1); color: #ffcf8a; }
 .need-more svg { width: 22px; height: 22px; flex: none; }
 .need-more p { margin: 0; font-weight: 700; font-size: 13.5px; line-height: 1.4; }
+/* Fragment "Connect TON" picture guide */
+.fg-steps { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.fg-steps > li { display: flex; gap: 12px; position: relative; padding-bottom: 14px; }
+.fg-steps > li:not(:last-child)::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 0; width: 2px; background: var(--line, #2c3742); }
+.fg-n { width: 28px; height: 28px; flex: none; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px;
+  background: var(--accent, #2b8cff); color: #fff; position: relative; z-index: 1; }
+.fg-body { flex: 1; min-width: 0; }
+.fg-body > p { margin: 4px 0 8px; line-height: 1.5; font-size: 14px; }
+.fg-body .tg-art { display: block; width: 100%; max-width: 320px; height: auto; margin: 0 0 8px; }
+.fg-body .btn { width: 100%; }
+.fg-tip { margin: 0; font-size: 12.5px; line-height: 1.45; }
+.fg-paste { display: flex; flex-direction: column; gap: 8px; }
+.fg-paste textarea { width: 100%; resize: none; }
+details.fg-way summary { display: flex; justify-content: center; align-items: center; margin: 4px 0 12px; padding: 13px 16px; border-radius: 14px;
+  background: rgba(43, 140, 255, .12); color: var(--accent, #2b8cff); font-weight: 800; outline: none; }
+details.fg-way summary:focus-visible { box-shadow: 0 0 0 2px var(--accent, #2b8cff); }
+details.fg-way[open] summary { margin-bottom: 8px; }
+details.alt-way summary:focus { outline: none; }

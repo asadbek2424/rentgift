@@ -107,6 +107,10 @@ class BotNotifier:
         text = t(lang, f"notify.{key}", **self._params(order, lang, params))
         target = order.parent_id if key == "extended" and order.parent_id else order.id
         rows = [[webapp_button(t(lang, "notify.open"), order=target)]]
+        if key in ("tg_confirm", "tg_reminder_link") and params.get("link"):
+            # Telegram's own login window opens from this button — the customer only taps «Log In»
+            rows = [[InlineKeyboardButton(text=t(lang, "notify.tg_confirm_btn"), url=str(params["link"]))],
+                    [webapp_button(t(lang, "notify.tg_back_btn"), order=target)]]
         if key == "expiring":
             rows.insert(0, [webapp_button(t(lang, "ext.btn"), order=order.id, extend=1)])
         keyboard = markup(*rows)

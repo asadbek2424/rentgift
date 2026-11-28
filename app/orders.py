@@ -656,6 +656,8 @@ async def watch_tg_logins(ctx: AppContext, now) -> None:
                     if exc.code == "display_limit":
                         await ctx.notifier.user(order, "tg_limit")
                 continue
+            elif response.get("link") and response.get("link") != order.tg_link_sent and order.tg_link_sent:
+                await _send_tg_link(ctx, order, str(response["link"]))     # Telegram gave a new link (status refresh)
         elif started and now - started >= TG_WAIT:
             async with Session() as session:
                 await session.execute(update(Order).where(Order.id == order.id).values(tg_wait_started=None))
@@ -665,7 +667,39 @@ async def watch_tg_logins(ctx: AppContext, now) -> None:
             async with Session() as session:
                 await session.execute(update(Order).where(Order.id == order.id).values(tg_reminded=True))
                 await session.commit()
-            await ctx.notifier.user(order, "tg_reminder")
+            await send_tg_confirm(ctx, order, reminder=True)     # a fresh «✅ Tasdiqlash» link
+
+
+async def _send_tg_link(ctx: AppContext, order: Order, link: str, reminder: bool = False) -> None:
+    async with Session() as session:
+        await session.execute(update(Order).where(Order.id == order.id).values(tg_link_sent=link[:512]))
+        await session.commit()
+    await ctx.notifier.user(order, "tg_reminder_link" if reminder else "tg_confirm", link=link)
+
+
+async def send_tg_confirm(ctx: AppContext, order: Order, reminder: bool = False) -> None:
+    """Rented gift waiting for the customer's Telegram: start the login on the server and send the confirmation
+    link to the chat as a «✅ Tasdiqlash» button. Tapping it opens Telegram's own «Log in to fragment.com» window;
+    after «Log In» the worker (watch_tg_logins) shows the gift on the profile — no Mini App needed."""
+    if (order.category or "gift") != "gift":
+        await ctx.notifier.user(order, "awaiting_link")
+        return
+    try:
+        result = await tg_connect(ctx, order.user_id, order.id)
+    except ServiceError as exc:
+        log.info("Server-side Telegram connect for order %s failed: %s", order.id, exc.code)
+        await ctx.notifier.user(order, "tg_reminder" if reminder else "awaiting_link")
+        return
+    status = result.get("status")
+    if status == "displayed":
+        return                                   # already connected: display_gift told the customer
+    if status == "wrong_account":
+        await ctx.notifier.user(order, "tg_wrong_account", account=result.get("account") or "")
+        return
+    if result.get("link"):
+        await _send_tg_link(ctx, order, str(result["link"]), reminder)
+    else:
+        await ctx.notifier.user(order, "tg_reminder" if reminder else "awaiting_link")
 
 
 async def login_code(ctx: AppContext, user_id: int, order_id: int) -> dict:
@@ -794,7 +828,7 @@ async def retry(ctx: AppContext, order_id: int, admin_id: int) -> Order:
     target = S.AWAITING_LINK if order.rented_at else S.PAID
     order = await _transition(order_id, {S.FAILED}, target, f"admin:{admin_id}", error="")
     if target == S.AWAITING_LINK:
-        await ctx.notifier.user(order, "awaiting_link")
+        await send_tg_confirm(ctx, order)
     return order
 
 
@@ -943,7 +977,7 @@ async def _confirm_chain(ctx: AppContext, order: Order, item: dict, now: datetim
             return True
         except ServiceError as exc:
             log.info("Auto display of order %s failed: %s", order.id, exc.code)
-    await ctx.notifier.user(order, "awaiting_link")
+    await send_tg_confirm(ctx, order)
     return True
 
 
