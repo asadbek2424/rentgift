@@ -1495,7 +1495,8 @@ function profilePreview(g) {
   const html = `<div class="pv">
       <p class="pv-note">${esc(t('pv.title'))}</p>
       <div class="pv-phone">
-        <div class="pv-hero"><div class="pv-ava">${avatarHtml(user)}</div><h3>${esc(name)}</h3><span>${esc(t('pv.online'))}</span></div>
+        <div class="pv-hero" id="pv-hero">${other ? '' : '<div class="pv-pattern" id="pv-pattern"></div>'}<div class="pv-ava">${avatarHtml(user)}</div>
+          <h3>${esc(name)}${other ? '' : `<span class="pv-status">${giftImage(g.image, g.name)}</span>`}</h3><span>${esc(t('pv.online'))}</span></div>
         ${other ? `<div class="pv-info"><small>${esc(t(g.category === 'username' ? 'pv.username' : 'pv.number'))}</small><b class="pv-new-txt">${esc(g.name)}</b></div>`
           : `<div class="pv-tabs"><span class="a">${esc(t('pv.gifts'))}</span><span>${esc(t('pv.posts'))}</span><span>${esc(t('pv.media'))}</span></div>
         <div class="pv-grid"><div class="pv-gift new">${giftImage(g.image, g.name)}<em>${esc(t('pv.new'))}</em></div>
@@ -1503,7 +1504,27 @@ function profilePreview(g) {
       </div>
       <p class="note center">${esc(t('pv.hint', { days: g.min_days }))}</p>
     </div>`;
-  openSheet(html);
+  openSheet(html, sheet => { if (!other) wearGift(sheet, g); });
+}
+
+// The gift «worn» on the profile, like Telegram draws it: the backdrop colours behind the photo and the
+// gift's symbol repeated in rings around it (fading outwards).
+function wearGift(sheet, g) {
+  const hero = $('#pv-hero', sheet), layer = $('#pv-pattern', sheet);
+  const paint = colors => {
+    const c = Array.isArray(colors) && colors[0] ? colors : guessBackdrop(g.backdrop || g.name);
+    hero.style.background = `radial-gradient(circle at 50% 34%, ${c[0]} 0%, ${c[1] || c[0]} 75%)`;
+  };
+  paint(null);
+  api.traits(g.address).then(r => paint(r.backdrop_colors)).catch(() => {});
+  if (!g.symbol || !g.collection) return;
+  const src = `${GIFT_CDN}/patterns/${encodeURIComponent(giftName(g.collection))}/png/${encodeURIComponent(g.symbol)}.png`;
+  const rings = [[66, 8, 0, 21, .34], [104, 12, 15, 18, .22], [142, 16, 0, 15, .12]];   // radius, count, offset°, size, opacity
+  layer.innerHTML = rings.map(([r, n, off, size, op]) => Array.from({ length: n }, (_, i) => {
+    const a = (off + (360 / n) * i) * Math.PI / 180;
+    return `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" style="left:calc(50% + ${(Math.cos(a) * r * 1.25).toFixed(1)}px);top:${(68 + Math.sin(a) * r * .8).toFixed(1)}px;width:${size}px;height:${size}px;opacity:${op}">`;
+  }).join('')).join('');
+  layer.querySelector('img')?.addEventListener('error', () => { layer.innerHTML = ''; }, { once: true });
 }
 
 // ------------------------------------------------------------------ 🛒 rent everything selected in the cart
