@@ -977,3 +977,23 @@ def test_sellable_gift_sold_during_rent_refunds_customer():
         assert ("user", order.id, "sold_refund") in ctx.notifier.sent
 
     asyncio.run(scenario())
+
+
+def test_funnel_counts_each_customer_once_per_step():
+    from app import orders as svc
+    from app.db import init_db, track
+    from app.panel import funnel
+
+    async def scenario():
+        await init_db()
+        before = {s["key"]: s["users"] for s in (await funnel(30, None))["steps"]}
+        await svc.upsert_user(901, "F")
+        for _ in range(3):
+            await track(901, "open")                   # opened three times today → one customer
+        await track(901, "view")
+        after = {s["key"]: s for s in (await funnel(30, None))["steps"]}
+        assert after["open"]["users"] == before["open"] + 1
+        assert after["view"]["users"] == before["view"] + 1
+        assert all(0 <= s["of_prev"] for s in after.values())
+
+    asyncio.run(scenario())

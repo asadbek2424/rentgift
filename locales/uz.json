@@ -754,5 +754,30 @@
     "paste": "Qo'yish",
     "paste_fail": "Avtomatik qo'yib bo'lmadi — maydonni bosib turing va «Вставить / Paste» ni tanlang.",
     "open_guide": "Qadam-baqadam ko'rsatmani ochish"
+  },
+  "pv": {
+    "btn": "Ko'rish",
+    "title": "Taxminiy ko'rinish: gift profilingizda shunday turadi",
+    "online": "online",
+    "gifts": "Giftlar",
+    "posts": "Postlar",
+    "media": "Media",
+    "new": "YANGI",
+    "username": "username",
+    "number": "telefon raqami",
+    "hint": "Ijaraga olsangiz, gift shu yerda {days} kundan boshlab ko'rinadi. Haqiqiy profil biroz boshqacha bo'lishi mumkin.",
+    "paid": "✅ Balansdan to'landi"
+  },
+  "ck": {
+    "title": "{n} ta gift ijaraga",
+    "hint": "Muddatni tanlang — har bir gift uchun o'z cheklovi ichida qo'yiladi.",
+    "adjusted": "gift cheklovi",
+    "total": "Jami",
+    "pay": "Balansdan to'lash — {n} ta, {amount}",
+    "progress": "Ijaraga olinmoqda… {i}/{n}",
+    "partial": "{done} / {n} ta gift ijaraga olindi. Qolganlari:",
+    "done": "✅ {n} ta gift ijaraga olindi! Inventarda ko'rasiz.",
+    "rent_selected": "Tanlanganlarni ijaraga olish ({n})",
+    "select_first": "Ijaraga olish uchun giftlarni belgilang"
   }
 }

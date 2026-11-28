@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 import base64
 import io
 import json
@@ -193,6 +194,8 @@ def _raw(address: str) -> str:
 async def me(user: CurrentUser = Depends(current_user)):
     ctx = get_context()
     s = ctx.settings
+    from .db import track
+    await track(user.id, "open")                      # funnel step 1: the Mini App was opened
     async with Session() as session:
         rentals = (await session.execute(select(func.count(Order.id)).where(
             Order.user_id == user.id, Order.status.in_({S.ACTIVE, S.EXPIRED, S.AWAITING_LINK})))).scalar_one()
@@ -419,6 +422,18 @@ async def gifts(collections: str | None = None, collection: str | None = None, s
     cards = [c for c in cards if c["rentable"]]          # e.g. listings that allow only 1–2 days
     return {"items": cards, "cursor": _encode_cursor(state) if more else None,
             "priced": config is not None}
+
+
+class TrackBody(BaseModel):
+    kind: str = Field(pattern="^(view)$")
+
+
+@router.post("/track")
+async def track_step(body: TrackBody, user: CurrentUser = Depends(current_user)):
+    """Funnel step 2: a gift card was opened."""
+    from .db import track
+    await track(user.id, body.kind)
+    return {"ok": True}
 
 
 @router.get("/gifts/{address}")

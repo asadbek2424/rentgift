@@ -34,6 +34,7 @@ export const api = {
   gifts: (params = {}) => request('GET', '/api/gifts?' + new URLSearchParams(Object.entries(params).filter(([, v]) => v))),
   gift: address => request('GET', `/api/gifts/${encodeURIComponent(address)}`),
   traits: address => request('GET', `/api/gifts/${encodeURIComponent(address)}/traits`),
+  track: kind => request('POST', '/api/track', { kind }).catch(() => null),
   quote: (nft, days) => request('GET', `/api/quote?${new URLSearchParams({ nft, days })}`),
   createOrder: (nft_address, days, promo = '') => request('POST', '/api/orders', { nft_address, days, promo }),
   promoCheck: (code, nft_address, days) => request('POST', '/api/promo/check', { code, nft_address, days }),

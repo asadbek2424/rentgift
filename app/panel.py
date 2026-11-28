@@ -642,6 +642,44 @@ async def analytics(days: int = 30, admin: CurrentUser = Depends(owner_user)):
     return {"days": days, "items": items, "total": total}
 
 
+@router.get("/funnel")
+async def funnel(days: int = 30, admin: CurrentUser = Depends(owner_user)):
+    """Where customers drop off: opened the app → opened a gift → created an order → paid → gift on the profile.
+    Every step counts distinct customers in the period."""
+    from .db import FunnelEvent
+    since = datetime.now(timezone.utc) - timedelta(days=days if days > 0 else 3650)
+    day = since.strftime("%Y-%m-%d")
+    async with Session() as session:
+        async def users(stmt) -> int:
+            return int((await session.execute(stmt)).scalar_one() or 0)
+        ev = lambda kind: select(func.count(func.distinct(FunnelEvent.user_id))).where(
+            FunnelEvent.kind == kind, FunnelEvent.day >= day)
+        rent = lambda *cond: select(func.count(func.distinct(Order.user_id))).where(
+            Order.kind == "rent", Order.created_at >= since, *cond)
+        opened = await users(ev("open"))
+        viewed = await users(ev("view"))
+        ordered = await users(rent())
+        paid = await users(rent(Order.paid_at.is_not(None)))
+        rented = await users(rent(Order.rented_at.is_not(None)))
+        shown = await users(rent(or_(Order.connected_at.is_not(None),
+                                     (Order.category == "number") & Order.rented_at.is_not(None))))
+        stuck = int((await session.execute(select(func.count(Order.id)).where(
+            Order.kind == "rent", Order.status == S.AWAITING_LINK, Order.created_at >= since))).scalar_one() or 0)
+    steps = [
+        {"key": "open", "label": "Ilovani ochdi", "users": opened},
+        {"key": "view", "label": "Giftni ko'rdi", "users": viewed},
+        {"key": "order", "label": "Buyurtma qildi", "users": ordered},
+        {"key": "paid", "label": "To'ladi", "users": paid},
+        {"key": "rented", "label": "Ijaraga olindi", "users": rented},
+        {"key": "shown", "label": "Profilga chiqdi", "users": shown},
+    ]
+    for i, st in enumerate(steps):
+        prev = steps[i - 1]["users"] if i else st["users"]
+        st["of_prev"] = round(st["users"] * 100 / prev, 1) if prev else 0
+        st["of_first"] = round(st["users"] * 100 / steps[0]["users"], 1) if steps[0]["users"] else 0
+    return {"days": days, "steps": steps, "stuck_connect": stuck}
+
+
 # ---------------------------------------------------------------------------- CSV export (owner)
 def _csv(rows: list[list]) -> str:
     import csv

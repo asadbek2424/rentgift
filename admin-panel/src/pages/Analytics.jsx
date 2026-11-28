@@ -7,6 +7,49 @@ import { useApi, getApiBase, getSession, ApiError } from '../data/api.js';
 
 const PERIODS = [{ value: 7, label: '7 kun' }, { value: 30, label: '30 kun' }, { value: 90, label: '90 kun' }, { value: 0, label: 'Hammasi' }];
 const CAT = { gift: 'Gift', username: 'Username', number: 'Raqam' };
+const FUNNEL_HINT = {
+  view: 'Ilovani ochib, birorta giftni ham bosmaganlar — katalog yoki narxlar qiziqtirmagan',
+  order: "Giftni ko'rib, buyurtma qilmaganlar — narx yoki muddat to'g'ri kelmagan",
+  paid: "Buyurtma qilib, to'lamaganlar — to'lov qiyin yoki balans yetmagan",
+  rented: "To'lab, ijara hali bajarilmaganlar — Marketapp/hamyonni tekshiring",
+  shown: "Ijara bo'lib, profilga ulamaganlar — Telegram tasdiqlash qadamida qolgan",
+};
+
+function Funnel({ days }) {
+  const { data } = useApi(`/funnel?days=${days}`);
+  if (!data) return null;
+  const top = Math.max(1, data.steps[0].users);
+  const worst = data.steps.slice(1).reduce((w, st) => (!w || st.of_prev < w.of_prev ? st : w), null);
+  return (
+    <Card className="mt-5 p-5">
+      <CardHeader title="Konversiya voronkasi" subtitle="Har bir qadamga yetib kelgan mijozlar soni (takrorlanmas). Qaysi qadamda ko'proq odam ketib qolayotganini ko'rsatadi" />
+      <div className="space-y-2.5">
+        {data.steps.map((st, i) => (
+          <div key={st.key}>
+            <div className="mb-1 flex items-baseline justify-between text-sm">
+              <span className="font-semibold">{i + 1}. {st.label}</span>
+              <span><b>{fmt(st.users)}</b>{i > 0 && <span className={`ml-2 text-xs font-semibold ${st.of_prev < 50 ? 'text-rose-600' : 'text-slate-500'}`}>{st.of_prev}% oldingidan</span>}</span>
+            </div>
+            <div className="h-7 overflow-hidden rounded-lg bg-slate-100">
+              <div className="h-full rounded-lg bg-gradient-to-r from-sky-500 to-indigo-500 transition-all" style={{ width: `${Math.max(1.5, (st.users * 100) / top)}%` }} />
+            </div>
+          </div>
+        ))}
+      </div>
+      {worst && worst.users < data.steps[data.steps.indexOf(worst) - 1].users && (
+        <div className="mt-4 rounded-xl bg-amber-50 p-3 text-sm text-amber-800">
+          <b>Eng ko'p yo'qotish: «{worst.label}» qadami</b> — oldingi qadamdagilarning faqat {worst.of_prev}% i o'tgan. {FUNNEL_HINT[worst.key]}
+        </div>
+      )}
+      {data.stuck_connect > 0 && (
+        <div className="mt-3 rounded-xl bg-rose-50 p-3 text-sm text-rose-700">
+          Hozir <b>{fmt(data.stuck_connect)}</b> ta ijara profilga ulanmay turibdi — «Ulanish muammolari» sahifasidan eslatma yuboring.
+        </div>
+      )}
+      <p className="mt-3 text-xs text-slate-500">«Ilovani ochdi» va «Giftni ko'rdi» shu yangilanishdan keyin hisoblana boshlaydi; buyurtma qadamlari eski ma'lumotdan ham olinadi.</p>
+    </Card>
+  );
+}
 
 async function download(kind, days) {
   const res = await fetch(`${getApiBase()}/api/panel/export/${kind}?days=${days}`, { headers: { Authorization: `Bearer ${getSession()}` } });
@@ -33,7 +76,9 @@ export default function Analytics() {
       <PageHeader title="Kolleksiyalar tahlili" subtitle="Qaysi kolleksiya ko'proq foyda keltiryapti — tushum, tannarx va sof foyda"
         actions={<Tabs value={days} onChange={setDays} items={PERIODS} />} />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <Funnel days={days} />
+
+      <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard icon={Wallet} tone="emerald" title="Tushum" value={som(total.revenue)} hint={`${fmt(total.orders)} ijara · ${fmt(total.extensions)} uzaytirish`} />
         <StatCard icon={TrendingUp} tone="amber" title="Sof foyda" value={som(total.profit)} hint={total.discount ? `Promo chegirmalar: ${som(total.discount)}` : 'Tushum − Marketapp tannarxi'} />
         <StatCard icon={Percent} tone="sky" title="O'rtacha marja" value={`${total.margin}%`} hint="Foyda / tushum" />

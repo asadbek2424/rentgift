@@ -754,5 +754,30 @@
     "paste": "Paste",
     "paste_fail": "Couldn't paste automatically — long-press the field and choose «Paste».",
     "open_guide": "Open the step-by-step guide"
+  },
+  "pv": {
+    "btn": "Preview",
+    "title": "Approximate view: this is how the gift looks on your profile",
+    "online": "online",
+    "gifts": "Gifts",
+    "posts": "Posts",
+    "media": "Media",
+    "new": "NEW",
+    "username": "username",
+    "number": "phone number",
+    "hint": "If you rent it, the gift shows here from {days} day(s). The real profile may look slightly different.",
+    "paid": "✅ Paid from balance"
+  },
+  "ck": {
+    "title": "Rent {n} gifts",
+    "hint": "Pick the period — each gift gets it within its own limits.",
+    "adjusted": "gift limit",
+    "total": "Total",
+    "pay": "Pay from balance — {n}, {amount}",
+    "progress": "Renting… {i}/{n}",
+    "partial": "{done} of {n} rented. Not done:",
+    "done": "✅ {n} gifts rented! See them in the inventory.",
+    "rent_selected": "Rent selected ({n})",
+    "select_first": "Select gifts to rent"
   }
 }

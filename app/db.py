@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 from datetime import datetime, timezone
 
-from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, String, Text, func, select
+from sqlalchemy import BigInteger, Boolean, DateTime, ForeignKey, Integer, String, Text, UniqueConstraint, func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
@@ -276,6 +276,37 @@ class Favorite(Base):
     price_nano: Mapped[str] = mapped_column(String(40), default="")        # per-day price when liked
     alert_price_nano: Mapped[str] = mapped_column(String(40), default="")  # price of the last alert (no repeats)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class FunnelEvent(Base):
+    """Conversion funnel: one row per user, step and day (app opened, gift viewed). Orders give the later steps."""
+    __tablename__ = "funnel_events"
+    __table_args__ = (UniqueConstraint("user_id", "kind", "day", name="uq_funnel_user_kind_day"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    kind: Mapped[str] = mapped_column(String(12), index=True)          # open | view
+    day: Mapped[str] = mapped_column(String(10), index=True)           # YYYY-MM-DD (UTC)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+async def track(user_id: int, kind: str) -> None:
+    """Record a funnel step once per user and day; never fails the request that triggered it."""
+    from sqlalchemy.exc import IntegrityError
+    day = utcnow().strftime("%Y-%m-%d")
+    try:
+        async with Session() as session:
+            exists = (await session.execute(select(FunnelEvent.id).where(
+                FunnelEvent.user_id == user_id, FunnelEvent.kind == kind, FunnelEvent.day == day))).first()
+            if exists:
+                return
+            session.add(FunnelEvent(user_id=user_id, kind=kind, day=day))
+            await session.commit()
+    except IntegrityError:
+        pass
+    except Exception:  # noqa: BLE001 - analytics must never break the app
+        import logging
+        logging.getLogger(__name__).warning("funnel track failed", exc_info=True)
 
 
 class Setting(Base):

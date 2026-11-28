@@ -819,6 +819,7 @@ function giftSheet(g) {
         <button id="gd-share">${flat.share}<span>${esc(t('ui.share'))}</span></button>
         <button id="gd-cart" class="${inCart(g.address) ? 'on' : ''}">${flat.basket}<span>${esc(t(inCart(g.address) ? 'ui.in_cart' : 'ui.to_cart'))}</span></button>
         ${other ? '' : `<button id="gd-fav" class="fav ${isFav(g.address) ? 'on' : ''}">${icons.heart}<span>${esc(t('x.favorites'))}</span></button>`}
+        <button id="gd-preview">${flat.eye || icons.eye || icons.user}<span>${esc(t('pv.btn'))}</span></button>
       </div>
     </div>
     <div class="card" style="padding:14px">
@@ -830,8 +831,10 @@ function giftSheet(g) {
     ${g.sellable ? `<p class="note center sellable-note">${esc(t('gift.sellable'))}</p>` : ''}
     <p class="note center">${esc(other ? t('catalog.other_hint') : t('gift.how'))}</p>
     <div class="sticky-cta"><button class="btn" id="rent">${esc(t('gift.rent'))}</button></div>`;
+  api.track('view');                      // conversion funnel: a gift was opened
   openSheet(html, (sheet, close) => {
     sheet.classList.add('gift-sheet');
+    $('#gd-preview', sheet).onclick = () => { haptic(); profilePreview(g); };
     // rarity of each trait in the collection (Marketapp collection attributes, cached on the server)
     const hero = $('.gift-hero', sheet);
     if (attrs.length && !other) {
@@ -929,6 +932,11 @@ function giftSheet(g) {
           }
         }
         const order = await api.createOrder(g.address, days, promo?.code || '');
+        // one tap: the balance covers it, so pay right away instead of a second «Balansdan to'lash» tap
+        if (total != null && Number(state.me?.user?.balance_uzs || 0) >= total) {
+          try { await api.payBalance(order.id); state.me = await api.me().catch(() => state.me); toast(t('pv.paid')); }
+          catch { /* the order page still offers every way to pay */ }
+        }
         haptic('medium'); close(); state.orders = null; openOrder(order.id);
       } catch (err) { toast(errText(err), true); e.target.disabled = false; }
     };
@@ -1479,6 +1487,88 @@ async function inventoryView(view) {
   state.timers.push(setInterval(tick, 30000));
 }
 
+// ------------------------------------------------------------------ 👁 how the gift looks on a Telegram profile
+function profilePreview(g) {
+  const user = state.me?.user || {};
+  const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username || 'Siz';
+  const other = g.category && g.category !== 'gift';
+  const fillers = ['🌹', '🎂', '💝', '🧁', '🎈'];
+  const html = `<div class="pv">
+      <p class="pv-note">${esc(t('pv.title'))}</p>
+      <div class="pv-phone">
+        <div class="pv-hero"><div class="pv-ava">${avatarHtml(user)}</div><h3>${esc(name)}</h3><span>${esc(t('pv.online'))}</span></div>
+        ${other ? `<div class="pv-info"><small>${esc(t(g.category === 'username' ? 'pv.username' : 'pv.number'))}</small><b class="pv-new-txt">${esc(g.name)}</b></div>`
+          : `<div class="pv-tabs"><span class="a">${esc(t('pv.gifts'))}</span><span>${esc(t('pv.posts'))}</span><span>${esc(t('pv.media'))}</span></div>
+        <div class="pv-grid"><div class="pv-gift new">${giftImage(g.image, g.name)}<em>${esc(t('pv.new'))}</em></div>
+          ${fillers.map(e => `<div class="pv-gift">${e}</div>`).join('')}</div>`}
+      </div>
+      <p class="note center">${esc(t('pv.hint', { days: g.min_days }))}</p>
+    </div>`;
+  openSheet(html);
+}
+
+// ------------------------------------------------------------------ 🛒 rent everything selected in the cart
+function cartCheckout(items) {
+  // start at the longest minimum among the chosen gifts, so nothing gets silently stretched
+  let days = Math.max(1, ...items.map(g => Number(g.min_days) || 1));
+  const quick = [...new Set([1, 3, 7, 14, 30, days])].sort((a, b) => a - b);
+  const html = `<h3 style="margin:0 0 4px">${esc(t('ck.title', { n: items.length }))}</h3>
+    <p class="note" style="margin-top:0">${esc(t('ck.hint'))}</p>
+    <div class="chips" id="ck-days"></div>
+    <div class="card ck-list" id="ck-list"></div>
+    <div class="kv mt"><span>${esc(t('stars.your_balance'))}</span><b id="ck-bal">${money(Number(state.me?.user?.balance_uzs || 0))}</b></div>
+    <div class="sticky-cta"><button class="btn" id="ck-go" disabled>…</button></div>`;
+  openSheet(html, (sheet, close) => {
+    let quotes = [], seq = 0;
+    const draw = async () => {
+      $('#ck-days', sheet).innerHTML = quick.map(d => `<button class="chip ${d === days ? 'active' : ''}" data-d="${d}">${d} ${esc(t('common.days'))}</button>`).join('');
+      sheet.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { days = Number(b.dataset.d); haptic(); draw(); });
+      const mine = ++seq;
+      $('#ck-go', sheet).disabled = true;
+      $('#ck-list', sheet).innerHTML = items.map(() => '<div class="skeleton" style="height:52px;margin:6px 0"></div>').join('');
+      quotes = await Promise.all(items.map(async g => {
+        const d = Math.max(g.min_days || 1, Math.min(g.max_days || days, days));
+        try { const q = await api.quote(g.address, d); return { g, d, amount: q.amount_uzs }; }
+        catch (e) { return { g, d, error: errText(e) }; }
+      }));
+      if (mine !== seq) return;
+      const ok = quotes.filter(q => !q.error);
+      const total = ok.reduce((s, q) => s + q.amount, 0);
+      $('#ck-list', sheet).innerHTML = quotes.map(q => `<div class="ck-row ${q.error ? 'bad' : ''}">
+          <div class="thumb">${q.g.category && q.g.category !== 'gift' ? nameTile(q.g) : giftImage(q.g.image, q.g.name)}</div>
+          <div class="grow"><b>${esc(q.g.collection || q.g.name)}</b><small>${esc(q.error || `${q.g.number ? `#${q.g.number} · ` : ''}${q.d} ${t('common.days')}${q.d !== days ? ` (${t('ck.adjusted')})` : ''}`)}</small></div>
+          <b>${q.error ? '—' : money(q.amount)}</b></div>`).join('')
+        + `<div class="ck-total"><span>${esc(t('ck.total'))}</span><b>${money(total)}</b></div>`;
+      const go = $('#ck-go', sheet);
+      go.textContent = t('ck.pay', { n: ok.length, amount: money(total) });
+      go.disabled = !ok.length;
+      go.onclick = async () => {
+        go.disabled = true;
+        const bal = Number((await api.balance().catch(() => null))?.balance_uzs ?? state.me?.user?.balance_uzs ?? 0);
+        if (bal < total) {
+          haptic('heavy'); close();
+          toast(t('wallet.need_more', { amount: money(total - bal) }), true);
+          openView('balance', { need: total - bal });
+          return;
+        }
+        let done = 0; const failed = [];
+        for (const q of ok) {
+          go.textContent = t('ck.progress', { i: done + failed.length + 1, n: ok.length });
+          try { const o = await api.createOrder(q.g.address, q.d); await api.payBalance(o.id); done++;
+            state.cart = state.cart.filter(x => x.address !== q.g.address); state.cartSel.delete(q.g.address); }
+          catch (e) { failed.push(`${q.g.name}: ${errText(e)}`); }
+        }
+        saveCart(); state.me = await api.me().catch(() => state.me); state.orders = null;
+        haptic('medium'); close();
+        if (failed.length) toast(t('ck.partial', { done, n: ok.length }) + '\n' + failed.join('\n'), true);
+        else toast(t('ck.done', { n: done }));
+        state.invSeg = 'gifts'; switchTab('rentals');
+      };
+    };
+    draw();
+  });
+}
+
 // ------------------------------------------------------------------ cart — Tower "Cart" screen
 function cartView(view) {
   const draw = () => {
@@ -1513,6 +1603,9 @@ function cartView(view) {
     view.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
       const g = giftBy(state.cart, b.dataset.open); if (g) giftSheet(g);
     });
+    const chosen = state.cart.filter(g => sel.has(g.address));
+    view.insertAdjacentHTML('beforeend', `<div class="sticky-cta cart-cta"><button class="btn" id="c-rent" ${chosen.length ? '' : 'disabled'}>${esc(chosen.length ? t('ck.rent_selected', { n: chosen.length }) : t('ck.select_first'))}</button></div>`);
+    $('#c-rent', view).onclick = () => { haptic(); cartCheckout(chosen); };
   };
   draw();
 }
