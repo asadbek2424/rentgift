@@ -1280,13 +1280,15 @@ details.alt-way summary:focus { outline: none; }
 .pv-new-txt { color: #63c2ff; font-size: 17px; padding: 2px 8px; margin-left: -8px; border-radius: 8px; box-shadow: 0 0 0 2px #ffc24d; width: fit-content; }
 .gift-sheet .gd-actions { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; }
 .pv-gift.empty { background: transparent; border: 1.5px dashed #2a3646; }
-/* gift «worn» on the previewed profile */
-.pv-hero { position: relative; overflow: hidden; transition: background .4s; }
-.pv-pattern { position: absolute; inset: 0; pointer-events: none; }
-.pv-pattern img { position: absolute; transform: translate(-50%, -50%); filter: brightness(0) saturate(100%); mix-blend-mode: multiply; }
-.pv-hero .pv-ava, .pv-hero h3, .pv-hero > span { position: relative; z-index: 1; }
-.pv-hero h3 { display: inline-flex; align-items: center; gap: 6px; }
-.pv-status { width: 24px; height: 24px; flex: none; display: inline-block; border-radius: 6px; overflow: hidden; }
-.pv-status > * { width: 100%; height: 100%; }
-.pv-status .ph svg { width: 14px; height: 14px; }
-.pv-hero > span { color: rgba(255, 255, 255, .75); }
+/* gift floating next to the photo on the previewed profile */
+.pv-hero { background: #1c2733; }
+.pv-ava { position: relative; }
+.pv-float { position: absolute; left: -46px; top: -6px; width: 40px; height: 40px; z-index: 2;
+  animation: pv-in .9s cubic-bezier(.2, .9, .3, 1.2) both, pv-drift 4.2s ease-in-out .9s infinite; }
+.pv-float > :not(.pv-glow) { position: relative; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .18); }
+.pv-float .ph svg { width: 20px; height: 20px; }
+.pv-glow { position: absolute; inset: -18px; border-radius: 50%; filter: blur(4px); opacity: .9; animation: pv-pulse 3s ease-in-out infinite; }
+@keyframes pv-in { from { transform: translate(60px, 70px) scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pv-drift { 0%, 100% { transform: translate(0, 0) rotate(-4deg); } 50% { transform: translate(-3px, -7px) rotate(4deg); } }
+@keyframes pv-pulse { 0%, 100% { opacity: .75; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .pv-float, .pv-glow { animation: none; } }
