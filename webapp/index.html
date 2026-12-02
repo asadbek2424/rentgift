@@ -7,26 +7,22 @@
   <meta name="referrer" content="no-referrer">
   <title>RentaGift</title>
   <link rel="icon" href="/static/img/icon.png">
-  <link rel="preload" as="image" href="/static/img/splash/rock.webp?v=3">
-  <link rel="preload" as="image" href="/static/img/splash/chest.webp?v=3">
-  <link rel="preload" as="image" href="/static/img/splash/chest_front.webp?v=3">
   <link rel="preload" as="image" href="/static/img/splash/crown.webp">
   <link rel="preload" as="image" href="/static/img/splash/left.webp">
   <link rel="preload" as="image" href="/static/img/splash/right.webp">
-  <link rel="preload" as="fetch" href="/static/img/splash/splash_sfx.mp3?v=3" crossorigin>
+  <link rel="preload" as="fetch" href="/static/img/splash/splash_sfx_soft.mp3?v=4" crossorigin>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <meta name="theme-color" content="#0f1115">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/static/css/app.css?v=20261128n">
+  <link rel="stylesheet" href="/static/css/app.css?v=20261202a">
 </head>
 <body>
-  <!-- Splash: shield halves slam, crown drops, logo rises; a loot chest bursts open and gifts fly out (js/splash.js). -->
+  <!-- Splash: shield halves slam, crown drops, the logo stays in the middle and the name appears under it (js/splash.js). -->
   <div id="splash" role="status" aria-label="RentaGift">
     <div class="sp2-screen" id="sp2-screen">
       <div class="sp2-stage" id="sp2-stage">
-        <div class="sp2-scene" id="sp2-scene"><div class="sp2-rays" id="sp2-rays"></div></div>
         <div class="sp2-logo" id="sp2-logo">
           <div class="sp2-glow" id="sp2-glow"></div>
           <div class="sp2-ring" id="sp2-ring"></div>
@@ -38,7 +34,7 @@
       </div>
     </div>
   </div>
-  <script src="/static/js/splash.js?v=3"></script>
+  <script src="/static/js/splash.js?v=4"></script>
   <div id="app">
     <header class="topbar" id="topbar"></header>
     <h1 class="page-title" id="page-title"></h1>
@@ -47,6 +43,6 @@
   </div>
   <div id="sheet-root"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/static/js/app.js?v=20261128n"></script>
+  <script type="module" src="/static/js/app.js?v=20261202a"></script>
 </body>
 </html>
