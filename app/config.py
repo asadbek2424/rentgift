@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     auto_rent: bool = False                 # hot mode only: rent right after payment is confirmed
     toncenter_api_key: str = ""
     toncenter_url: str = "https://toncenter.com"
+    rent_discount_max_percent: float = 30.0  # Marketapp owner discount (% per day after the 1st) is applied up to this
     max_tx_overpay_percent: float = 5.0     # safety: refuse to sign if Marketapp asks more than quote (+fees)
     max_tx_fee_ton: float = 0.5
     min_ton_balance: float = 5.0            # alert admins when the admin wallet holds less TON than this (0 = off)

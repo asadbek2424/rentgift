@@ -125,6 +125,7 @@ class Order(Base):
     tg_link_sent: Mapped[str] = mapped_column(String(512), default="")     # last «✅ Tasdiqlash» link sent in the chat          # last connect problem (shown to admins)
     promo_code: Mapped[str] = mapped_column(String(24), default="", index=True)
     discount_uzs: Mapped[int] = mapped_column(BigInteger, default=0)
+    rent_discount_uzs: Mapped[int] = mapped_column(BigInteger, default=0)   # Marketapp owner discount passed on
 
     error: Mapped[str] = mapped_column(String(64), default="")
     admin_note: Mapped[str] = mapped_column(Text, default="")

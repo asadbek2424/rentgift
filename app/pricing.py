@@ -120,6 +120,7 @@ class PricingConfig:
     service_fee: Decimal = Decimal(0)     # so'm per order ("Xizmat haqi")
     min_days: int = 1                     # shortest rental the shop offers
     category_markup: tuple = ()           # (("username", Decimal), ("number", Decimal)) — own % where set
+    discount_cap: Decimal = Decimal(30)   # most of Marketapp's per-day owner discount we pass on, % of the rent
 
     def for_category(self, category: str | None) -> "PricingConfig":
         """Same config with the markup of usernames / anonymous numbers when the admin set one."""
@@ -186,7 +187,8 @@ async def pricing_config(rates: RateProvider) -> PricingConfig:
     return PricingConfig(rate_uzs_per_ton=rate, fee_percent=fee, markup_percent=markup, fixed_per_day=fixed,
                          round_to=max(1, round_to), rate_mode=mode, uzs_per_usd=uzs_per_usd,
                          service_fee=max(Decimal(0), service_fee), min_days=max(1, min_days),
-                         category_markup=tuple(category_markup))
+                         category_markup=tuple(category_markup),
+                         discount_cap=Decimal(str(max(0.0, settings.rent_discount_max_percent))))
 
 
 def round_up(value: Decimal, step: int) -> int:
@@ -210,8 +212,10 @@ class Quote:
     rate: Decimal
     markup: Decimal
     fee: Decimal
-    rent_uzs: int = 0       # per_day_uzs × days
+    rent_uzs: int = 0       # per_day_uzs × days, minus the owner's discount
     service_fee_uzs: int = 0
+    rent_discount_percent: Decimal = Decimal(0)   # Marketapp owner discount for this many days
+    rent_discount_uzs: int = 0
 
     @property
     def profit_uzs(self) -> int:
@@ -220,20 +224,37 @@ class Quote:
     def as_dict(self) -> dict:
         return {"days": self.days, "price_per_day_ton": ton_text(self.price_per_day_nano),
                 "ton_total": ton_text(self.cost_nano), "amount_uzs": self.amount_uzs, "per_day_uzs": self.per_day_uzs,
-                "rent_uzs": self.rent_uzs, "service_fee_uzs": self.service_fee_uzs}
+                "rent_uzs": self.rent_uzs, "service_fee_uzs": self.service_fee_uzs,
+                "rent_discount_percent": float(self.rent_discount_percent), "rent_discount_uzs": self.rent_discount_uzs}
 
 
-def make_quote(price_per_day_nano: int, days: int, config: PricingConfig) -> Quote:
-    base_total = int(price_per_day_nano) * int(days)
-    cost_nano = config.cost_nano(base_total)
+def rent_discount_percent(discount_per_day, days: int, cap: Decimal = Decimal(30)) -> Decimal:
+    """Marketapp owner discount: «discount per day» × (days − 1), as seen on marketapp.ws — a 0.1 % listing costs
+    the full price for 1 day and −0.9 % for 10 days. Capped (the cap is ours: never pass on more than that)."""
+    try:
+        per_day = Decimal(str(discount_per_day or 0))
+    except Exception:  # noqa: BLE001
+        return Decimal(0)
+    if per_day <= 0 or int(days) <= 1:
+        return Decimal(0)
+    return min(Decimal(cap), per_day * (int(days) - 1)).quantize(Decimal("0.01"))
+
+
+def make_quote(price_per_day_nano: int, days: int, config: PricingConfig, discount_per_day=0) -> Quote:
+    base_total = int(price_per_day_nano) * int(days)            # listing price × days (before the owner's discount)
+    pct = rent_discount_percent(discount_per_day, days, config.discount_cap)
+    keep = 1 - pct / 100
+    paid_base = int((Decimal(base_total) * keep).to_integral_value(rounding=ROUND_CEILING))
+    cost_nano = config.cost_nano(paid_base)
     cost_uzs = int((Decimal(cost_nano) / NANO * config.rate_uzs_per_ton).to_integral_value(rounding=ROUND_CEILING))
     per_day = uzs_for_nano(int(price_per_day_nano), config)
-    rent = per_day * int(days)
+    full_rent = per_day * int(days)
+    rent = int((Decimal(full_rent) * keep).to_integral_value(rounding=ROUND_CEILING)) if pct else full_rent
     fee = int(config.service_fee)
     return Quote(days=days, price_per_day_nano=int(price_per_day_nano), ton_total_nano=base_total, cost_nano=cost_nano,
                  cost_uzs=cost_uzs, amount_uzs=rent + fee, per_day_uzs=per_day,
                  rate=config.rate_uzs_per_ton, markup=config.markup_percent, fee=config.fee_percent,
-                 rent_uzs=rent, service_fee_uzs=fee)
+                 rent_uzs=rent, service_fee_uzs=fee, rent_discount_percent=pct, rent_discount_uzs=full_rent - rent)
 
 
 def rentable_days(min_seconds: int, max_seconds: int, config: PricingConfig | None) -> tuple[int, int]:

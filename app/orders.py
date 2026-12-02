@@ -23,7 +23,7 @@ import logging
 import secrets
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import ROUND_CEILING, Decimal
 
 from sqlalchemy import func, select, update
 
@@ -100,6 +100,11 @@ def _check_tx(ctx: AppContext, order: Order, tx: dict) -> int:
     """Refuse to sign when Marketapp asks noticeably more than the quote incl. its fee (+ network fees)."""
     total = transaction_total_nano(tx)
     expected = int(order.cost_nano or 0) or int(order.ton_total_nano)
+    # the owner's discount is passed on to the customer, but if Marketapp applies a smaller one the rent must still
+    # go through: check against the full (undiscounted) listing price + fee
+    full = int((Decimal(int(order.ton_total_nano or 0)) * (1 + Decimal(str(order.fee_percent or 0)) / 100))
+               .to_integral_value(rounding=ROUND_CEILING))
+    expected = max(expected, full)
     limit = Decimal(expected) * (1 + Decimal(str(ctx.settings.max_tx_overpay_percent)) / 100) \
         + Decimal(str(ctx.settings.max_tx_fee_ton)) * 10 ** 9
     if total > limit:
@@ -133,9 +138,10 @@ def order_view(order: Order, *, admin: bool = False, settings=None) -> dict:
         "service_fee_uzs": order.service_fee_uzs or 0,
         "unique_add_uzs": order.unique_add_uzs or 0,
         "promo_code": order.promo_code or "", "discount_uzs": order.discount_uzs or 0,
+        "rent_discount_uzs": order.rent_discount_uzs or 0,
         "rent_uzs": order.amount_uzs + (order.discount_uzs or 0) - (order.service_fee_uzs or 0) - (order.unique_add_uzs or 0),
-        "per_day_uzs": (order.amount_uzs + (order.discount_uzs or 0) - (order.service_fee_uzs or 0)
-                        - (order.unique_add_uzs or 0)) // max(1, order.days),
+        "per_day_uzs": (order.amount_uzs + (order.discount_uzs or 0) + (order.rent_discount_uzs or 0)
+                        - (order.service_fee_uzs or 0) - (order.unique_add_uzs or 0)) // max(1, order.days),
     }
     if admin:
         data.update({"user_id": order.user_id, "rate": order.rate_uzs_per_ton, "markup": order.markup_percent,
@@ -183,6 +189,7 @@ async def _listing(ctx: AppContext, nft_address: str) -> dict:
                 "price_per_day": str(item.get("price_per_day")), "min_duration": int(item.get("min_duration") or DAY),
                 "max_duration": int(item.get("max_duration") or DAY),
                 "sellable": bool(item.get("is_sellable_during_rent", False)),
+                "discount": item.get("discount_per_day") or 0,
                 "category": item.get("_category") or "gift"}
     if ctx.settings.marketapp_paid_plan:
         info = await _nft_info(ctx, nft_address)
@@ -190,7 +197,8 @@ async def _listing(ctx: AppContext, nft_address: str) -> dict:
         return {"address": info.get("address") or nft_address, "name": str(info.get("name") or ""),
                 "collection_address": info.get("collection_address") or "", "attributes": info.get("attributes") or [],
                 "price_per_day": str(details["price_per_day"]), "min_duration": int(details["min_duration"]),
-                "max_duration": int(details["max_duration"]), "sellable": False, "category": "gift"}
+                "max_duration": int(details["max_duration"]), "sellable": False, "category": "gift",
+                "discount": details.get("discount_pd") or details.get("discount_per_day") or 0}
     raise ServiceError("listing_stale", 409)
 
 
@@ -204,7 +212,7 @@ async def quote_for(ctx: AppContext, nft_address: str, days: int, raw: bool = Fa
     low, high = rentable_days(listing["min_duration"], listing["max_duration"], config)
     if not low <= days <= high:
         raise ServiceError("days_out_of_range")
-    quote = make_quote(int(listing["price_per_day"]), days, config)
+    quote = make_quote(int(listing["price_per_day"]), days, config, listing.get("discount") or 0)
     if raw:                       # internal callers (promo discount) need profit, which customers never see
         return quote
     return {**quote.as_dict(), "min_days": low, "max_days": high}
@@ -240,7 +248,7 @@ async def create_order(ctx: AppContext, user_id: int, nft_address: str, days: in
     low, high = rentable_days(listing["min_duration"], listing["max_duration"], config)
     if not low <= days <= high:
         raise ServiceError("days_out_of_range")
-    quote = make_quote(int(listing["price_per_day"]), days, config)
+    quote = make_quote(int(listing["price_per_day"]), days, config, listing.get("discount") or 0)
     name = listing["name"]
     attributes = listing["attributes"]
     order = Order(
@@ -253,7 +261,7 @@ async def create_order(ctx: AppContext, user_id: int, nft_address: str, days: in
         days=days, price_per_day_nano=str(quote.price_per_day_nano), ton_total_nano=str(quote.ton_total_nano),
         rate_uzs_per_ton=str(quote.rate), markup_percent=str(quote.markup), amount_uzs=quote.amount_uzs,
         cost_nano=str(quote.cost_nano), fee_percent=str(quote.fee), cost_uzs=quote.cost_uzs, profit_uzs=quote.profit_uzs,
-        service_fee_uzs=quote.service_fee_uzs,
+        service_fee_uzs=quote.service_fee_uzs, rent_discount_uzs=quote.rent_discount_uzs,
         payment_expires_at=utcnow() + timedelta(minutes=ctx.settings.payment_window_minutes))
     if promo:
         from . import extras

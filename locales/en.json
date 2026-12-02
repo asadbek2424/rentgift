@@ -91,7 +91,9 @@
     "unavailable": "This gift is not for rent right now",
     "limits": "Period: {min}–{max} days",
     "sellable": "ℹ️ The owner may sell this gift during your rental. If so, the rental ends early and your full payment returns to your balance.",
-    "how": "After payment the gift is rented on Marketapp and you connect it to your Telegram profile through Fragment."
+    "how": "After payment the gift is rented on Marketapp and you connect it to your Telegram profile through Fragment.",
+    "discount": "Discount",
+    "discount_val": "{pct}% per day (from day 2)"
   },
   "status": {
     "awaiting_payment": "Awaiting payment",
@@ -522,7 +524,8 @@
     "rent": "Rent: {per} × {days} days",
     "fee": "Service fee",
     "total": "Total",
-    "unique": "Payment identifier"
+    "unique": "Payment identifier",
+    "owner_discount": "Owner's discount {pct}"
   },
   "cat": {
     "gift": "🎁 Gifts",

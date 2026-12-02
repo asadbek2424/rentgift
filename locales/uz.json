@@ -91,7 +91,9 @@
     "unavailable": "Bu gift hozir ijaraga berilmayapti",
     "limits": "Muddat: {min}–{max} kun",
     "sellable": "ℹ️ Bu giftni egasi ijara paytida sotishi mumkin. Shunday bo'lsa, ijara erta tugaydi va to'lagan pulingiz to'liq balansingizga qaytadi.",
-    "how": "To'lovdan keyin gift Marketapp orqali ijaraga olinadi va siz uni Fragment orqali Telegram profilingizga ulaysiz."
+    "how": "To'lovdan keyin gift Marketapp orqali ijaraga olinadi va siz uni Fragment orqali Telegram profilingizga ulaysiz.",
+    "discount": "Chegirma",
+    "discount_val": "kuniga {pct}% (2-kundan)"
   },
   "status": {
     "awaiting_payment": "To'lov kutilmoqda",
@@ -522,7 +524,8 @@
     "rent": "Ijara: {per} × {days} kun",
     "fee": "Xizmat haqi",
     "total": "Jami",
-    "unique": "To'lovni aniqlash uchun"
+    "unique": "To'lovni aniqlash uchun",
+    "owner_discount": "Egasining chegirmasi {pct}"
   },
   "cat": {
     "gift": "🎁 Gift",

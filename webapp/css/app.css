@@ -1280,3 +1280,4 @@ details.alt-way summary:focus { outline: none; }
 @keyframes pv-drift { 0%, 100% { transform: translate(0, 0) rotate(-4deg); } 50% { transform: translate(-3px, -7px) rotate(4deg); } }
 @keyframes pv-pulse { 0%, 100% { opacity: .75; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .pv-float, .pv-glow { animation: none; } }
+.disc-pct { color: #3ddc84 !important; }

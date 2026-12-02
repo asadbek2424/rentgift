@@ -103,7 +103,7 @@ async def _flow():
     order = await svc.create_order(ctx, 7, gift["nft_address"], 3)
     per_day = -(-int(int(gift["price_per_day"]) / 1e9 * 40000 * 1.15) // 10) * 10
     assert 1 <= order.unique_add_uzs <= 99
-    assert order.amount_uzs == per_day * 3 + 1800 + order.unique_add_uzs and order.status == "awaiting_payment"
+    assert order.amount_uzs == per_day * 3 - order.rent_discount_uzs + 1800 + order.unique_add_uzs and order.status == "awaiting_payment"
     assert order.service_fee_uzs == 1800
     assert order.profit_uzs == order.amount_uzs - order.cost_uzs > 0
 
@@ -997,3 +997,23 @@ def test_funnel_counts_each_customer_once_per_step():
         assert all(0 <= s["of_prev"] for s in after.values())
 
     asyncio.run(scenario())
+
+
+def test_marketapp_owner_discount_matches_the_site():
+    """marketapp.ws: 0.1 %/day → 1 day full price, 10 days −0.9 %; our cap limits what we pass on."""
+    from decimal import Decimal
+    from app.pricing import PricingConfig, make_quote, rent_discount_percent
+    assert rent_discount_percent(0.1, 1) == 0
+    assert rent_discount_percent(0.1, 10) == Decimal("0.90")
+    assert rent_discount_percent(0.3, 7) == Decimal("1.80")
+    assert rent_discount_percent(50, 3, Decimal(30)) == 30                      # capped
+    config = PricingConfig(rate_uzs_per_ton=Decimal(40000), fee_percent=Decimal(10), markup_percent=Decimal(20),
+                           fixed_per_day=Decimal(0), round_to=100, rate_mode="manual")
+    full = make_quote(10_000_000, 10, config)                                    # 0.01 TON/day, no discount
+    disc = make_quote(10_000_000, 10, config, 0.1)
+    assert disc.rent_discount_percent == Decimal("0.90")
+    assert disc.rent_uzs == full.rent_uzs - disc.rent_discount_uzs and disc.rent_discount_uzs > 0
+    assert disc.cost_nano < full.cost_nano and disc.ton_total_nano == full.ton_total_nano
+    assert disc.profit_uzs > 0
+    one = make_quote(10_000_000, 1, config, 0.1)
+    assert one.rent_discount_uzs == 0 and one.amount_uzs == make_quote(10_000_000, 1, config).amount_uzs

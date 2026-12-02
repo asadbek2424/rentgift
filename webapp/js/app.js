@@ -725,9 +725,10 @@ function sortSheet() {
 }
 
 // ------------------------------------------------------------------ price breakdown ("Ijara × kun" + "Xizmat haqi")
-function breakdown(perDay, days, fee, total, add = 0, discount = 0) {
+function breakdown(perDay, days, fee, total, add = 0, discount = 0, ownerOff = 0, ownerPct = 0) {
   return `<div class="card breakdown" style="padding:6px 16px">
     <div class="kv"><span>${esc(t('price.rent', { per: money(perDay), days }))}</span><b>${money(perDay * days)}</b></div>
+    ${ownerOff ? `<div class="kv disc"><span>${esc(t('price.owner_discount', { pct: ownerPct ? `−${ownerPct}%` : '' }))}</span><b>−${money(ownerOff)}</b></div>` : ''}
     ${fee ? `<div class="kv"><span>${esc(t('price.fee'))}</span><b>${money(fee)}</b></div>` : ''}
     ${add ? `<div class="kv"><span>${esc(t('price.unique'))}</span><b>+${money(add)}</b></div>` : ''}
     ${discount ? `<div class="kv disc"><span>${esc(t('x.discount'))}</span><b>−${money(discount)}</b></div>` : ''}
@@ -814,6 +815,7 @@ function giftSheet(g) {
         ${attrs.map(([k, v]) => `<div class="attr-row"><span>${esc(t(`gift.${k}`))}</span><b>${esc(v)}<em class="pct rar loading" data-tr="${k}">…</em></b></div>`).join('')}
         <div class="attr-row"><span>${esc(t('ui.price_day'))}</span><b>${esc(perDay)} <em class="pct">${esc(t('common.sum'))}</em></b></div>
         <div class="attr-row"><span>${esc(t('gift.duration'))}</span><b><em class="pct">${esc(t('gift.limits', { min: g.min_days, max: g.max_days }))}</em></b></div>
+        ${g.discount ? `<div class="attr-row"><span>${esc(t('gift.discount'))}</span><b><em class="pct disc-pct">${esc(t('gift.discount_val', { pct: g.discount }))}</em></b></div>` : ''}
       </div>
       <div class="gd-actions">
         <button id="gd-share">${flat.share}<span>${esc(t('ui.share'))}</span></button>
@@ -903,7 +905,8 @@ function giftSheet(g) {
         if (promo) promo = await api.promoCheck(promo.code, g.address, days).catch(() => promo);
         if (mine !== seq) return;
         const off = promo ? promo.discount_uzs : 0;
-        $('#bd', sheet).innerHTML = breakdown(q.per_day_uzs, q.days, q.service_fee_uzs || 0, q.amount_uzs - off, 0, off);
+        $('#bd', sheet).innerHTML = breakdown(q.per_day_uzs, q.days, q.service_fee_uzs || 0, q.amount_uzs - off, 0, off,
+          q.rent_discount_uzs || 0, q.rent_discount_percent || 0);
         if (promo) promoUi();
         $('#ton', sheet).textContent = '';
         total = q.amount_uzs - off;
@@ -1251,7 +1254,7 @@ async function orderView(view, id) {
   const head = `<div class="card"><div class="order-head"><div class="thumb">${isGift ? giftImage(o.image, o.nft_name) : nameTile({ name: o.nft_name, category: o.category })}</div>
       <div><h3>${esc(o.nft_name)}</h3>${o.kind === 'extend' ? `<div class="sub muted" style="margin:-2px 0 6px;font-size:13px">${esc(t('ext.of', { id: o.parent_id }))}</div>` : ''}${statusBadge(o.status)}</div></div>${stepsHtml(o.status, o.kind)}
       <div class="kv mt" style="padding-bottom:4px"><span>${esc(t('order.period'))}</span><b>${o.days} ${esc(t('common.days'))}</b></div></div>
-      <div class="mt">${breakdown(o.per_day_uzs, o.days, o.service_fee_uzs || 0, o.amount_uzs, o.unique_add_uzs || 0, o.discount_uzs || 0)}</div>`;
+      <div class="mt">${breakdown(o.per_day_uzs, o.days, o.service_fee_uzs || 0, o.amount_uzs, o.unique_add_uzs || 0, o.discount_uzs || 0, o.rent_discount_uzs || 0)}</div>`;
   let body = '';
   switch (o.status) {
     case 'awaiting_payment': body = paymentCard(o); break;
