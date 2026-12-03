@@ -716,7 +716,7 @@ small{{color:#8b95a5}}</style></head><body><main>
 <small>Gift sizning profilingizga chiqadi. Havola taxminan 15 daqiqa amal qiladi. Yoki ilovadagi 2-usul (Fragment) dan foydalaning.</small></div>
 </main><script>
 (function(){{var ua=navigator.userAgent||'';var android=/Android/i.test(ua);
-var inApp=/Telegram/i.test(ua)||/; wv\)/.test(ua);
+var inApp=/Telegram/i.test(ua)||/; wv\\)/.test(ua);
 if(android&&inApp){{document.getElementById('inapp').hidden=false;
 var c=document.getElementById('chbtn'),t=document.getElementById('tgbtn');c.className='b';t.className='b s';c.parentNode.insertBefore(c,t);}}
 else if(android){{document.getElementById('auto').hidden=false;
