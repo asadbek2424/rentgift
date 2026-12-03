@@ -120,6 +120,17 @@ async def handle_notice(ctx: AppContext, source_key: str, text: str) -> dict:
         topups = list((await session.execute(
             select(Topup).where(Topup.amount_uzs == amount_int, Topup.status.in_(T.OPEN)))).scalars())
         if not candidates and not topups:
+            # the customer sent the round amount without the +N so'm tag (5 000 instead of 5 063): fine when exactly
+            # one open request is for that round amount — it's credited with what really arrived
+            base_orders = list((await session.execute(select(Order).where(
+                Order.status.in_(S.UNPAID), Order.unique_add_uzs > 0,
+                Order.amount_uzs - Order.unique_add_uzs == amount_int))).scalars())
+            base_topups = list((await session.execute(select(Topup).where(
+                Topup.status.in_(T.OPEN), Topup.unique_add_uzs > 0, Topup.base_uzs == amount_int))).scalars())
+            if len(base_orders) + len(base_topups) == 1:
+                return await _confirm_round(ctx, notice_id, amount_int, base_orders, base_topups)
+            if base_orders or base_topups:
+                return await _finish(ctx, notice_id, "ambiguous", None, amount_int)
             late_orders = [o for o in (await session.execute(
                 select(Order).where(Order.amount_uzs == amount_int, Order.status == S.CANCELLED))).scalars()
                 if aware(o.updated_at) and aware(o.updated_at) >= late_from]
@@ -152,6 +163,32 @@ async def handle_notice(ctx: AppContext, source_key: str, text: str) -> dict:
     except svc.ServiceError:
         return await _finish(ctx, notice_id, "unmatched", None, amount_int)
     return await _finish(ctx, notice_id, "matched", order.id, amount_int)
+
+
+async def _confirm_round(ctx: AppContext, notice_id: int, amount: int, orders: list, topups: list) -> dict:
+    from sqlalchemy import update
+    from . import orders as svc, wallet
+    if topups:
+        topup = topups[0]
+        if not ctx.settings.auto_confirm_payments:
+            return await _finish(ctx, notice_id, "topup_manual", topup.id, amount)
+        try:
+            await wallet.confirm_topup(ctx, topup.id, "auto:notice-round", amount=amount)
+        except wallet.WalletError:
+            return await _finish(ctx, notice_id, "unmatched", None, amount)
+        return await _finish(ctx, notice_id, "topup", topup.id, amount)
+    order = orders[0]
+    if not ctx.settings.auto_confirm_payments:
+        return await _finish(ctx, notice_id, "matched_manual", order.id, amount)
+    async with Session() as session:            # the +N so'm tag didn't come: the order costs what really arrived
+        await session.execute(update(Order).where(Order.id == order.id, Order.status.in_(S.UNPAID)).values(
+            amount_uzs=amount, profit_uzs=Order.profit_uzs - Order.unique_add_uzs, unique_add_uzs=0))
+        await session.commit()
+    try:
+        await svc.confirm_payment(ctx, order.id, 0)
+    except svc.ServiceError:
+        return await _finish(ctx, notice_id, "unmatched", None, amount)
+    return await _finish(ctx, notice_id, "matched", order.id, amount)
 
 
 async def _finish(ctx: AppContext, notice_id: int, result: str, order_id: int | None, amount: int) -> dict:

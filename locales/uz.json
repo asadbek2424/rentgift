@@ -274,7 +274,8 @@
     "favorites_full": "Sevimlilar ro'yxati to'la (100 ta)",
     "tg_busy": "Telegram hozir tasdiqlash havolasini bermadi. 1–2 daqiqadan keyin «Telegramni ulash» ni qayta bosing.",
     "bad_link": "Havola noto'g'ri.",
-    "wallet_low": "Hozirda mablag' bo'yicha xatolik. Iltimos, adminga murojaat qiling — u buyurtmangizni qo'lda bajaradi."
+    "wallet_low": "Hozirda mablag' bo'yicha xatolik. Iltimos, adminga murojaat qiling — u buyurtmangizni qo'lda bajaradi.",
+    "gift_taken_now": "Bu giftni hozirgina boshqa mijoz olib qo'ydi. Pulingiz yechilmadi — boshqa giftni tanlang."
   },
   "bot": {
     "welcome": "Assalomu alaykum, {name}! 👋\n\n<b>{app}</b> — Telegram giftlarini so'mda ijaraga oling. Gift Fragment orqali to'g'ridan-to'g'ri sizning Telegram profilingizga ulanadi.\n\nBoshlash uchun pastdagi tugmani bosing.",
@@ -318,7 +319,8 @@
     "tg_reminder_link": "⏰ <b>{name}</b> hali profilingizga chiqmadi.\n\n1. Pastdagi «✅ Tasdiqlash» tugmasini bosing\n2. Ochilgan oynada «Log In» (yoki «Confirm») ni bosing\n\nBuyurtma #{id} · yangi havola taxminan 15 daqiqa amal qiladi.\n\n📱 Android: tugma ochilmasa, Telegram'ni Play Market'dan yangilang yoki «🌐 brauzer orqali» ni bosing.",
     "tg_confirm_btn": "✅ Tasdiqlash",
     "tg_back_btn": "🔑 Ijaraga qaytish",
-    "tg_browser_btn": "🌐 Ochilmasa — brauzer orqali"
+    "tg_browser_btn": "🌐 Ochilmasa — brauzer orqali",
+    "gone_refunded": "😔 <b>{name}</b> ni siz to'lov qilayotgan paytda boshqa mijoz ijaraga olib qo'ydi (yoki egasi uni ijaradan olib tashladi).\n\n💸 To'lagan pulingiz — <b>{amount}</b> — balansingizga qaytarildi. Ilovada boshqa giftni tanlang, balansdan bir bosishda to'lanadi."
   },
   "admin": {
     "only": "Bu buyruq faqat admin uchun.",
@@ -467,7 +469,8 @@
     "all": "Hammasi",
     "purchase_wallet_low": "⚠️ <b>Hamyonda TON yetmadi</b>\n{what} uchun {need} TON kerak, hamyonda {have} TON.\nMijozga «adminga murojaat qiling» deyildi, puli yechilmadi. Hamyonni to'ldiring.",
     "tggift_manual": "🎁 <b>Telegram gift #{id} — qo'lda yuboring</b>\n{what} → @{to}\n💰 To'landi: {amount}\nSabab: {error}\n\nGiftni @{to} ga yuboring va «Bajarildi» ni bosing (yoki pulni qaytaring).",
-    "premium_manual": "💎 <b>Premium 1 oy #{id} — qo'lda ulang</b>\nQabul qiluvchi: @{to}\n💰 To'landi: {amount} (balansdan)\n\nPremium'ni @{to} ga ulang va «Bajarildi» ni bosing (yoki pulni qaytaring)."
+    "premium_manual": "💎 <b>Premium 1 oy #{id} — qo'lda ulang</b>\nQabul qiluvchi: @{to}\n💰 To'landi: {amount} (balansdan)\n\nPremium'ni @{to} ga ulang va «Bajarildi» ni bosing (yoki pulni qaytaring).",
+    "gone_refunded": "ℹ️ #{id}: «{name}» to'lovdan keyin band bo'lib qoldi — {amount} mijoz balansiga avtomatik qaytarildi. Hech narsa qilish shart emas.\n<code>{error}</code>"
   },
   "tgc": {
     "title": "Giftni Telegram profilingizga chiqaring",

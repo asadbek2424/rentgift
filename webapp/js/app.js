@@ -946,7 +946,12 @@ function giftSheet(g) {
         // one tap: the balance covers it, so pay right away instead of a second «Balansdan to'lash» tap
         if (total != null && Number(state.me?.user?.balance_uzs || 0) >= total) {
           try { await api.payBalance(order.id); state.me = await api.me().catch(() => state.me); toast(t('pv.paid')); }
-          catch { /* the order page still offers every way to pay */ }
+          catch (err) {
+            if (err.code === 'gift_unavailable') {   // someone else just took it: nothing was charged
+              haptic('heavy'); close(); toast(t('error.gift_taken_now'), true); state.orders = null; return;
+            }
+            /* otherwise the order page still offers every way to pay */
+          }
         }
         haptic('medium'); close(); state.orders = null; openOrder(order.id);
       } catch (err) { toast(errText(err), true); e.target.disabled = false; }

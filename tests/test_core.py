@@ -1197,3 +1197,103 @@ def test_one_month_premium_paid_from_balance_with_receipt():
         assert (await purchases.admin_done(ctx, p.id)).status == "done"
 
     asyncio.run(scenario())
+
+
+def test_gift_taken_after_payment_is_refunded_to_the_balance():
+    """«Too late. It is not for rent anymore.» — the customer's money goes back at once, no admin needed."""
+    from app import orders as svc
+    from app.context import AppContext, NullNotifier
+    from app.config import get_settings
+    from app.db import init_db
+    from app.marketapp import DemoMarketapp, MarketappError
+    from app.pricing import RateProvider
+    from app.wallet import balance_of, credit
+
+    async def scenario():
+        await init_db()
+        market = DemoMarketapp()
+        ctx = AppContext(settings=get_settings(), market=market, rates=RateProvider(), notifier=NullNotifier())
+        await svc.upsert_user(991, "Too", "", "too_late")
+        await credit(991, 1_000_000, "adjust")
+        gift = market.items[-2]
+        order = await svc.create_order(ctx, 991, gift["nft_address"], max(3, gift["min_duration"] // 86400))
+        before = await balance_of(991)
+        order = await svc.pay_from_balance(ctx, 991, order.id)
+        assert order.status == "paid" and await balance_of(991) == before - order.amount_uzs
+
+        async def taken(*a, **k):
+            raise MarketappError("Marketapp HTTP 400", 400, {"status": "error", "reason": "Too late. It is not for rent anymore."})
+        market.pay = taken
+        with pytest.raises(svc.ServiceError) as gone:
+            await svc.prepare_tx(ctx, order.id)
+        assert gone.value.code == "gift_unavailable"
+        order = await svc.get_order(order.id)
+        assert order.status == "refunded" and await balance_of(991) == before        # money back, automatically
+        assert ("user", order.id, "gone_refunded") in ctx.notifier.sent
+        assert ("admin", order.id, "gone_refunded") in ctx.notifier.sent
+
+    asyncio.run(scenario())
+
+
+def test_round_amount_without_the_tag_is_still_recognised():
+    """Customer sends 5 000 instead of 5 063: one open request for 5 000 → credited with what arrived."""
+    from app import orders as svc, wallet
+    from app.card_notices import handle_notice
+    from app.context import AppContext, NullNotifier
+    from app.config import get_settings
+    from app.db import init_db
+    from app.marketapp import DemoMarketapp
+    from app.pricing import RateProvider
+
+    async def scenario():
+        await init_db()
+        ctx = AppContext(settings=get_settings(), market=DemoMarketapp(), rates=RateProvider(), notifier=NullNotifier())
+        await svc.upsert_user(1001, "R1")
+        await svc.upsert_user(1002, "R2")
+        await svc.upsert_user(1003, "R3")
+        t1 = await wallet.create_topup(ctx, 1001, 73000)
+        assert t1.amount_uzs > 73000
+        before = await wallet.balance_of(1001)
+        r = await handle_notice(ctx, "userbot:91:1", CARDXABAR_IN.format(amount="73 000.00"))
+        assert r["result"] == "topup" and r["order_id"] == t1.id
+        assert await wallet.balance_of(1001) == before + 73000                    # what really arrived
+        assert (await wallet.get_topup(t1.id)).amount_uzs == 73000
+
+        # two open requests for the same round amount → nobody is guessed, the admin decides
+        await wallet.create_topup(ctx, 1002, 74000)
+        await wallet.create_topup(ctx, 1003, 74000)
+        r = await handle_notice(ctx, "userbot:91:2", CARDXABAR_IN.format(amount="74 000.00"))
+        assert r["result"] == "ambiguous"
+
+    asyncio.run(scenario())
+
+
+def test_balance_not_charged_when_the_gift_was_just_taken():
+    from app import orders as svc
+    from app.context import AppContext, NullNotifier
+    from app.config import get_settings
+    from app.db import init_db
+    from app.marketapp import DemoMarketapp, MarketappError
+    from app.pricing import RateProvider
+    from app.wallet import balance_of, credit
+
+    async def scenario():
+        await init_db()
+        market = DemoMarketapp()
+        ctx = AppContext(settings=get_settings(), market=market, rates=RateProvider(), notifier=NullNotifier())
+        await svc.upsert_user(1011, "Pre")
+        await credit(1011, 1_000_000, "adjust")
+        gift = market.items[-3]
+        order = await svc.create_order(ctx, 1011, gift["nft_address"], max(3, gift["min_duration"] // 86400))
+        before = await balance_of(1011)
+
+        async def taken(*a, **k):
+            raise MarketappError("Marketapp HTTP 400", 400, {"reason": "Too late. It is not for rent anymore."})
+        market.pay = taken
+        with pytest.raises(svc.ServiceError) as gone:
+            await svc.pay_from_balance(ctx, 1011, order.id)
+        assert gone.value.code == "gift_unavailable"
+        assert await balance_of(1011) == before                                   # nothing charged
+        assert (await svc.get_order(order.id)).status == "cancelled"
+
+    asyncio.run(scenario())

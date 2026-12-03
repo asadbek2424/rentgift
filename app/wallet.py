@@ -242,9 +242,11 @@ async def attach_topup_receipt(ctx: AppContext, user_id: int, topup_id: int, *, 
     return await _set_status(topup_id, {T.PENDING}, T.REVIEW, receipt_file_id=stored, receipt_kind=stored_kind)
 
 
-async def confirm_topup(ctx: AppContext, topup_id: int, actor: str, late: bool = False) -> Topup:
+async def confirm_topup(ctx: AppContext, topup_id: int, actor: str, late: bool = False, amount: int | None = None) -> Topup:
+    """``amount``: what really arrived when it differs from the requested total (e.g. 5 000 instead of 5 063)."""
     allowed = set(T.OPEN) | ({T.CANCELLED, T.EXPIRED, T.REJECTED} if late else set())
-    topup = await _set_status(topup_id, allowed, T.PAID, paid_at=utcnow(), actor=actor[:32])
+    extra = {"amount_uzs": int(amount), "unique_add_uzs": 0} if amount else {}
+    topup = await _set_status(topup_id, allowed, T.PAID, paid_at=utcnow(), actor=actor[:32], **extra)
     balance = await credit(topup.user_id, int(topup.amount_uzs), "topup", topup.id)
     notify = getattr(ctx.notifier, "user_text", None)
     if notify:

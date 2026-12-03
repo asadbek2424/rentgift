@@ -274,7 +274,8 @@
     "favorites_full": "Favorites list is full (100)",
     "tg_busy": "Telegram didn't give a login link right now. Tap «Connect Telegram» again in 1–2 minutes.",
     "bad_link": "Invalid link.",
-    "wallet_low": "There's a funds problem on our side right now. Please contact the admin — they will complete your order manually."
+    "wallet_low": "There's a funds problem on our side right now. Please contact the admin — they will complete your order manually.",
+    "gift_taken_now": "Someone else just took this gift. Nothing was charged — please pick another one."
   },
   "bot": {
     "welcome": "Hello, {name}! 👋\n\n<b>{app}</b> — rent Telegram gifts and pay in UZS. The gift is connected straight to your Telegram profile through Fragment.\n\nTap the button below to start.",
@@ -318,7 +319,8 @@
     "tg_reminder_link": "⏰ <b>{name}</b> isn't on your profile yet.\n\n1. Tap «✅ Confirm» below\n2. In the window that opens, tap «Log In» (or «Confirm»)\n\nOrder #{id} · the new link works for about 15 minutes.\n\n📱 Android: if the button doesn't open, update Telegram from Play Market or tap «🌐 via browser».",
     "tg_confirm_btn": "✅ Confirm",
     "tg_back_btn": "🔑 Back to the rental",
-    "tg_browser_btn": "🌐 Doesn't open — via browser"
+    "tg_browser_btn": "🌐 Doesn't open — via browser",
+    "gone_refunded": "😔 Someone else rented <b>{name}</b> while you were paying (or the owner took it off rent).\n\n💸 Your payment — <b>{amount}</b> — is back on your balance. Pick another gift in the app; paying from the balance takes one tap."
   },
   "admin": {
     "only": "This command is for admins only.",
@@ -467,7 +469,8 @@
     "all": "All",
     "purchase_wallet_low": "⚠️ <b>Not enough TON on the wallet</b>\n{what} needs {need} TON, the wallet has {have} TON.\nThe customer was told to contact the admin; nothing was charged. Top up the wallet.",
     "tggift_manual": "🎁 <b>Telegram gift #{id} — send it by hand</b>\n{what} → @{to}\n💰 Paid: {amount}\nReason: {error}\n\nSend the gift to @{to} and tap «Done» (or refund).",
-    "premium_manual": "💎 <b>Premium 1 month #{id} — activate by hand</b>\nRecipient: @{to}\n💰 Paid: {amount} (from the balance)\n\nActivate Premium for @{to} and tap «Done» (or refund)."
+    "premium_manual": "💎 <b>Premium 1 month #{id} — activate by hand</b>\nRecipient: @{to}\n💰 Paid: {amount} (from the balance)\n\nActivate Premium for @{to} and tap «Done» (or refund).",
+    "gone_refunded": "ℹ️ #{id}: «{name}» became unavailable after payment — {amount} was refunded to the customer's balance automatically. Nothing to do.\n<code>{error}</code>"
   },
   "tgc": {
     "title": "Show the gift on your Telegram profile",

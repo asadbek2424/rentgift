@@ -454,6 +454,8 @@ async def _apply_extension(ctx: AppContext, order: Order, item: dict, now: datet
         return False
     if order.parent_id:
         await _update(order.parent_id, end_time=new_end, reminder_sent=False)
+    from .sales_feed import order_paid
+    await order_paid(ctx, order)
     await ctx.notifier.user(order, "extended")
     return True
 
@@ -773,13 +775,12 @@ async def _after_paid(ctx: AppContext, order: Order) -> Order:
     from .wallet import record_spend
     await record_spend(ctx, order.user_id, int(order.amount_uzs), "order", order.id)
     await ctx.notifier.user(order, "payment_confirmed")
-    from .sales_feed import order_paid
-    await order_paid(ctx, order)                       # «✅ Yangi savdo» in the sales channel
     if ctx.hot_wallet is not None and ctx.settings.auto_rent:
         try:
             return await start_rent_hot(ctx, order.id, "system:auto")
         except ServiceError as exc:
-            await ctx.notifier.admin(order, "failed", buttons="paid", error=exc.detail or exc.code)
+            if exc.code != "gift_unavailable":            # that one was refunded and reported already
+                await ctx.notifier.admin(order, "failed", buttons="paid", error=exc.detail or exc.code)
             return await get_order(order.id)
     await ctx.notifier.admin(order, "paid_ready", buttons="paid")
     return order
@@ -796,6 +797,7 @@ async def pay_from_balance(ctx: AppContext, user_id: int, order_id: int) -> Orde
     order = await get_order(order_id, user_id)
     if order.status != S.AWAITING_PAYMENT:
         raise ServiceError("bad_state", 409, order.status)
+    await _ensure_rentable(ctx, order)                 # don't take the money for a gift someone just took
     price = int(order.amount_uzs) - int(order.unique_add_uzs or 0)
     try:
         await debit(user_id, price, "order", order_id)
@@ -809,6 +811,25 @@ async def pay_from_balance(ctx: AppContext, user_id: int, order_id: int) -> Orde
         await credit(user_id, price, "refund", order_id, "order state changed")
         raise
     return await _after_paid(ctx, order)
+
+
+async def _ensure_rentable(ctx: AppContext, order: Order) -> None:
+    """Ask Marketapp for the rent transaction (it is only prepared, nothing is signed or sent) to make sure the gift
+    is still for rent at this price before the customer's balance is charged. If it isn't, the order is cancelled
+    and nothing is charged. Network trouble doesn't block the payment (the auto refund still covers that case)."""
+    if (order.kind or "rent") == "extend":
+        return
+    try:
+        await ctx.market.pay(order.nft_address, order.days * DAY, order.price_per_day_nano, order.sellable)
+    except MarketappError as exc:
+        if exc.status in (400, 404, 409, 422):
+            detail = json.dumps(exc.detail)[:300] if exc.detail else str(exc)
+            log.info("Order %s: gift no longer for rent before payment: %s", order.id, detail)
+            try:
+                await _transition(order.id, {S.AWAITING_PAYMENT}, S.CANCELLED, "system", note=f"not for rent: {detail}")
+            except ServiceError:
+                pass
+            raise ServiceError("gift_unavailable", 409) from None
 
 
 async def confirm_late(ctx: AppContext, order_id: int, admin_id: int) -> Order:
@@ -855,6 +876,19 @@ async def refund_to_balance(ctx: AppContext, order_id: int, admin_id: int) -> Or
     return order
 
 
+async def _refund_gone(ctx: AppContext, order_id: int, detail: str) -> Order:
+    """Paid order whose gift can't be rented any more → REFUNDED to the balance automatically, with a clear message
+    to the customer («someone else took it, pick another one») and one info message to the admins."""
+    from .wallet import credit
+    order = await _transition(order_id, {S.FAILED}, S.REFUNDED, "system", note=f"auto refund: {detail}"[:500])
+    if order.paid_at and int(order.amount_uzs or 0) > 0:
+        await credit(order.user_id, int(order.amount_uzs), "refund", order_id, note="gift no longer for rent")
+    await ctx.notifier.user(order, "gone_refunded")
+    import html as _html
+    await ctx.notifier.admin(order, "gone_refunded", error=_html.escape(detail[:200]))
+    return order
+
+
 async def retry(ctx: AppContext, order_id: int, admin_id: int) -> Order:
     order = await get_order(order_id)
     target = S.AWAITING_LINK if order.rented_at else S.PAID
@@ -890,10 +924,11 @@ async def prepare_tx(ctx: AppContext, order_id: int) -> dict:
             log.warning("Marketapp pay failed for %s: %s %s", order_id, exc, exc.detail)
             detail = json.dumps(exc.detail)[:300] if exc.detail else str(exc)
             if exc.status in (400, 404, 409, 422):
+                # the gift was rented by someone else / taken off rent / its price changed after the customer paid:
+                # nothing left the shop wallet, so the money goes straight back to the balance
                 await _transition(order_id, {S.PAID}, S.FAILED, "system", error="listing_changed", note=detail)
-                await ctx.notifier.user(order, "failed")
-                await ctx.notifier.admin(order, "failed", buttons="failed", error=f"listing_changed: {detail}")
-                raise ServiceError("price_changed", 409, detail) from None
+                await _refund_gone(ctx, order_id, detail)
+                raise ServiceError("gift_unavailable", 409, detail) from None
             raise ServiceError("marketapp", 502, detail) from None
         tx = response.get("transaction") if isinstance(response, dict) else None
         if not isinstance(tx, dict):
@@ -989,6 +1024,8 @@ async def _confirm_chain(ctx: AppContext, order: Order, item: dict, now: datetim
                                       connected_at=now)
         except ServiceError:
             return True
+        from .sales_feed import order_paid
+        await order_paid(ctx, order)
         try:
             await ctx.market.toggle_login_code(order.nft_address, True)
         except MarketappError as exc:
@@ -1000,6 +1037,8 @@ async def _confirm_chain(ctx: AppContext, order: Order, item: dict, now: datetim
         order = await _transition(order.id, {S.RENTING}, S.AWAITING_LINK, "system", rented_at=now, end_time=end_dt)
     except ServiceError:
         return True
+    from .sales_feed import order_paid
+    await order_paid(ctx, order)                       # «✅ Yangi savdo»: only once the rent really happened
     if category == "username":                # usernames connect through fragment.com "Connect TON"
         await ctx.notifier.user(order, "awaiting_link_username")
         return True
