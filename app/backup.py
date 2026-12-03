@@ -117,13 +117,14 @@ async def make_backup() -> Path:
     return target
 
 
-async def send_to_admins(bot, path: Path, caption: str = "") -> int:
-    """Send the backup file to every admin; returns how many received it."""
+async def send_to_admins(bot, path: Path, caption: str = "", owner_only: bool = False) -> int:
+    """Send the backup file to every admin (or only to the first one, the owner); returns how many received it."""
     from aiogram.types import FSInputFile
     if bot is None or path.stat().st_size > TELEGRAM_FILE_LIMIT:
         return 0
     sent = 0
-    for admin_id in get_settings().admin_ids:
+    admins = list(get_settings().admin_ids)
+    for admin_id in admins[:1] if owner_only else admins:
         try:
             await bot.send_document(admin_id, FSInputFile(path), caption=caption or f"💾 {path.name}",
                                     disable_notification=True)
@@ -137,8 +138,16 @@ async def backup_loop(ctx) -> None:
     """Settings are re-read every minute, so interval / on-off changes from the admin panel apply without a restart."""
     settings = get_settings()
     folder = Path(settings.backup_dir)
-    # first backup shortly after start unless a fresh one already exists
-    last = max((p.stat().st_mtime for p in folder.glob("giftrent-*.gz")), default=0) if folder.exists() else 0
+    # When was the last backup? Kept in the database: Railway wipes the local folder on every deploy, and reading
+    # only the folder made each push produce (and send) a new backup file.
+    from .db import Session, get_setting, set_setting
+    try:
+        async with Session() as session:
+            stored = float(await get_setting(session, "last_backup_at", "0") or 0)
+    except Exception:  # noqa: BLE001
+        stored = 0.0
+    local = max((p.stat().st_mtime for p in folder.glob("giftrent-*.gz")), default=0) if folder.exists() else 0
+    last = max(stored, local)
     started = datetime.now().timestamp()
     while True:
         await asyncio.sleep(60)
@@ -152,8 +161,13 @@ async def backup_loop(ctx) -> None:
         try:
             path = await make_backup()
             last = now
+            try:
+                async with Session() as session:
+                    await set_setting(session, "last_backup_at", str(int(now)))
+            except Exception:  # noqa: BLE001
+                log.warning("Could not store the last backup time")
             if settings.backup_send_to_admins:
-                await send_to_admins(ctx.bot, path)
+                await send_to_admins(ctx.bot, path, owner_only=True)     # once a day, silently, to the owner
         except asyncio.CancelledError:
             raise
         except Exception:

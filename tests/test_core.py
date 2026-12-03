@@ -1297,3 +1297,39 @@ def test_balance_not_charged_when_the_gift_was_just_taken():
         assert (await svc.get_order(order.id)).status == "cancelled"
 
     asyncio.run(scenario())
+
+
+def test_one_rent_per_order_even_when_two_tasks_race():
+    """The payment handler and the worker's auto-rent ran at the same time: only one payment may leave the wallet."""
+    from app import orders as svc
+    from app.context import AppContext, NullNotifier
+    from app.config import get_settings
+    from app.db import init_db
+    from app.marketapp import DemoMarketapp
+    from app.pricing import RateProvider
+    from app.wallet import credit
+
+    class Wallet:
+        def __init__(self):
+            self.sent = 0
+        async def send(self, tx):
+            self.sent += 1
+            await asyncio.sleep(0.05)               # broadcasting takes a moment
+            return "boc"
+
+    async def scenario():
+        await init_db()
+        market = DemoMarketapp()
+        ctx = AppContext(settings=get_settings(), market=market, rates=RateProvider(), notifier=NullNotifier())
+        ctx.hot_wallet = Wallet()
+        await svc.upsert_user(1021, "Race")
+        await credit(1021, 1_000_000, "adjust")
+        gift = market.items[-4]
+        order = await svc.create_order(ctx, 1021, gift["nft_address"], max(3, gift["min_duration"] // 86400))
+        await svc._transition(order.id, {"awaiting_payment"}, "paid", "test", paid_at=svc.utcnow())
+        results = await asyncio.gather(svc.start_rent_hot(ctx, order.id, "a"), svc.start_rent_hot(ctx, order.id, "b"),
+                                       return_exceptions=True)
+        assert ctx.hot_wallet.sent == 1, results
+        assert (await svc.get_order(order.id)).status == "renting"
+
+    asyncio.run(scenario())

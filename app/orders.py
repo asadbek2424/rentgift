@@ -36,6 +36,9 @@ from .ton import canonical_address, same_address, ton_text, transaction_total_na
 
 log = logging.getLogger(__name__)
 _locks: defaultdict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
+# one rent attempt per order at a time: the payment handler and the worker's auto-rent used to race, the second one
+# asking Marketapp again after the first had already rented the gift («Too late. It is not for rent anymore.»)
+_rent_locks: defaultdict[int, asyncio.Lock] = defaultdict(asyncio.Lock)
 
 
 class ServiceError(Exception):
@@ -926,6 +929,9 @@ async def prepare_tx(ctx: AppContext, order_id: int) -> dict:
             if exc.status in (400, 404, 409, 422):
                 # the gift was rented by someone else / taken off rent / its price changed after the customer paid:
                 # nothing left the shop wallet, so the money goes straight back to the balance
+                fresh = await get_order(order_id)
+                if fresh.rent_sent_at:                   # our own rent already went out: not a lost gift
+                    raise ServiceError("bad_state", 409, "rent already sent") from None
                 await _transition(order_id, {S.PAID}, S.FAILED, "system", error="listing_changed", note=detail)
                 await _refund_gone(ctx, order_id, detail)
                 raise ServiceError("gift_unavailable", 409, detail) from None
@@ -974,6 +980,8 @@ HOT_ALERT_EVERY = 15 * 60
 
 async def _hot_sign(ctx: AppContext, order_id: int, actor: str) -> Order:
     order = await get_order(order_id)
+    if order.status not in (S.PAID, S.CONNECT_SIGNING) or (order.status == S.PAID and order.rent_sent_at):
+        raise ServiceError("bad_state", 409, order.status)       # never send the same payment twice
     tx = json.loads(order.pending_tx_json or "{}")
     try:
         boc = await ctx.hot_wallet.send(tx)
@@ -991,8 +999,12 @@ async def _hot_sign(ctx: AppContext, order_id: int, actor: str) -> Order:
 async def start_rent_hot(ctx: AppContext, order_id: int, actor: str) -> Order:
     if ctx.hot_wallet is None:
         raise ServiceError("wallet", 400, "hot wallet disabled")
-    await prepare_tx(ctx, order_id)
-    return await _hot_sign(ctx, order_id, actor)
+    async with _rent_locks[order_id]:
+        order = await get_order(order_id)
+        if order.status != S.PAID or order.rent_sent_at:
+            return order                            # someone else is renting / has rented it already
+        await prepare_tx(ctx, order_id)
+        return await _hot_sign(ctx, order_id, actor)
 
 
 async def sign_pending_hot(ctx: AppContext, order_id: int, actor: str) -> Order:
