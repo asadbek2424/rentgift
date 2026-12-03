@@ -118,6 +118,8 @@ class BotNotifier:
             # Telegram's own login window opens from this button — the customer only taps «Log In»
             rows = [[InlineKeyboardButton(text=t(lang, "notify.tg_confirm_btn"), url=str(params["link"]))],
                     [webapp_button(t(lang, "notify.tg_back_btn"), order=target)]]
+            if params.get("browser_link"):   # some Android versions don't open t.me/oauth: through the browser
+                rows.insert(1, [InlineKeyboardButton(text=t(lang, "notify.tg_browser_btn"), url=str(params["browser_link"]))])
         if key == "expiring":
             rows.insert(0, [webapp_button(t(lang, "ext.btn"), order=order.id, extend=1)])
         keyboard = markup(*rows)

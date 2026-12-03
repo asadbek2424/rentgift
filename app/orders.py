@@ -680,11 +680,21 @@ async def watch_tg_logins(ctx: AppContext, now) -> None:
             await send_tg_confirm(ctx, order, reminder=True)     # a fresh «✅ Tasdiqlash» link
 
 
+def browser_link(link: str | None, base: str) -> str | None:
+    """Our https address that redirects to Telegram's t.me/oauth login link (see api.go_tg): opened in a browser it
+    works where the Telegram app refuses the link (some Android versions)."""
+    if not link or not link.startswith("https://t.me/oauth") or not (base or "").startswith("https://"):
+        return None
+    from urllib.parse import quote
+    return f"{base}/api/go/tg?u={quote(link, safe='')}"
+
+
 async def _send_tg_link(ctx: AppContext, order: Order, link: str, reminder: bool = False) -> None:
     async with Session() as session:
         await session.execute(update(Order).where(Order.id == order.id).values(tg_link_sent=link[:512]))
         await session.commit()
-    await ctx.notifier.user(order, "tg_reminder_link" if reminder else "tg_confirm", link=link)
+    await ctx.notifier.user(order, "tg_reminder_link" if reminder else "tg_confirm", link=link,
+                            browser_link=browser_link(link, ctx.settings.webapp_base) or "")
 
 
 async def send_link_to_chat(ctx: AppContext, user_id: int, order_id: int, link: str) -> None:

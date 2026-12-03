@@ -668,8 +668,24 @@ async def extend(order_id: int, body: ExtendBody, user: CurrentUser = Depends(cu
         raise _error(exc) from None
 
 
+def tg_browser_link(link: str | None) -> str | None:
+    """Our own https address that redirects to Telegram's login link. Opened in a browser it works where the
+    Telegram app itself refuses the t.me/oauth link (some Android versions)."""
+    return svc.browser_link(link, get_context().settings.webapp_base)
+
+
+@router.get("/go/tg")
+async def go_tg(u: str):
+    """Redirect to a Telegram login link (only t.me/oauth links — not an open redirect)."""
+    from fastapi.responses import RedirectResponse
+    if not u.startswith("https://t.me/oauth") or len(u) > 1024 or any(c in u for c in "\r\n"):
+        raise HTTPException(404, detail={"code": "not_found"})
+    return RedirectResponse(u, status_code=302)
+
+
 def _tg_result(result: dict) -> dict:
-    out = {"status": result["status"], "link": result.get("link"), "account": result.get("account")}
+    out = {"status": result["status"], "link": result.get("link"), "account": result.get("account"),
+           "browser_link": tg_browser_link(result.get("link"))}
     if result.get("order") is not None:
         out["order"] = svc.order_view(result["order"])
     return out

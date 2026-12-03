@@ -1137,3 +1137,22 @@ def test_telegram_gift_paid_from_balance():
         assert refunded.status == "refunded" and await balance_of(971) == price
 
     asyncio.run(scenario())
+
+
+def test_telegram_login_link_through_the_browser(monkeypatch):
+    """Android: t.me/oauth doesn't open from Telegram there, so it is also offered through our https redirect."""
+    from fastapi.testclient import TestClient
+    from app.main import create_app
+    from app import api
+    from app.context import get_context
+
+    with TestClient(create_app()) as client:
+        ok = client.get("/api/go/tg", params={"u": "https://t.me/oauth?token=abc"}, follow_redirects=False)
+        assert ok.status_code == 302 and ok.headers["location"] == "https://t.me/oauth?token=abc"
+        for bad in ("https://evil.example/x", "https://t.me/someone", "javascript:alert(1)"):
+            assert client.get("/api/go/tg", params={"u": bad}, follow_redirects=False).status_code == 404
+        ctx = get_context()
+        monkeypatch.setattr(type(ctx.settings), "webapp_base", property(lambda self: "https://shop.example"))
+        assert api.tg_browser_link("https://t.me/oauth?token=a&b=1") == \
+            "https://shop.example/api/go/tg?u=https%3A%2F%2Ft.me%2Foauth%3Ftoken%3Da%26b%3D1"
+        assert api.tg_browser_link("https://t.me/other") is None

@@ -314,10 +314,11 @@
     "tg_reminder": "🎁 Your «{name}» rental is ready but not shown on your profile yet.\n\nOpen the app → «Connect Telegram» → tap «Confirm» in Telegram. You only do this once.",
     "tg_wrong_account": "⚠️ For «{name}» the login was confirmed from another account ({account}). Open the app and choose the account.",
     "tg_limit": "⏳ «{name}»: Fragment limit (3 times an hour). Tap «Connect Telegram» again in 20 minutes.",
-    "tg_confirm": "🔐 <b>Confirmation needed</b>\n\n<b>{name}</b> is rented! To put it on your profile, Telegram needs your confirmation.\n\n1. Tap «✅ Confirm» below\n2. In the window that opens, tap «Log In» (or «Confirm»)\n\nThe gift then appears on your profile by itself. It's one time only — next rentals need no confirmation.\nOrder #{id} · the link works for about 15 minutes.",
-    "tg_reminder_link": "⏰ <b>{name}</b> isn't on your profile yet.\n\n1. Tap «✅ Confirm» below\n2. In the window that opens, tap «Log In» (or «Confirm»)\n\nOrder #{id} · the new link works for about 15 minutes.",
+    "tg_confirm": "🔐 <b>Confirmation needed</b>\n\n<b>{name}</b> is rented! To put it on your profile, Telegram needs your confirmation.\n\n1. Tap «✅ Confirm» below\n2. In the window that opens, tap «Log In» (or «Confirm»)\n\nThe gift then appears on your profile by itself. It's one time only — next rentals need no confirmation.\nOrder #{id} · the link works for about 15 minutes.\n\n📱 Android: if the button doesn't open, update Telegram from Play Market or tap «🌐 via browser».",
+    "tg_reminder_link": "⏰ <b>{name}</b> isn't on your profile yet.\n\n1. Tap «✅ Confirm» below\n2. In the window that opens, tap «Log In» (or «Confirm»)\n\nOrder #{id} · the new link works for about 15 minutes.\n\n📱 Android: if the button doesn't open, update Telegram from Play Market or tap «🌐 via browser».",
     "tg_confirm_btn": "✅ Confirm",
-    "tg_back_btn": "🔑 Back to the rental"
+    "tg_back_btn": "🔑 Back to the rental",
+    "tg_browser_btn": "🌐 Doesn't open — via browser"
   },
   "admin": {
     "only": "This command is for admins only.",
@@ -493,7 +494,9 @@
     "wrong_reset": "Reconnect my own account",
     "alt_hint": "If method 1 doesn't work (especially on desktop and some Android phones):",
     "method2": "Method 2: via Fragment",
-    "sent_to_chat": "A «✅ Confirm» button was sent to the bot chat — tap it and confirm «Log In»."
+    "sent_to_chat": "A «✅ Confirm» button was sent to the bot chat — tap it and confirm «Log In».",
+    "to_chat": "Send the button to the bot chat",
+    "android2": "Your browser opens — confirm the Telegram login there and come back. Not working: update Telegram from Play Market or use way 2 (Fragment) below."
   },
   "ext": {
     "label": "extension",

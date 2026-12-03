@@ -1174,7 +1174,7 @@ function method2(o, relink = false) {
 function bindTg(view, o) {
   const box = $('#tg-box', view);
   if (!box) return;
-  let link = null, started = Date.now(), timer = null, busy = false;
+  let link = null, browserLink = null, started = Date.now(), timer = null, busy = false;
   const stop = () => { clearInterval(timer); state.timers = state.timers.filter(x => x !== timer); timer = null; };
   const done = async () => {
     stop(); haptic('medium');
@@ -1189,6 +1189,8 @@ function bindTg(view, o) {
   const openLogin = async () => {
     if (!link) return;
     if (!android) { if (tg?.openTelegramLink) tg.openTelegramLink(link); else openLink(link); return; }
+    // Android: open it in the phone's browser (the Telegram app itself often ignores t.me/oauth links there)
+    if (browserLink) { openLink(browserLink); return; }
     try {
       await api.tgSendLink(o.id, link);
       toast(t('tgc.sent_to_chat'));
@@ -1199,9 +1201,14 @@ function bindTg(view, o) {
     box.innerHTML = `<div class="waiting mt"><div class="spinner"></div><p id="tg-msg">${esc(msgFor(status))}</p></div>
       <button class="btn mt" id="tg-open">${icons.telegram.replace('<svg', '<svg width="19" height="19"')} ${esc(t('tgc.open'))}</button>
       <button class="btn secondary mt" id="tg-copy">${esc(t('tgc.copy_link'))}</button>
-      <p class="note center">${esc(t('tgc.android'))}</p>`;
+      ${android ? `<button class="btn secondary mt" id="tg-chat">${esc(t('tgc.to_chat'))}</button>` : ''}
+      <p class="note center">${esc(t(android ? 'tgc.android2' : 'tgc.android'))}</p>`;
     $('#tg-open', box).onclick = openLogin;
     $('#tg-copy', box).onclick = () => link && copy(link);
+    $('#tg-chat', box)?.addEventListener('click', async () => {
+      if (!link) return;
+      try { await api.tgSendLink(o.id, link); toast(t('tgc.sent_to_chat')); } catch (err) { toast(errText(err), true); }
+    });
   };
   const wrongUi = account => {
     stop();
@@ -1220,6 +1227,7 @@ function bindTg(view, o) {
     if (res.status === 'displayed') return done();
     if (res.status === 'wrong_account') return wrongUi(res.account || '');
     if (res.link) link = res.link;
+    if (res.browser_link) browserLink = res.browser_link;
     if (!$('#tg-msg', box)) waitingUi(res.status); else $('#tg-msg', box).textContent = msgFor(res.status);
   };
   const check = async () => {

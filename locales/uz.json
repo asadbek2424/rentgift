@@ -314,10 +314,11 @@
     "tg_reminder": "🎁 «{name}» ijarangiz tayyor, lekin hali Telegram profilingizga chiqarilmadi.\n\nIlovani oching → «Telegramni ulash» → Telegram'da «Tasdiqlash» ni bosing. Bu bir martalik qadam.",
     "tg_wrong_account": "⚠️ «{name}» uchun kirish boshqa akkauntdan ({account}) tasdiqlandi. Ilovani ochib, qaysi akkauntga qo'yishni tanlang.",
     "tg_limit": "⏳ «{name}»: Fragment cheklovi (soatiga 3 marta). 20 daqiqadan keyin ilovada «Telegramni ulash» ni qayta bosing.",
-    "tg_confirm": "🔐 <b>Tasdiqlash kerak</b>\n\n<b>{name}</b> ijaraga olindi! U profilingizga qo'yilishi uchun Telegram tasdig'i kerak.\n\n1. Pastdagi «✅ Tasdiqlash» tugmasini bosing\n2. Ochilgan oynada «Log In» (yoki «Confirm») ni bosing\n\nShundan keyin gift o'zi profilingizga chiqadi. Bu bir martalik — keyingi ijaralarda tasdiqlash kerak bo'lmaydi.\nBuyurtma #{id} · havola taxminan 15 daqiqa amal qiladi.",
-    "tg_reminder_link": "⏰ <b>{name}</b> hali profilingizga chiqmadi.\n\n1. Pastdagi «✅ Tasdiqlash» tugmasini bosing\n2. Ochilgan oynada «Log In» (yoki «Confirm») ni bosing\n\nBuyurtma #{id} · yangi havola taxminan 15 daqiqa amal qiladi.",
+    "tg_confirm": "🔐 <b>Tasdiqlash kerak</b>\n\n<b>{name}</b> ijaraga olindi! U profilingizga qo'yilishi uchun Telegram tasdig'i kerak.\n\n1. Pastdagi «✅ Tasdiqlash» tugmasini bosing\n2. Ochilgan oynada «Log In» (yoki «Confirm») ni bosing\n\nShundan keyin gift o'zi profilingizga chiqadi. Bu bir martalik — keyingi ijaralarda tasdiqlash kerak bo'lmaydi.\nBuyurtma #{id} · havola taxminan 15 daqiqa amal qiladi.\n\n📱 Android: tugma ochilmasa, Telegram'ni Play Market'dan yangilang yoki «🌐 brauzer orqali» ni bosing.",
+    "tg_reminder_link": "⏰ <b>{name}</b> hali profilingizga chiqmadi.\n\n1. Pastdagi «✅ Tasdiqlash» tugmasini bosing\n2. Ochilgan oynada «Log In» (yoki «Confirm») ni bosing\n\nBuyurtma #{id} · yangi havola taxminan 15 daqiqa amal qiladi.\n\n📱 Android: tugma ochilmasa, Telegram'ni Play Market'dan yangilang yoki «🌐 brauzer orqali» ni bosing.",
     "tg_confirm_btn": "✅ Tasdiqlash",
-    "tg_back_btn": "🔑 Ijaraga qaytish"
+    "tg_back_btn": "🔑 Ijaraga qaytish",
+    "tg_browser_btn": "🌐 Ochilmasa — brauzer orqali"
   },
   "admin": {
     "only": "Bu buyruq faqat admin uchun.",
@@ -493,7 +494,9 @@
     "wrong_reset": "O'z akkauntim bilan qayta ulash",
     "alt_hint": "1-usul ishlamasa (ayniqsa kompyuter yoki ba'zi Android telefonlarda):",
     "method2": "2-usul: Fragment orqali",
-    "sent_to_chat": "Bot chatiga «✅ Tasdiqlash» tugmasi yuborildi — chatda uni bosing va «Log In» ni tasdiqlang."
+    "sent_to_chat": "Bot chatiga «✅ Tasdiqlash» tugmasi yuborildi — chatda uni bosing va «Log In» ni tasdiqlang.",
+    "to_chat": "Tugmani bot chatiga yuborish",
+    "android2": "Brauzer ochiladi — u yerda Telegram kirishini tasdiqlang va ilovaga qayting. Ishlamasa: Telegram'ni Play Market'dan yangilang yoki pastdagi 2-usuldan (Fragment) foydalaning."
   },
   "ext": {
     "label": "uzaytirish",
