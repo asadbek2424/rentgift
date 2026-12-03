@@ -675,7 +675,7 @@ def tg_browser_link(link: str | None) -> str | None:
 
 
 @router.get("/go/tg")
-async def go_tg(u: str):
+async def go_tg(u: str, request: Request):
     """Help page for a Telegram login link (only t.me/oauth links). Some Android Telegram versions ignore these
     links everywhere, so instead of a bare redirect (a blank screen there) the page offers: open in Telegram, open
     in Chrome, copy — and how to confirm it on another device logged into the same account (PC / iPhone)."""
@@ -684,7 +684,12 @@ async def go_tg(u: str):
     if not u.startswith("https://t.me/oauth") or len(u) > 1024 or any(c in u for c in "\r\n<>\"'"):
         raise HTTPException(404, detail={"code": "not_found"})
     link = _html.escape(u, quote=True)
-    chrome = _html.escape("intent://" + u[len("https://"):] + "#Intent;scheme=https;package=com.android.chrome;end", quote=True)
+    # «Open in Chrome» reopens THIS page in Chrome (from Telegram's in-app browser); there the page opens the
+    # t.me/oauth link by itself, and Chrome hands it to the Telegram app, which shows the «Log In» window.
+    from urllib.parse import quote as _quote
+    here = f"{request.url.netloc}{request.url.path}?u={_quote(u, safe='')}"
+    chrome = _html.escape(f"intent://{here}#Intent;scheme=https;package=com.android.chrome;"
+                          f"S.browser_fallback_url={_quote('https://' + here, safe='')};end", quote=True)
     page = f"""<!doctype html><html lang="uz"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>Telegram tasdiqlash</title><style>
@@ -694,10 +699,14 @@ a.b,button{{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding
 font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;text-align:center;text-decoration:none;color:#fff;background:#2b8cff;cursor:pointer}}
 .s{{background:#232b36!important}}ol{{padding-left:20px;margin:8px 0}}li{{margin:6px 0}}
 .card{{background:#161c24;border:1px solid #243041;border-radius:16px;padding:14px 16px;margin-top:18px}}
+.step{{margin:0 0 6px;border-color:#2b8cff;background:rgba(43,140,255,.1)}}[hidden]{{display:none!important}}
 small{{color:#8b95a5}}</style></head><body><main>
 <h1>🔐 Telegram'da tasdiqlash</h1>
-<a class="b" href="{link}">Telegram'da ochish</a>
-<a class="b s" href="{chrome}">Chrome brauzerida ochish</a>
+<div class="card step" id="inapp" hidden><b>1-qadam:</b> pastdagi <b>«Chrome brauzerida ochish»</b> ni bosing
+(so'rasa «Открыть / Open» ni tanlang). Chrome'da Telegram o'zi ochiladi — «Log In» ni bosing.</div>
+<p id="auto" hidden><small>Telegram ochilmoqda… Ilova tanlashni so'rasa — <b>Telegram</b> ni tanlang va «Log In» ni bosing.</small></p>
+<a class="b" id="tgbtn" href="{link}">Telegram'da ochish</a>
+<a class="b s" id="chbtn" href="{chrome}">Chrome brauzerida ochish</a>
 <button class="s" id="cp">Havolani nusxalash</button>
 <div class="card"><b>Hech narsa ochilmayaptimi?</b><br>
 <small>Ba'zi Android telefonlardagi Telegram bu havolani ochmaydi. Tasdiqlash telefonga emas, <b>akkauntga</b> bog'liq:</small>
@@ -706,6 +715,12 @@ small{{color:#8b95a5}}</style></head><body><main>
 <li>Xuddi shu akkaunt ochilgan <b>kompyuter</b> (Telegram Desktop) yoki <b>iPhone</b>da o'sha havolani bosing va «Log In» ni tasdiqlang.</li></ol>
 <small>Gift sizning profilingizga chiqadi. Havola taxminan 15 daqiqa amal qiladi. Yoki ilovadagi 2-usul (Fragment) dan foydalaning.</small></div>
 </main><script>
+(function(){{var ua=navigator.userAgent||'';var android=/Android/i.test(ua);
+var inApp=/Telegram/i.test(ua)||/; wv\)/.test(ua);
+if(android&&inApp){{document.getElementById('inapp').hidden=false;
+var c=document.getElementById('chbtn'),t=document.getElementById('tgbtn');c.className='b';t.className='b s';c.parentNode.insertBefore(c,t);}}
+else if(android){{document.getElementById('auto').hidden=false;
+setTimeout(function(){{location.href=document.getElementById('tgbtn').href;}},500);}}}})();
 document.getElementById('cp').onclick=function(){{var t="{link}".replace(/&amp;/g,'&');
 function ok(){{document.getElementById('cp').textContent='✓ Nusxalandi';}}
 if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){{prompt('Nusxalang:',t)}});else prompt('Nusxalang:',t);}};

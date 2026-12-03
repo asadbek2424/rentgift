@@ -1150,7 +1150,9 @@ def test_telegram_login_link_through_the_browser(monkeypatch):
     with TestClient(create_app()) as client:
         ok = client.get("/api/go/tg", params={"u": "https://t.me/oauth?token=abc&x=1"})
         assert ok.status_code == 200 and 'href="https://t.me/oauth?token=abc&amp;x=1"' in ok.text
-        assert "intent://t.me/oauth?token=abc&amp;x=1#Intent;scheme=https;package=com.android.chrome;end" in ok.text
+        # «Open in Chrome» reopens this page in Chrome (which then opens the t.me link itself)
+        assert "intent://testserver/api/go/tg?u=https%3A%2F%2Ft.me%2Foauth%3Ftoken%3Dabc%26x%3D1#Intent;scheme=https;" \
+               "package=com.android.chrome;" in ok.text
         for bad in ("https://evil.example/x", "https://t.me/someone", "javascript:alert(1)"):
             assert client.get("/api/go/tg", params={"u": bad}).status_code == 404
         assert client.get("/api/go/tg", params={"u": 'https://t.me/oauth?a="><script>'}).status_code == 404
