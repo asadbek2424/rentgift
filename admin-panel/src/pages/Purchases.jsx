@@ -43,7 +43,7 @@ export default function Purchases() {
                     <p className="truncate font-semibold">{gift ? `Telegram gift · ${x.quantity} ⭐` : stars ? `${fmt(x.quantity)} Stars` : `Premium · ${x.quantity} oy`}</p>
                     <p className="truncate text-xs text-slate-500">→ @{x.recipient}{x.recipient_name ? ` (${x.recipient_name})` : ''}</p>
                   </div>
-                  <div className="text-right"><p className="text-sm font-bold">{som(x.price_uzs)}</p><p className="text-[11px] text-slate-500">{gift ? (x.manual ? 'qo\'lda yuborish' : 'bot yubordi') : `${x.cost_ton} TON`}</p></div>
+                  <div className="text-right"><p className="text-sm font-bold">{som(x.price_uzs)}</p><p className="text-[11px] text-slate-500">{x.manual ? 'qo\'lda bajarish' : gift ? 'bot yubordi' : `${x.cost_ton} TON`}</p></div>
                 </div>
                 <div className="mt-3 flex items-center gap-2 rounded-xl bg-white/50 px-2.5 py-2">
                   <Avatar name={u.name || String(x.user_id)} size={26} />

@@ -77,24 +77,64 @@ class BotNotifier:
             await self._send(admin_id, t(lang, f"admin.{key}", id=topup.id, user=who, amount=fmt_sum(int(topup.amount_uzs)),
                                          **params), keyboard)
 
-    async def admin_purchase(self, purchase, key: str, error: str = "") -> None:
+    async def purchase_receipt(self, purchase, png: bytes, admin_key: str, user_key: str, error: str = "") -> None:
+        """Manual purchase paid from the balance: the receipt picture goes to the admins (incl. MANUAL_ADMIN_USERNAME
+        when he has started the bot) with «Bajarildi / Qaytarish» buttons, and a copy to the customer."""
+        from sqlalchemy import func, select
+        settings = get_settings()
+        targets = list(dict.fromkeys(settings.admin_ids))
+        manual = (settings.manual_admin_username or "").lstrip("@").lower()
+        if manual:
+            async with Session() as session:
+                row = (await session.execute(select(User.id).where(func.lower(User.username) == manual))).first()
+            if row and row[0] not in targets:
+                targets.append(row[0])
+        what = self._purchase_what(purchase)
+        for admin_id in targets:
+            lang = await user_lang(admin_id)
+            cb = lambda k, a: InlineKeyboardButton(text=t(lang, f"admin.{k}"), callback_data=f"p:{a}:{purchase.id}")
+            keyboard = markup([cb("btn_mark_done", "done"), cb("btn_refunded", "refund")])
+            caption = t(lang, f"admin.{admin_key}", id=purchase.id, what=what, to=purchase.recipient,
+                        amount=fmt_sum(int(purchase.price_uzs)), user=purchase.user_id, error=error)
+            try:
+                await self.bot.send_photo(admin_id, BufferedInputFile(png, f"chek-P{purchase.id}.png"),
+                                          caption=caption[:1024], reply_markup=keyboard)
+            except TelegramAPIError as exc:
+                log.warning("Cannot send receipt to %s: %s", admin_id, exc)
+                await self._send(admin_id, caption, keyboard)
+        lang = await user_lang(purchase.user_id)
+        caption = t(lang, f"wallet.{user_key}", what=self._purchase_what(purchase, short=True), to=purchase.recipient,
+                    amount=fmt_sum(int(purchase.price_uzs)))
+        await add_notice(purchase.user_id, caption, tab="stars")
+        try:
+            await self.bot.send_photo(purchase.user_id, BufferedInputFile(png, f"chek-P{purchase.id}.png"), caption=caption[:1024])
+        except TelegramAPIError as exc:
+            log.warning("Cannot send receipt to customer %s: %s", purchase.user_id, exc)
+
+    @staticmethod
+    def _purchase_what(purchase, short: bool = False) -> str:
         what = f"{purchase.quantity} ⭐ Stars" if purchase.kind == "stars" else f"Premium {purchase.quantity}"
-        if purchase.kind == "tggift":
-            import json as _json
-            try:
-                emoji = _json.loads(purchase.tx_json or "{}").get("emoji", "🎁")
-            except ValueError:
-                emoji = "🎁"
-            what = f"{emoji} Telegram gift ({purchase.quantity} ⭐)"
-            try:
-                meta = _json.loads(purchase.tx_json or "{}")
-            except ValueError:
-                meta = {}
-            import html as _html
-            what += "\n🙈 Anonim (ismni yashiring)" if meta.get("anonymous", True) else \
-                f"\n👤 Ismi bilan: {_html.escape(meta.get('buyer') or '')}"
-            if meta.get("comment"):
-                what += f"\n💬 Izoh: «{_html.escape(meta['comment'])}»"
+        if purchase.kind == "premium":
+            what = f"Premium {purchase.quantity} oy"
+        if purchase.kind != "tggift":
+            return what
+        import html as _html
+        import json as _json
+        try:
+            meta = _json.loads(purchase.tx_json or "{}")
+        except ValueError:
+            meta = {}
+        what = f"{meta.get('emoji', '🎁')} Telegram gift ({purchase.quantity} ⭐)"
+        if short:
+            return what
+        what += "\n🙈 Anonim (ismni yashiring)" if meta.get("anonymous", True) else \
+            f"\n👤 Ismi bilan: {_html.escape(meta.get('buyer') or '')}"
+        if meta.get("comment"):
+            what += f"\n💬 Izoh: «{_html.escape(meta['comment'])}»"
+        return what
+
+    async def admin_purchase(self, purchase, key: str, error: str = "") -> None:
+        what = self._purchase_what(purchase)
         for admin_id in get_settings().admin_ids:
             lang = await user_lang(admin_id)
             cb = lambda k, a: InlineKeyboardButton(text=t(lang, f"admin.{k}"), callback_data=f"p:{a}:{purchase.id}")

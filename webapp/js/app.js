@@ -1190,7 +1190,12 @@ function bindTg(view, o) {
     if (!link) return;
     if (!android) { if (tg?.openTelegramLink) tg.openTelegramLink(link); else openLink(link); return; }
     // Android: open it in the phone's browser (the Telegram app itself often ignores t.me/oauth links there)
-    if (browserLink) { openLink(browserLink); return; }
+    // try_browser asks Telegram to use Chrome even when its in-app browser is switched on (ignored by old clients);
+    // in Chrome our page then opens the t.me link by itself and Chrome hands it to the Telegram app
+    if (browserLink) {
+      try { tg.openLink(browserLink, { try_browser: 'chrome', try_instant_view: false }); } catch { openLink(browserLink); }
+      return;
+    }
     try {
       await api.tgSendLink(o.id, link);
       toast(t('tgc.sent_to_chat'));

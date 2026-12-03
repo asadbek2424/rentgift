@@ -216,7 +216,8 @@ async def recipient(ctx: AppContext, kind: str, raw_username: str) -> dict:
 def purchase_view(p: Purchase, admin: bool = False) -> dict:
     data = {"id": p.id, "kind": p.kind, "recipient": p.recipient, "recipient_name": p.recipient_name,
             "quantity": p.quantity, "price_uzs": int(p.price_uzs), "status": p.status,
-            "created_at": aware(p.created_at).isoformat()}
+            "created_at": aware(p.created_at).isoformat(),
+            "manual": p.status == P.FAILED and (p.error or "").startswith("manual")}
     if p.kind == "tggift":
         extra = _gift_meta(p)
         data.update(emoji=extra.get("emoji", "🎁"), manual=p.status == P.FAILED and (p.error or "").startswith("manual"),
@@ -250,6 +251,8 @@ async def get_purchase(purchase_id: int, user_id: int | None = None) -> Purchase
 async def buy(ctx: AppContext, user_id: int, kind: str, username: str, quantity: int) -> Purchase:
     if kind not in ("stars", "premium"):
         raise PurchaseError("bad_quantity")
+    if kind == "premium" and int(quantity) == 1 and ctx.settings.premium_1m_price_uzs > 0:
+        return await _buy_premium_manual(ctx, user_id, username)
     if kind == "premium" and int(quantity) not in PREMIUM_MONTHS:
         raise PurchaseError("bad_quantity")
     who = await recipient(ctx, kind, username)
@@ -370,10 +373,55 @@ async def _send_tg_gift(ctx: AppContext, purchase_id: int) -> Purchase:
             return await _done(ctx, p.id)
     else:
         reason = "manual: send it to the recipient by hand"
+    return await _manual(ctx, p, reason, "tggift_manual", "tgg_waiting")
+
+
+async def _manual(ctx: AppContext, p: Purchase, reason: str, admin_key: str, user_key: str) -> Purchase:
+    """Paid, now waiting for the admin to fulfil it by hand. The bot sends him the payment receipt picture (so a
+    typed «I paid» from someone who didn't can't be mistaken for a payment) and the customer gets the same receipt."""
+    from . import receipts
+    from .db import User
     p = await _set(p.id, {P.PENDING, P.FAILED}, P.FAILED, error=reason[:256])
-    await _tell_admin(ctx, p, "tggift_manual", reason)
-    await _tell_user(ctx, p, "tgg_waiting")
+    notify = getattr(ctx.notifier, "purchase_receipt", None)
+    if notify:
+        async with Session() as session:
+            user = await session.get(User, p.user_id)
+        buyer = (f"@{user.username}" if user and user.username else (user.first_name if user else "")) or "—"
+        try:
+            png = receipts.render(p, buyer=f"{buyer} (id {p.user_id})", app_name=ctx.settings.app_name,
+                                  code=receipts.check_code(p, ctx.settings.bot_token))
+        except Exception:  # noqa: BLE001 — the text messages still go out
+            log.exception("Receipt picture for purchase %s failed", p.id)
+            png = None
+        if png:
+            await notify(p, png, admin_key, user_key, error=reason)
+            return p
+    await _tell_admin(ctx, p, admin_key, reason)
+    await _tell_user(ctx, p, user_key)
     return p
+
+
+async def _buy_premium_manual(ctx: AppContext, user_id: int, username: str) -> Purchase:
+    """1-month Premium isn't sold through Fragment: paid from the balance, then the admin activates it by hand."""
+    who = await recipient(ctx, "premium", username)
+    price = int(ctx.settings.premium_1m_price_uzs)
+    async with Session() as session:
+        purchase = Purchase(user_id=user_id, kind="premium", recipient=who["username"], recipient_name=who["name"][:128],
+                            quantity=1, price_uzs=price, cost_nano="0", rate_uzs_per_ton="0", status=P.PENDING)
+        session.add(purchase)
+        await session.commit()
+        await session.refresh(purchase)
+    try:
+        await wallet.debit(user_id, price, "purchase", purchase.id, f"premium 1 @{who['username']}")
+    except wallet.WalletError as exc:
+        async with Session() as session:
+            row = await session.get(Purchase, purchase.id)
+            if row is not None:
+                await session.delete(row)
+                await session.commit()
+        raise PurchaseError(exc.code, exc.status) from None
+    await wallet.record_spend(ctx, user_id, price, "purchase", purchase.id)
+    return await _manual(ctx, purchase, "manual: 1-month Premium — activate it by hand", "premium_manual", "premium_waiting")
 
 
 async def _refund(ctx: AppContext, p: Purchase, error: str) -> Purchase:

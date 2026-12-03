@@ -11,4 +11,5 @@ python-multipart>=0.0.9
 pytoniq-core==0.2.1
 telethon>=1.36,<2
 qrcode>=7.4,<9
+pillow>=10,<12                 # payment receipt pictures for the admin
 pypng>=0.20220715

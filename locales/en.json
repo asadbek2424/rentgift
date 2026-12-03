@@ -466,7 +466,8 @@
     "open_only": "Open",
     "all": "All",
     "purchase_wallet_low": "⚠️ <b>Not enough TON on the wallet</b>\n{what} needs {need} TON, the wallet has {have} TON.\nThe customer was told to contact the admin; nothing was charged. Top up the wallet.",
-    "tggift_manual": "🎁 <b>Telegram gift #{id} — send it by hand</b>\n{what} → @{to}\n💰 Paid: {amount}\nReason: {error}\n\nSend the gift to @{to} and tap «Done» (or refund)."
+    "tggift_manual": "🎁 <b>Telegram gift #{id} — send it by hand</b>\n{what} → @{to}\n💰 Paid: {amount}\nReason: {error}\n\nSend the gift to @{to} and tap «Done» (or refund).",
+    "premium_manual": "💎 <b>Premium 1 month #{id} — activate by hand</b>\nRecipient: @{to}\n💰 Paid: {amount} (from the balance)\n\nActivate Premium for @{to} and tap «Done» (or refund)."
   },
   "tgc": {
     "title": "Show the gift on your Telegram profile",
@@ -592,7 +593,8 @@
     "purchase_done": "⭐ <b>{what}</b> sent to @{to}!",
     "purchase_refunded": "↩️ {what} for @{to} was not sent. <b>{amount}</b> returned to your balance.",
     "fav_cheaper": "❤️ Your favorite gift got cheaper!\n\n<b>{name}</b> — the daily price dropped by {percent}%. Good time to rent.",
-    "tgg_waiting": "🎁 Your {what} purchase is accepted ({amount}). The admin will send it to @{to} soon."
+    "tgg_waiting": "🧾 Receipt: {what} — @{to}, {amount} paid. The admin will send the gift soon.",
+    "premium_waiting": "🧾 Receipt: {what} — @{to}, {amount} paid. The admin will activate Premium soon."
   },
   "stars": {
     "seg_stars": "Stars",
@@ -650,14 +652,16 @@
     "checking": "Checking…",
     "fee_note": "The Telegram network fee is already included (≈{amount}). Prices follow the dollar rate.",
     "pick_user": "Select",
-    "via_admin": "via admin",
+    "via_admin": "activated by admin",
     "cta_admin": "Contact the admin — {amount}",
     "admin_to_me": "me",
     "admin_msg_premium": "Hello! I'd like to buy Telegram Premium for {n} month(s) ({amount}). Recipient: {to}.",
     "admin_msg_failed": "Hello! I wanted to buy {what} (for {to}, {amount}) but got a «funds error». Can you help?",
     "wl_title": "Temporary error",
     "write_admin": "Write to the admin",
-    "seg_gifts": "Gifts"
+    "seg_gifts": "Gifts",
+    "manual_paid": "✅ Paid! The receipt is in the bot chat — the admin will complete it soon.",
+    "st_manual": "Paid · admin completes it"
   },
   "ref": {
     "title": "Referral",

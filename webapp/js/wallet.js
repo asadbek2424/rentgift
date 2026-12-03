@@ -141,11 +141,12 @@ export async function topupView(view, h, id) {
 }
 
 function purchaseRow(h, p) {
-  const what = p.kind === 'stars' ? `${Number(p.quantity).toLocaleString('ru-RU')} ⭐` : `Premium · ${t('stars.months', { n: p.quantity })}`;
-  const color = { done: 'green', refunded: '', failed: 'orange' }[p.status] ?? 'blue';
+  const what = p.kind === 'tggift' ? `${p.emoji || '🎁'} gift · ${p.quantity} ⭐`
+    : p.kind === 'stars' ? `${Number(p.quantity).toLocaleString('ru-RU')} ⭐` : `Premium · ${t('stars.months', { n: p.quantity })}`;
+  const color = p.manual ? 'blue' : ({ done: 'green', refunded: '', failed: 'orange' }[p.status] ?? 'blue');
   return `<div class="row-card static"><div class="thumb icon-thumb ${p.kind}">${sm(icons.star, 24)}</div>
     <div class="grow"><div class="title">${h.esc(what)} → @${h.esc(p.recipient)}</div><div class="sub">#${p.id} · ${money(p.price_uzs)} · ${h.esc(dateTime(p.created_at))}</div>
-    <div style="margin-top:6px"><span class="badge ${color}">${h.esc(t(`stars.st_${p.status}`))}</span></div></div></div>`;
+    <div style="margin-top:6px"><span class="badge ${color}">${h.esc(t(p.manual ? 'stars.st_manual' : `stars.st_${p.status}`))}</span></div></div></div>`;
 }
 
 async function purchasesList(h, kind) {
@@ -265,7 +266,12 @@ async function tgGiftsView(view, h) {
   if (!view.isConnected) return;
   view.innerHTML = `<div class="sp-head"><h2>${h.esc(t('tgg.title'))} <span class="sp-emoji">🎁</span></h2><p>${h.esc(t('tgg.sub'))}</p></div>
     <div class="tgg-grid">${data.items.map(g => `<button class="tgg-card" data-g="${h.esc(g.id)}">${tgGiftArt(g)}
-      <span class="tgg-price">${STAR_ICON(1)}${g.stars}</span></button>`).join('')}</div>`;
+      <span class="tgg-price">${STAR_ICON(1)}${g.stars}</span></button>`).join('')}</div>
+    <button class="link-btn sp-hist" id="tgg-hist">${h.esc(t('stars.history'))}</button><div id="tgg-plist" hidden></div>`;
+  $('#tgg-hist', view).onclick = async () => {
+    const box = $('#tgg-plist', view); box.hidden = !box.hidden;
+    if (!box.hidden) box.innerHTML = await purchasesList(h, 'tggift');
+  };
   view.querySelectorAll('.tgg-card').forEach(card => {
     const g = data.items.find(x => x.id === card.dataset.g);
     playTgGift(h, $('.tgg-art', card), g);
@@ -283,7 +289,7 @@ function tgGiftSheet(h, g) {
       <div class="sp-label" style="text-align:left">${h.esc(t('stars.who'))}</div>
       <div class="seg pill tgg-to"><button data-to="me" class="active">${h.esc(t('tgg.to_me'))}</button><button data-to="other">${h.esc(t('tgg.to_other'))}</button></div>
       <div class="who-input" id="tgg-user" hidden>${icons.search}<input id="tgg-rcp" placeholder="${h.esc(t('stars.enter_user'))}" autocomplete="off" autocapitalize="off"></div>
-      <div id="tgg-anon-box" hidden><div class="sp-label" style="text-align:left">${h.esc(t('tgg.settings'))}</div>
+      <div id="tgg-anon-box"><div class="sp-label" style="text-align:left">${h.esc(t('tgg.settings'))}</div>
         <div class="seg pill tgg-to"><button data-anon="1" class="active">🙈 ${h.esc(t('tgg.anon'))}</button><button data-anon="0">👤 ${h.esc(t('tgg.named'))}</button></div></div>
       <div class="tgg-comment"><textarea class="input" id="tgg-text" rows="2" maxlength="128" placeholder="${h.esc(t('tgg.comment_ph'))}"></textarea><em id="tgg-count">0/128</em></div>
       <p class="note center" id="tgg-note">${h.esc(t('tgg.note_me'))}</p>
@@ -303,7 +309,6 @@ function tgGiftSheet(h, g) {
       sheet.querySelectorAll('[data-to]').forEach(x => x.classList.toggle('active', x === b));
       const other = b.dataset.to === 'other';
       $('#tgg-user', sheet).hidden = !other;
-      $('#tgg-anon-box', sheet).hidden = !other;            // the name only matters when it goes to someone else
       $('#tgg-note', sheet).textContent = t(other ? 'tgg.note_other' : 'tgg.note_me');
       to = other ? input.value.trim().replace(/^@/, '') : '';
       if (other) setTimeout(() => input.focus(), 50);
@@ -325,7 +330,7 @@ function tgGiftSheet(h, g) {
       const who = other ? '@' + to : t('stars.admin_to_me');
       if (!await askConfirm(t('tgg.confirm', { emoji: g.emoji, to: who, amount: priceText }))) { btn.disabled = false; return; }
       try {
-        const p = await api.tgGiftBuy(g.id, other ? to : '', other ? anonymous : true, text.value.trim());
+        const p = await api.tgGiftBuy(g.id, other ? to : '', anonymous, text.value.trim());
         h.haptic('medium'); close();
         h.toast(t(p.status === 'done' ? 'tgg.done' : 'tgg.waiting'));
         await refreshMe(h); h.renderTopbar();
@@ -386,10 +391,8 @@ export async function starsView(view, h) {
 
   let qty = 0, price = 0, quoteSeq = 0, recipient = null;
   const buy = $('#buy', view);
-  const manualPlan = () => seg === 'premium' && !!info.plans.find(p => p.months === qty)?.manual;
   const paint = () => {
     if (!qty || !price) { buy.disabled = true; buy.textContent = t('stars.choose'); return; }
-    if (manualPlan()) { buy.textContent = t('stars.cta_admin', { amount: money(price) }); buy.disabled = false; return; }
     const self = recipient && h.state.me.user.username && recipient.username.toLowerCase() === h.state.me.user.username.toLowerCase();
     buy.textContent = seg === 'stars' ? t('stars.cta', { n: fmtN(qty), amount: money(price) })
       : t(self ? 'stars.cta_self' : 'stars.cta_gift', { amount: money(price) });
@@ -430,19 +433,14 @@ export async function starsView(view, h) {
   };
   buy.onclick = async () => {
     const r = recipient;
-    if (manualPlan()) {          // 1-month Premium is sold by the admin by hand
-      h.haptic('medium');
-      adminChat(h, t('stars.admin_msg_premium', { n: qty, amount: money(price), to: r ? '@' + r.username : t('stars.admin_to_me') }));
-      return;
-    }
     if (!r || !qty) return;
     if ((h.state.me.user.balance_uzs || 0) < price) { h.toast(t('stars.low'), true); h.openView('balance'); return; }
     const what = seg === 'stars' ? `${fmtN(qty)} ⭐` : `Premium ${t('stars.months', { n: qty })}`;
     if (!await askConfirm(t('stars.confirm', { what, to: r.username, amount: money(price) }))) return;
     buy.disabled = true;
     try {
-      await api.purchase(seg, r.username, qty);
-      h.haptic('medium'); h.toast(t('stars.sent'));
+      const done = await api.purchase(seg, r.username, qty);
+      h.haptic('medium'); h.toast(t(done?.manual ? 'stars.manual_paid' : 'stars.sent'));
       await refreshMe(h); h.renderTopbar();
       const box = $('#plist', view); box.hidden = false; box.innerHTML = await purchasesList(h, seg);
       buy.disabled = false;

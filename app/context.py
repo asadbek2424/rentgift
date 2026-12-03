@@ -27,6 +27,10 @@ class NullNotifier:
     async def admin(self, order, key, buttons=None, **params):
         self.sent.append(("admin", order.id, key))
 
+    async def purchase_receipt(self, purchase, png, admin_key, user_key, error=""):
+        self.sent.append(("receipt", purchase.id, admin_key))
+        self.receipts = getattr(self, "receipts", []) + [png]
+
     async def admin_text(self, key, **params):
         self.sent.append(("admin_text", None, key))
 

@@ -1126,7 +1126,8 @@ def test_telegram_gift_paid_from_balance():
 
         p = await purchases.buy_tg_gift(ctx, 971, bear["id"], "@do_st_1")    # to a friend: the admin sends it
         assert p.status == "failed" and p.error.startswith("manual") and p.recipient == "do_st_1"
-        assert ("user_text", 971, "tgg_waiting") in ctx.notifier.sent
+        assert ("receipt", p.id, "tggift_manual") in ctx.notifier.sent             # receipt picture → admin + buyer
+        assert ctx.notifier.receipts[-1][:8] == b"\x89PNG\r\n\x1a\n"
         assert purchases.purchase_view(p)["manual"] is True
         done = await purchases.admin_done(ctx, p.id)                           # admin sent it and taps «Bajarildi»
         assert done.status == "done"
@@ -1171,3 +1172,28 @@ def test_telegram_gift_comment_and_anonymity():
     assert tg_gifts.gift_text("Salom", False, "@ali") == "@ali: Salom"            # with my name
     assert tg_gifts.gift_text("", False, "@ali") == "@ali dan sovg'a 🎁"
     assert tg_gifts.gift_text("", True, "@ali") == ""
+
+
+def test_one_month_premium_paid_from_balance_with_receipt():
+    from app import orders as svc, purchases
+    from app.context import AppContext, NullNotifier
+    from app.config import get_settings
+    from app.db import init_db
+    from app.marketapp import DemoMarketapp
+    from app.pricing import RateProvider
+    from app.wallet import balance_of, credit
+
+    async def scenario():
+        await init_db()
+        ctx = AppContext(settings=get_settings().model_copy(update={"sales_channel": ""}), market=DemoMarketapp(),
+                         rates=RateProvider(), notifier=NullNotifier())
+        await svc.upsert_user(981, "Pr", "", "prem_user")
+        await credit(981, 50000, "adjust")
+        p = await purchases.buy(ctx, 981, "premium", "prem_user", 1)
+        assert p.kind == "premium" and p.quantity == 1 and p.price_uzs == 45000 and p.status == "failed"
+        assert purchases.purchase_view(p)["manual"] is True
+        assert await balance_of(981) == 5000
+        assert ("receipt", p.id, "premium_manual") in ctx.notifier.sent
+        assert (await purchases.admin_done(ctx, p.id)).status == "done"
+
+    asyncio.run(scenario())

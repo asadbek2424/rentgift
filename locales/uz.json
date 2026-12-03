@@ -466,7 +466,8 @@
     "open_only": "Ochiqlar",
     "all": "Hammasi",
     "purchase_wallet_low": "⚠️ <b>Hamyonda TON yetmadi</b>\n{what} uchun {need} TON kerak, hamyonda {have} TON.\nMijozga «adminga murojaat qiling» deyildi, puli yechilmadi. Hamyonni to'ldiring.",
-    "tggift_manual": "🎁 <b>Telegram gift #{id} — qo'lda yuboring</b>\n{what} → @{to}\n💰 To'landi: {amount}\nSabab: {error}\n\nGiftni @{to} ga yuboring va «Bajarildi» ni bosing (yoki pulni qaytaring)."
+    "tggift_manual": "🎁 <b>Telegram gift #{id} — qo'lda yuboring</b>\n{what} → @{to}\n💰 To'landi: {amount}\nSabab: {error}\n\nGiftni @{to} ga yuboring va «Bajarildi» ni bosing (yoki pulni qaytaring).",
+    "premium_manual": "💎 <b>Premium 1 oy #{id} — qo'lda ulang</b>\nQabul qiluvchi: @{to}\n💰 To'landi: {amount} (balansdan)\n\nPremium'ni @{to} ga ulang va «Bajarildi» ni bosing (yoki pulni qaytaring)."
   },
   "tgc": {
     "title": "Giftni Telegram profilingizga chiqaring",
@@ -592,7 +593,8 @@
     "purchase_done": "⭐ <b>{what}</b> @{to} ga yuborildi!",
     "purchase_refunded": "↩️ {what} @{to} ga yuborilmadi. <b>{amount}</b> balansingizga qaytarildi.",
     "fav_cheaper": "❤️ Sevimli giftingiz arzonladi!\n\n<b>{name}</b> — kunlik narx {percent}% ga tushdi. Hozir ijaraga olish foydali.",
-    "tgg_waiting": "🎁 {what} xaridingiz qabul qilindi ({amount}). Admin uni tez orada @{to} ga yuboradi."
+    "tgg_waiting": "🧾 Chek: {what} — @{to}, {amount} to'landi. Admin giftni tez orada yuboradi.",
+    "premium_waiting": "🧾 Chek: {what} — @{to}, {amount} to'landi. Admin Premium'ni tez orada ulaydi."
   },
   "stars": {
     "seg_stars": "Stars",
@@ -650,14 +652,16 @@
     "checking": "Tekshirilmoqda…",
     "fee_note": "Narxga Telegram tarmoq komissiyasi ham kiritilgan (≈{amount}). Narx dollar kursiga qarab o'zgaradi.",
     "pick_user": "Tanlash",
-    "via_admin": "admin orqali",
+    "via_admin": "admin ulaydi",
     "cta_admin": "Adminga murojaat — {amount}",
     "admin_to_me": "o'zim",
     "admin_msg_premium": "Assalomu alaykum! Men {n} oylik Telegram Premium olmoqchiman ({amount}). Qabul qiluvchi: {to}.",
     "admin_msg_failed": "Assalomu alaykum! Men {what} ({to} uchun, {amount}) olmoqchi edim, lekin «mablag' bo'yicha xatolik» chiqdi. Yordam bera olasizmi?",
     "wl_title": "Vaqtincha xatolik",
     "write_admin": "Adminga yozish",
-    "seg_gifts": "Giftlar"
+    "seg_gifts": "Giftlar",
+    "manual_paid": "✅ To'landi! Chek botga yuborildi — admin tez orada bajaradi.",
+    "st_manual": "To'landi · admin bajaradi"
   },
   "ref": {
     "title": "Referal",
