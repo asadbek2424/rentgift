@@ -51,6 +51,34 @@ async def gifts(ctx: AppContext) -> list[dict]:
     return items
 
 
+async def per_star_uzs(ctx: AppContext) -> float | None:
+    """So'm per star from the cheapest-per-star Stars pack (what the shop charges for Stars anyway)."""
+    from .purchases import stars_info
+    try:
+        packs = (await stars_info(ctx)).get("packs") or []
+    except Exception:  # noqa: BLE001
+        return None
+    rates = [p["price_uzs"] / p["quantity"] for p in packs if p.get("quantity")]
+    return min(rates) if rates else None
+
+
+def price_for(stars: int, per_star: float | None) -> int | None:
+    if not per_star:
+        return None
+    return int(-(-int(stars) * per_star // 100) * 100)          # rounded up to 100 so'm
+
+
+async def find(ctx: AppContext, gift_id: str) -> dict | None:
+    return next((g for g in await gifts(ctx) if g["id"] == gift_id), None)
+
+
+async def send(ctx: AppContext, gift_id: str, user_id: int) -> None:
+    """The bot sends the gift from its own Stars balance (Bot API sendGift). Raises when it can't."""
+    if ctx.bot is None:
+        raise RuntimeError("no bot")
+    await ctx.bot.send_gift(gift_id=gift_id, user_id=user_id)
+
+
 async def _download(ctx: AppContext, file_id: str) -> bytes:
     file = await ctx.bot.get_file(file_id)
     buf = io.BytesIO()

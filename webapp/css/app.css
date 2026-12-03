@@ -1312,3 +1312,9 @@ details.alt-way summary:focus { outline: none; }
 .tgg-big .tgg-art > i { font-size: 104px; }
 .tgg-stars { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 4px; font-size: 18px; color: #ffc94d; }
 .tgg-stars span { color: var(--hint, #9aa4b2); font-size: 14px; font-weight: 600; }
+.tgg-sum { font-size: 26px; font-weight: 900; margin-top: 4px; }
+.tgg-sheet .tgg-stars { margin-top: 2px; font-size: 15px; }
+.tgg-to { margin: 6px 0 10px; }
+.tgg-sheet .who-input { margin-bottom: 4px; }
+.tgg-ask { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--hint, #8b95a5); text-decoration: underline; font-size: 13px; }
+.tgg-sheet .who-input[hidden] { display: none; }

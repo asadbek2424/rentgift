@@ -805,15 +805,24 @@ async def tg_gifts_list(user: CurrentUser = Depends(current_user)):
     from . import tg_gifts
     ctx = get_context()
     items = await tg_gifts.gifts(ctx)
-    per_star = None
-    try:                                   # so'm per star from the cheapest-per-star Stars pack
-        packs = (await shop.stars_info(ctx)).get("packs") or []
-        rates = [p["price_uzs"] / p["quantity"] for p in packs if p.get("quantity")]
-        per_star = min(rates) if rates else None
-    except Exception:  # noqa: BLE001 — the ⭐ price is shown anyway
-        per_star = None
-    return {"items": [{**g, "price_uzs": int(-(-g["stars"] * per_star // 100) * 100) if per_star else None} for g in items],
+    per_star = await tg_gifts.per_star_uzs(ctx)
+    return {"items": [{**g, "price_uzs": tg_gifts.price_for(g["stars"], per_star)} for g in items],
             "admin": ctx.settings.manual_admin_username}
+
+
+class TgGiftBuyBody(BaseModel):
+    gift_id: str = Field(max_length=64)
+    to: str = Field(default="", max_length=33)          # empty = to myself
+
+
+@router.post("/tg-gifts/buy")
+async def tg_gift_buy(body: TgGiftBuyBody, user: CurrentUser = Depends(current_user)):
+    """Buy a regular Telegram gift with the balance; the bot sends it (to yourself) or the admin does."""
+    try:
+        p = await shop.buy_tg_gift(get_context(), user.id, body.gift_id, body.to)
+    except shop.PurchaseError as exc:
+        raise _shop_error(exc) from None
+    return shop.purchase_view(p)
 
 
 @router.get("/tg-gifts/{gift_id}/{kind}")

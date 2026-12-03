@@ -79,6 +79,13 @@ class BotNotifier:
 
     async def admin_purchase(self, purchase, key: str, error: str = "") -> None:
         what = f"{purchase.quantity} ⭐ Stars" if purchase.kind == "stars" else f"Premium {purchase.quantity}"
+        if purchase.kind == "tggift":
+            import json as _json
+            try:
+                emoji = _json.loads(purchase.tx_json or "{}").get("emoji", "🎁")
+            except ValueError:
+                emoji = "🎁"
+            what = f"{emoji} Telegram gift ({purchase.quantity} ⭐)"
         for admin_id in get_settings().admin_ids:
             lang = await user_lang(admin_id)
             cb = lambda k, a: InlineKeyboardButton(text=t(lang, f"admin.{k}"), callback_data=f"p:{a}:{purchase.id}")

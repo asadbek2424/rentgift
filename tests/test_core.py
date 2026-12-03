@@ -1083,3 +1083,57 @@ def test_stars_refused_before_charging_when_shop_wallet_is_low(monkeypatch):
         assert ("admin_text", None, "purchase_wallet_low") in ctx.notifier.sent
 
     asyncio.run(scenario())
+
+
+def test_telegram_gift_paid_from_balance():
+    from app import orders as svc, purchases, tg_gifts
+    from app.context import AppContext, NullNotifier
+    from app.config import get_settings
+    from app.db import init_db
+    from app.marketapp import DemoMarketapp
+    from app.pricing import RateProvider
+    from app.wallet import balance_of, credit
+
+    class Bot:
+        def __init__(self, ok=True):
+            self.ok, self.sent = ok, []
+        async def send_gift(self, gift_id, user_id, **_):
+            if not self.ok:
+                raise RuntimeError("BALANCE_TOO_LOW")
+            self.sent.append((gift_id, user_id))
+        async def send_message(self, *a, **k):
+            pass
+
+    async def scenario():
+        await init_db()
+        ctx = AppContext(settings=get_settings().model_copy(update={"sales_channel": ""}), market=DemoMarketapp(),
+                         rates=RateProvider(), notifier=NullNotifier())
+        await svc.upsert_user(971, "Gul", "", "gul_uz")
+        bear = next(g for g in await tg_gifts.gifts(ctx) if g["emoji"] == "🧸")
+        price = tg_gifts.price_for(bear["stars"], await tg_gifts.per_star_uzs(ctx))
+        assert price and price % 100 == 0
+
+        with pytest.raises(purchases.PurchaseError) as poor:                  # empty balance → nothing bought
+            await purchases.buy_tg_gift(ctx, 971, bear["id"])
+        assert poor.value.code == "low_balance"
+
+        await credit(971, 3 * price, "adjust")
+        ctx.bot = Bot()                                                        # to myself: the bot sends it at once
+        p = await purchases.buy_tg_gift(ctx, 971, bear["id"])
+        assert p.status == "done" and ctx.bot.sent == [(bear["id"], 971)]
+        assert await balance_of(971) == 2 * price
+
+        p = await purchases.buy_tg_gift(ctx, 971, bear["id"], "@do_st_1")    # to a friend: the admin sends it
+        assert p.status == "failed" and p.error.startswith("manual") and p.recipient == "do_st_1"
+        assert ("user_text", 971, "tgg_waiting") in ctx.notifier.sent
+        assert purchases.purchase_view(p)["manual"] is True
+        done = await purchases.admin_done(ctx, p.id)                           # admin sent it and taps «Bajarildi»
+        assert done.status == "done"
+
+        ctx.bot = Bot(ok=False)                                                # bot has no Stars → admin by hand
+        p = await purchases.buy_tg_gift(ctx, 971, bear["id"])
+        assert p.status == "failed" and "could not send" in p.error
+        refunded = await purchases.admin_refund(ctx, p.id)
+        assert refunded.status == "refunded" and await balance_of(971) == price
+
+    asyncio.run(scenario())

@@ -217,6 +217,9 @@ def purchase_view(p: Purchase, admin: bool = False) -> dict:
     data = {"id": p.id, "kind": p.kind, "recipient": p.recipient, "recipient_name": p.recipient_name,
             "quantity": p.quantity, "price_uzs": int(p.price_uzs), "status": p.status,
             "created_at": aware(p.created_at).isoformat()}
+    if p.kind == "tggift":
+        extra = _gift_meta(p)
+        data.update(emoji=extra.get("emoji", "🎁"), manual=p.status == P.FAILED and (p.error or "").startswith("manual"))
     if admin:
         data.update({"user_id": p.user_id, "cost_ton": ton_text(int(p.cost_nano or 0)), "error": p.error})
     return data
@@ -298,6 +301,76 @@ async def _check_wallet(ctx: AppContext, kind: str, quantity: int, cost_nano: in
     raise PurchaseError("wallet_low", 503)
 
 
+# ---------------------------------------------------------------------------- Telegram's regular gifts
+def _gift_meta(p: Purchase) -> dict:
+    try:
+        return json.loads(p.tx_json or "{}") if p.kind == "tggift" else {}
+    except ValueError:
+        return {}
+
+
+async def buy_tg_gift(ctx: AppContext, user_id: int, gift_id: str, to: str = "") -> Purchase:
+    """A regular Telegram gift (🧸 15 ⭐ …) paid from the balance. To yourself the bot sends it at once from its
+    own Stars (Bot API sendGift); to someone else — or when the bot has too few Stars — the admin sends it by hand
+    (the purchase waits as FAILED/"manual" with «Bajarildi» / «Qaytarish» buttons for the admin)."""
+    from . import tg_gifts
+    from .db import User
+    gift = await tg_gifts.find(ctx, gift_id)
+    if gift is None:
+        raise PurchaseError("gift_unavailable", 404)
+    price = tg_gifts.price_for(gift["stars"], await tg_gifts.per_star_uzs(ctx))
+    if not price:
+        raise PurchaseError("rate_unavailable", 503)
+    async with Session() as session:
+        me = await session.get(User, user_id)
+    to = (to or "").strip().lstrip("@")
+    if to and not USERNAME.fullmatch(to):
+        raise PurchaseError("bad_username")
+    self_send = not to or (me and me.username and to.lower() == me.username.lower())
+    recipient = (me.username if me and me.username else f"id{user_id}") if self_send else to
+    meta = {"gift_id": gift_id, "emoji": gift["emoji"], "to_id": user_id if self_send else None}
+    async with Session() as session:
+        purchase = Purchase(user_id=user_id, kind="tggift", recipient=recipient[:64],
+                            recipient_name=(me.first_name if self_send and me else "")[:128] or "",
+                            quantity=int(gift["stars"]), price_uzs=price, cost_nano="0", rate_uzs_per_ton="0",
+                            status=P.PENDING, tx_json=json.dumps(meta))
+        session.add(purchase)
+        await session.commit()
+        await session.refresh(purchase)
+    try:
+        await wallet.debit(user_id, price, "purchase", purchase.id, f"gift {gift['emoji']} @{recipient}")
+    except wallet.WalletError as exc:
+        async with Session() as session:
+            row = await session.get(Purchase, purchase.id)
+            if row is not None:
+                await session.delete(row)
+                await session.commit()
+        raise PurchaseError(exc.code, exc.status) from None
+    await wallet.record_spend(ctx, user_id, price, "purchase", purchase.id)
+    return await _send_tg_gift(ctx, purchase.id)
+
+
+async def _send_tg_gift(ctx: AppContext, purchase_id: int) -> Purchase:
+    from . import tg_gifts
+    p = await get_purchase(purchase_id)
+    meta = _gift_meta(p)
+    if meta.get("to_id"):
+        try:
+            await tg_gifts.send(ctx, meta["gift_id"], int(meta["to_id"]))
+        except Exception as exc:  # noqa: BLE001 — e.g. the bot has too few Stars: the admin sends it
+            log.warning("sendGift for purchase %s failed: %s", p.id, exc)
+            reason = f"manual: bot could not send ({str(exc)[:120]})"
+        else:
+            p = await _set(p.id, {P.PENDING, P.FAILED}, P.SENT, sent_at=utcnow())
+            return await _done(ctx, p.id)
+    else:
+        reason = "manual: send it to the recipient by hand"
+    p = await _set(p.id, {P.PENDING, P.FAILED}, P.FAILED, error=reason[:256])
+    await _tell_admin(ctx, p, "tggift_manual", reason)
+    await _tell_user(ctx, p, "tgg_waiting")
+    return p
+
+
 async def _refund(ctx: AppContext, p: Purchase, error: str) -> Purchase:
     p = await _set(p.id, {P.PENDING, P.SIGNING, P.FAILED}, P.REFUNDED, error=error[:256])
     await wallet.credit(p.user_id, int(p.price_uzs), "refund", p.id, f"{p.kind} #{p.id}")
@@ -309,6 +382,8 @@ async def _tell_user(ctx: AppContext, p: Purchase, key: str) -> None:
     notify = getattr(ctx.notifier, "user_text", None)
     if notify:
         what = f"{p.quantity} ⭐" if p.kind == "stars" else f"Premium {p.quantity}"
+        if p.kind == "tggift":
+            what = f"{_gift_meta(p).get('emoji', '🎁')} gift ({p.quantity} ⭐)"
         await notify(p.user_id, key, what=what, to=p.recipient, amount=int(p.price_uzs), tab="stars")
 
 
@@ -323,6 +398,8 @@ async def process(ctx: AppContext, purchase_id: int) -> Purchase:
     p = await get_purchase(purchase_id)
     if p.status != P.PENDING:
         return p
+    if p.kind == "tggift":                         # not a Fragment purchase: the bot / the admin sends it
+        return await _send_tg_gift(ctx, purchase_id)
     try:
         if p.kind == "stars":
             response = await ctx.market.stars_buy(p.recipient, p.quantity)
@@ -388,6 +465,8 @@ async def tx_sent(ctx: AppContext, purchase_id: int, boc: str) -> Purchase:
 
 
 async def admin_retry(ctx: AppContext, purchase_id: int) -> Purchase:
+    if (await get_purchase(purchase_id)).kind == "tggift":
+        return await _send_tg_gift(ctx, purchase_id)          # e.g. after the admin topped up the bot's Stars
     await _set(purchase_id, {P.FAILED}, P.PENDING, error="")
     return await process(ctx, purchase_id)
 

@@ -464,7 +464,8 @@
     "apply": "Apply",
     "open_only": "Open",
     "all": "All",
-    "purchase_wallet_low": "⚠️ <b>Not enough TON on the wallet</b>\n{what} needs {need} TON, the wallet has {have} TON.\nThe customer was told to contact the admin; nothing was charged. Top up the wallet."
+    "purchase_wallet_low": "⚠️ <b>Not enough TON on the wallet</b>\n{what} needs {need} TON, the wallet has {have} TON.\nThe customer was told to contact the admin; nothing was charged. Top up the wallet.",
+    "tggift_manual": "🎁 <b>Telegram gift #{id} — send it by hand</b>\n{what} → @{to}\n💰 Paid: {amount}\nReason: {error}\n\nSend the gift to @{to} and tap «Done» (or refund)."
   },
   "tgc": {
     "title": "Show the gift on your Telegram profile",
@@ -587,7 +588,8 @@
     "ref_joined": "👥 {name} joined with your link. You'll get a bonus from every purchase!",
     "purchase_done": "⭐ <b>{what}</b> sent to @{to}!",
     "purchase_refunded": "↩️ {what} for @{to} was not sent. <b>{amount}</b> returned to your balance.",
-    "fav_cheaper": "❤️ Your favorite gift got cheaper!\n\n<b>{name}</b> — the daily price dropped by {percent}%. Good time to rent."
+    "fav_cheaper": "❤️ Your favorite gift got cheaper!\n\n<b>{name}</b> — the daily price dropped by {percent}%. Good time to rent.",
+    "tgg_waiting": "🎁 Your {what} purchase is accepted ({amount}). The admin will send it to @{to} soon."
   },
   "stars": {
     "seg_stars": "Stars",
@@ -799,9 +801,18 @@
   },
   "tgg": {
     "title": "Telegram gifts",
-    "sub": "Telegram's regular gifts. Pick one — the admin sends it to the profile you choose.",
+    "sub": "Telegram's regular gifts. Paid from your balance — to yourself instantly, to a friend via the admin.",
     "how": "This is a regular Telegram gift. Tap «Buy via admin» — the admin's chat opens with a ready message, just send it.",
     "buy": "Buy via admin",
-    "msg": "Hello! I'd like to buy the {emoji} gift ({stars} ⭐). Recipient: {to}."
+    "msg": "Hello! I'd like to buy the {emoji} gift ({stars} ⭐). Recipient: {to}.",
+    "to_me": "Myself",
+    "to_other": "Someone else",
+    "buy_for": "Buy — {amount}",
+    "note_me": "Paid from your balance; the gift goes to your profile right away.",
+    "note_other": "Paid from your balance; the admin sends the gift to this person soon.",
+    "ask_admin": "Questions? Write to the admin",
+    "confirm": "Buy the {emoji} gift for {to} for {amount}?",
+    "done": "🎉 Gift sent!",
+    "waiting": "✅ Paid! The admin will send the gift soon."
   }
 }

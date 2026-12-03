@@ -275,16 +275,54 @@ async function tgGiftsView(view, h) {
 
 function tgGiftSheet(h, g) {
   const me = h.state.me.user;
-  const to = me.username ? '@' + me.username : t('stars.admin_to_me');
-  const price = g.price_uzs ? ` · ≈ ${money(g.price_uzs)}` : '';
+  let to = '';                                   // '' = to myself
+  const priceText = g.price_uzs ? money(g.price_uzs) : '—';
   h.openSheet(`<div class="tgg-sheet"><div class="tgg-big">${tgGiftArt(g)}</div>
-      <div class="tgg-stars">${STAR_ICON(1)} <b>${g.stars}</b> Stars<span>${h.esc(price)}</span></div>
-      <p class="note center">${h.esc(t('tgg.how'))}</p>
-      <button class="btn mt" id="tgg-buy">${h.esc(t('tgg.buy'))}</button></div>`, sheet => {
+      <div class="tgg-sum">${h.esc(priceText)}</div>
+      <div class="tgg-stars">${STAR_ICON(1)} <b>${g.stars}</b> Stars</div>
+      <div class="sp-label" style="text-align:left">${h.esc(t('stars.who'))}</div>
+      <div class="seg pill tgg-to"><button data-to="me" class="active">${h.esc(t('tgg.to_me'))}</button><button data-to="other">${h.esc(t('tgg.to_other'))}</button></div>
+      <div class="who-input" id="tgg-user" hidden>${icons.search}<input id="tgg-rcp" placeholder="${h.esc(t('stars.enter_user'))}" autocomplete="off" autocapitalize="off"></div>
+      <p class="note center" id="tgg-note">${h.esc(t('tgg.note_me'))}</p>
+      <button class="btn mt" id="tgg-buy" ${g.price_uzs ? '' : 'disabled'}>${h.esc(t('tgg.buy_for', { amount: priceText }))}</button>
+      <button class="link-btn tgg-ask" id="tgg-ask">${h.esc(t('tgg.ask_admin'))}</button></div>`, (sheet, close) => {
     playTgGift(h, $('.tgg-big .tgg-art', sheet), g);
-    $('#tgg-buy', sheet).onclick = () => {
-      h.haptic('medium');
-      adminChat(h, t('tgg.msg', { emoji: g.emoji, stars: g.stars, to }));
+    const input = $('#tgg-rcp', sheet);
+    sheet.querySelectorAll('[data-to]').forEach(b => b.onclick = () => {
+      h.haptic();
+      sheet.querySelectorAll('[data-to]').forEach(x => x.classList.toggle('active', x === b));
+      const other = b.dataset.to === 'other';
+      $('#tgg-user', sheet).hidden = !other;
+      $('#tgg-note', sheet).textContent = t(other ? 'tgg.note_other' : 'tgg.note_me');
+      to = other ? input.value.trim().replace(/^@/, '') : '';
+      if (other) setTimeout(() => input.focus(), 50);
+    });
+    input.oninput = () => { to = input.value.trim().replace(/^@/, ''); };
+    $('#tgg-ask', sheet).onclick = () => adminChat(h, t('tgg.msg', { emoji: g.emoji, stars: g.stars, to: to ? '@' + to : (me.username ? '@' + me.username : t('stars.admin_to_me')) }));
+    $('#tgg-buy', sheet).onclick = async e => {
+      const other = !$('#tgg-user', sheet).hidden;
+      if (other && !/^[A-Za-z0-9_]{4,32}$/.test(to)) { h.toast(t('error.bad_username'), true); input.focus(); return; }
+      const btn = e.currentTarget; btn.disabled = true;
+      // not enough on the balance → straight to top-up with the missing amount
+      const bal = Number((await api.balance().catch(() => null))?.balance_uzs ?? me.balance_uzs ?? 0);
+      if (bal < g.price_uzs) {
+        h.haptic('heavy'); close();
+        h.toast(t('wallet.need_more', { amount: money(g.price_uzs - bal) }), true);
+        h.openView('balance', { need: g.price_uzs - bal });
+        return;
+      }
+      const who = other ? '@' + to : t('stars.admin_to_me');
+      if (!await askConfirm(t('tgg.confirm', { emoji: g.emoji, to: who, amount: priceText }))) { btn.disabled = false; return; }
+      try {
+        const p = await api.tgGiftBuy(g.id, other ? to : '');
+        h.haptic('medium'); close();
+        h.toast(t(p.status === 'done' ? 'tgg.done' : 'tgg.waiting'));
+        await refreshMe(h); h.renderTopbar();
+      } catch (err) {
+        btn.disabled = false;
+        if (err.code === 'low_balance') { close(); h.openView('balance'); return; }
+        h.toast(h.errText(err), true);
+      }
     };
   });
 }

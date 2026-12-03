@@ -87,7 +87,11 @@ async def order_paid(ctx: AppContext, order) -> None:
 
 
 async def purchase_done(ctx: AppContext, purchase) -> None:
-    if purchase.kind == "stars":
+    if purchase.kind == "tggift":
+        import json as _json
+        emoji = (_json.loads(purchase.tx_json or "{}") or {}).get("emoji", "🎁") if getattr(purchase, "tx_json", "") else "🎁"
+        icon, service, line2 = "🎁", f"Telegram gift {emoji}", f"Narxi: {int(purchase.quantity)} ⭐"
+    elif purchase.kind == "stars":
         icon, service = "⭐", "Telegram Stars"
         line2 = f"Miqdor: {int(purchase.quantity):,} ta".replace(",", " ")
     else:

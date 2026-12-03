@@ -464,7 +464,8 @@
     "apply": "Qo'llash",
     "open_only": "Ochiqlar",
     "all": "Hammasi",
-    "purchase_wallet_low": "⚠️ <b>Hamyonda TON yetmadi</b>\n{what} uchun {need} TON kerak, hamyonda {have} TON.\nMijozga «adminga murojaat qiling» deyildi, puli yechilmadi. Hamyonni to'ldiring."
+    "purchase_wallet_low": "⚠️ <b>Hamyonda TON yetmadi</b>\n{what} uchun {need} TON kerak, hamyonda {have} TON.\nMijozga «adminga murojaat qiling» deyildi, puli yechilmadi. Hamyonni to'ldiring.",
+    "tggift_manual": "🎁 <b>Telegram gift #{id} — qo'lda yuboring</b>\n{what} → @{to}\n💰 To'landi: {amount}\nSabab: {error}\n\nGiftni @{to} ga yuboring va «Bajarildi» ni bosing (yoki pulni qaytaring)."
   },
   "tgc": {
     "title": "Giftni Telegram profilingizga chiqaring",
@@ -587,7 +588,8 @@
     "ref_joined": "👥 {name} sizning havolangiz orqali qo'shildi. Uning har bir xaridi uchun bonus olasiz!",
     "purchase_done": "⭐ <b>{what}</b> @{to} ga yuborildi!",
     "purchase_refunded": "↩️ {what} @{to} ga yuborilmadi. <b>{amount}</b> balansingizga qaytarildi.",
-    "fav_cheaper": "❤️ Sevimli giftingiz arzonladi!\n\n<b>{name}</b> — kunlik narx {percent}% ga tushdi. Hozir ijaraga olish foydali."
+    "fav_cheaper": "❤️ Sevimli giftingiz arzonladi!\n\n<b>{name}</b> — kunlik narx {percent}% ga tushdi. Hozir ijaraga olish foydali.",
+    "tgg_waiting": "🎁 {what} xaridingiz qabul qilindi ({amount}). Admin uni tez orada @{to} ga yuboradi."
   },
   "stars": {
     "seg_stars": "Stars",
@@ -799,9 +801,18 @@
   },
   "tgg": {
     "title": "Telegram giftlari",
-    "sub": "Telegram'ning oddiy sovg'alari. Tanlang — admin uni siz ko'rsatgan profilga yuboradi.",
+    "sub": "Telegram'ning oddiy sovg'alari. Balansdan to'laysiz — gift o'zingizga darhol yoki do'stingizga admin orqali yuboriladi.",
     "how": "Bu Telegram'ning oddiy sovg'asi. «Admin orqali olish» ni bosing — admin chatiga tayyor xabar ochiladi, faqat yuborasiz.",
     "buy": "Admin orqali olish",
-    "msg": "Assalomu alaykum! Men {emoji} giftini ({stars} ⭐) olmoqchiman. Qabul qiluvchi: {to}."
+    "msg": "Assalomu alaykum! Men {emoji} giftini ({stars} ⭐) olmoqchiman. Qabul qiluvchi: {to}.",
+    "to_me": "O'zimga",
+    "to_other": "Boshqa odamga",
+    "buy_for": "Sotib olish — {amount}",
+    "note_me": "Pul balansdan yechiladi va gift darhol profilingizga yuboriladi.",
+    "note_other": "Pul balansdan yechiladi, admin giftni shu odamga tez orada yuboradi.",
+    "ask_admin": "Savol bo'lsa — adminga yozish",
+    "confirm": "{emoji} giftini {to} uchun {amount} ga sotib olasizmi?",
+    "done": "🎉 Gift yuborildi!",
+    "waiting": "✅ To'landi! Admin giftni tez orada yuboradi."
   }
 }

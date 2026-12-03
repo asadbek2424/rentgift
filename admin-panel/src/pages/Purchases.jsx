@@ -33,16 +33,17 @@ export default function Purchases() {
           {data.items.map((x) => {
             const [label, tone] = PURCHASE_STATUS[x.status] || [x.status, 'slate'];
             const stars = x.kind === 'stars';
+            const gift = x.kind === 'tggift';
             const u = x.user || {};
             return (
               <Card key={x.id} hover className={`p-4 ${x.status === 'failed' ? 'ring-2 ring-rose-400/60' : ''}`}>
                 <div className="flex items-center gap-3">
-                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-white shadow ${stars ? 'bg-gradient-to-br from-amber-300 to-orange-500' : 'bg-gradient-to-br from-violet-400 to-indigo-600'}`}>{stars ? <Star size={22} /> : <Crown size={22} />}</span>
+                  <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl text-white shadow ${gift ? 'bg-gradient-to-br from-pink-400 to-rose-500 text-2xl' : stars ? 'bg-gradient-to-br from-amber-300 to-orange-500' : 'bg-gradient-to-br from-violet-400 to-indigo-600'}`}>{gift ? (x.emoji || '🎁') : stars ? <Star size={22} /> : <Crown size={22} />}</span>
                   <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{stars ? `${fmt(x.quantity)} Stars` : `Premium · ${x.quantity} oy`}</p>
+                    <p className="truncate font-semibold">{gift ? `Telegram gift · ${x.quantity} ⭐` : stars ? `${fmt(x.quantity)} Stars` : `Premium · ${x.quantity} oy`}</p>
                     <p className="truncate text-xs text-slate-500">→ @{x.recipient}{x.recipient_name ? ` (${x.recipient_name})` : ''}</p>
                   </div>
-                  <div className="text-right"><p className="text-sm font-bold">{som(x.price_uzs)}</p><p className="text-[11px] text-slate-500">{x.cost_ton} TON</p></div>
+                  <div className="text-right"><p className="text-sm font-bold">{som(x.price_uzs)}</p><p className="text-[11px] text-slate-500">{gift ? (x.manual ? 'qo\'lda yuborish' : 'bot yubordi') : `${x.cost_ton} TON`}</p></div>
                 </div>
                 <div className="mt-3 flex items-center gap-2 rounded-xl bg-white/50 px-2.5 py-2">
                   <Avatar name={u.name || String(x.user_id)} size={26} />
