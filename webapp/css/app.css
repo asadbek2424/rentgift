@@ -1318,3 +1318,7 @@ details.alt-way summary:focus { outline: none; }
 .tgg-sheet .who-input { margin-bottom: 4px; }
 .tgg-ask { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--hint, #8b95a5); text-decoration: underline; font-size: 13px; }
 .tgg-sheet .who-input[hidden] { display: none; }
+.tgg-sheet #tgg-anon-box[hidden] { display: none; }
+.tgg-comment { position: relative; margin-top: 6px; }
+.tgg-comment textarea { width: 100%; resize: none; font: inherit; padding-bottom: 22px; }
+.tgg-comment em { position: absolute; right: 12px; bottom: 8px; font-style: normal; font-size: 11.5px; color: var(--hint, #8b95a5); }

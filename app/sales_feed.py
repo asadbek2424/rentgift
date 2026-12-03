@@ -53,7 +53,7 @@ def _chat(ctx: AppContext) -> str | None:
 
 
 async def post(ctx: AppContext, *, icon: str, service: str, line2: str, price: int, user_id: int,
-               when: datetime | None = None) -> None:
+               when: datetime | None = None, anonymous: bool = False) -> None:
     chat = _chat(ctx)
     if chat is None:
         return
@@ -63,7 +63,7 @@ async def post(ctx: AppContext, *, icon: str, service: str, line2: str, price: i
             f"{icon} Xizmat: {html.escape(service)}\n"
             f"📦 {html.escape(line2)}\n"
             f"💰 Narx: {_money(price)}\n"
-            f"👤 Xaridor: {await _buyer(user_id)}\n"
+            f"👤 Xaridor: {'anonim' if anonymous else await _buyer(user_id)}\n"
             f"🕐 {when:%d.%m.%Y %H:%M}"
             + (f"\n\n🤖 Buyurtma: {bot}" if bot else ""))
     try:
@@ -87,13 +87,16 @@ async def order_paid(ctx: AppContext, order) -> None:
 
 
 async def purchase_done(ctx: AppContext, purchase) -> None:
+    anonymous = False
     if purchase.kind == "tggift":
         import json as _json
-        emoji = (_json.loads(purchase.tx_json or "{}") or {}).get("emoji", "🎁") if getattr(purchase, "tx_json", "") else "🎁"
+        meta = (_json.loads(purchase.tx_json or "{}") or {}) if getattr(purchase, "tx_json", "") else {}
+        emoji, anonymous = meta.get("emoji", "🎁"), bool(meta.get("anonymous", False))
         icon, service, line2 = "🎁", f"Telegram gift {emoji}", f"Narxi: {int(purchase.quantity)} ⭐"
     elif purchase.kind == "stars":
         icon, service = "⭐", "Telegram Stars"
         line2 = f"Miqdor: {int(purchase.quantity):,} ta".replace(",", " ")
     else:
         icon, service, line2 = "💎", "Telegram Premium", f"Muddat: {purchase.quantity} oy"
-    await post(ctx, icon=icon, service=service, line2=line2, price=int(purchase.price_uzs), user_id=purchase.user_id)
+    await post(ctx, icon=icon, service=service, line2=line2, price=int(purchase.price_uzs), user_id=purchase.user_id,
+               anonymous=anonymous)

@@ -72,11 +72,30 @@ async def find(ctx: AppContext, gift_id: str) -> dict | None:
     return next((g for g in await gifts(ctx) if g["id"] == gift_id), None)
 
 
-async def send(ctx: AppContext, gift_id: str, user_id: int) -> None:
-    """The bot sends the gift from its own Stars balance (Bot API sendGift). Raises when it can't."""
+async def send(ctx: AppContext, gift_id: str, user_id: int, text: str = "") -> None:
+    """The bot sends the gift from its own Stars balance (Bot API sendGift), with an optional comment (≤128).
+    Raises when it can't."""
     if ctx.bot is None:
         raise RuntimeError("no bot")
-    await ctx.bot.send_gift(gift_id=gift_id, user_id=user_id)
+    if text:
+        await ctx.bot.send_gift(gift_id=gift_id, user_id=user_id, text=text[:128], text_parse_mode=None)
+    else:
+        await ctx.bot.send_gift(gift_id=gift_id, user_id=user_id)
+
+
+def clean_comment(text: str) -> str:
+    """Gift comment: one paragraph, no control characters, at most 128 characters (Telegram's limit)."""
+    text = "".join(c for c in str(text or "") if c == "\n" or c >= " ")
+    return " ".join(text.split())[:128]
+
+
+def gift_text(comment: str, anonymous: bool, buyer: str) -> str:
+    """What goes with a bot-sent gift: the comment, prefixed with the buyer when he doesn't want to be anonymous
+    (a bot-sent gift always shows the bot as the sender)."""
+    if anonymous or not buyer:
+        return comment[:128]
+    head = f"{buyer}: " if comment else f"{buyer} dan sovg'a 🎁"
+    return (head + comment)[:128]
 
 
 async def _download(ctx: AppContext, file_id: str) -> bytes:

@@ -283,16 +283,27 @@ function tgGiftSheet(h, g) {
       <div class="sp-label" style="text-align:left">${h.esc(t('stars.who'))}</div>
       <div class="seg pill tgg-to"><button data-to="me" class="active">${h.esc(t('tgg.to_me'))}</button><button data-to="other">${h.esc(t('tgg.to_other'))}</button></div>
       <div class="who-input" id="tgg-user" hidden>${icons.search}<input id="tgg-rcp" placeholder="${h.esc(t('stars.enter_user'))}" autocomplete="off" autocapitalize="off"></div>
+      <div id="tgg-anon-box" hidden><div class="sp-label" style="text-align:left">${h.esc(t('tgg.settings'))}</div>
+        <div class="seg pill tgg-to"><button data-anon="1" class="active">🙈 ${h.esc(t('tgg.anon'))}</button><button data-anon="0">👤 ${h.esc(t('tgg.named'))}</button></div></div>
+      <div class="tgg-comment"><textarea class="input" id="tgg-text" rows="2" maxlength="128" placeholder="${h.esc(t('tgg.comment_ph'))}"></textarea><em id="tgg-count">0/128</em></div>
       <p class="note center" id="tgg-note">${h.esc(t('tgg.note_me'))}</p>
       <button class="btn mt" id="tgg-buy" ${g.price_uzs ? '' : 'disabled'}>${h.esc(t('tgg.buy_for', { amount: priceText }))}</button>
       <button class="link-btn tgg-ask" id="tgg-ask">${h.esc(t('tgg.ask_admin'))}</button></div>`, (sheet, close) => {
     playTgGift(h, $('.tgg-big .tgg-art', sheet), g);
     const input = $('#tgg-rcp', sheet);
+    let anonymous = true;
+    sheet.querySelectorAll('[data-anon]').forEach(b => b.onclick = () => {
+      h.haptic(); anonymous = b.dataset.anon === '1';
+      sheet.querySelectorAll('[data-anon]').forEach(x => x.classList.toggle('active', x === b));
+    });
+    const text = $('#tgg-text', sheet);
+    text.oninput = () => { $('#tgg-count', sheet).textContent = `${text.value.length}/128`; };
     sheet.querySelectorAll('[data-to]').forEach(b => b.onclick = () => {
       h.haptic();
       sheet.querySelectorAll('[data-to]').forEach(x => x.classList.toggle('active', x === b));
       const other = b.dataset.to === 'other';
       $('#tgg-user', sheet).hidden = !other;
+      $('#tgg-anon-box', sheet).hidden = !other;            // the name only matters when it goes to someone else
       $('#tgg-note', sheet).textContent = t(other ? 'tgg.note_other' : 'tgg.note_me');
       to = other ? input.value.trim().replace(/^@/, '') : '';
       if (other) setTimeout(() => input.focus(), 50);
@@ -314,7 +325,7 @@ function tgGiftSheet(h, g) {
       const who = other ? '@' + to : t('stars.admin_to_me');
       if (!await askConfirm(t('tgg.confirm', { emoji: g.emoji, to: who, amount: priceText }))) { btn.disabled = false; return; }
       try {
-        const p = await api.tgGiftBuy(g.id, other ? to : '');
+        const p = await api.tgGiftBuy(g.id, other ? to : '', other ? anonymous : true, text.value.trim());
         h.haptic('medium'); close();
         h.toast(t(p.status === 'done' ? 'tgg.done' : 'tgg.waiting'));
         await refreshMe(h); h.renderTopbar();

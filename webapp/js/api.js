@@ -63,7 +63,7 @@ export const api = {
   stars: () => request('GET', '/api/stars'),
   starsQuote: quantity => request('GET', `/api/stars/quote?quantity=${quantity}`),
   tgGifts: () => request('GET', '/api/tg-gifts'),
-  tgGiftBuy: (gift_id, to = '') => request('POST', '/api/tg-gifts/buy', { gift_id, to }),
+  tgGiftBuy: (gift_id, to = '', anonymous = true, comment = '') => request('POST', '/api/tg-gifts/buy', { gift_id, to, anonymous, comment }),
   premium: () => request('GET', '/api/premium'),
   recipient: (kind, username) => request('POST', '/api/recipient', { kind, username }),
   purchase: (kind, username, quantity) => request('POST', '/api/purchases', { kind, username, quantity }),

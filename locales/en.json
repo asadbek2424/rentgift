@@ -816,6 +816,10 @@
     "ask_admin": "Questions? Write to the admin",
     "confirm": "Buy the {emoji} gift for {to} for {amount}?",
     "done": "🎉 Gift sent!",
-    "waiting": "✅ Paid! The admin will send the gift soon."
+    "waiting": "✅ Paid! The admin will send the gift soon.",
+    "settings": "Gift settings",
+    "anon": "Anonymous",
+    "named": "With my name",
+    "comment_ph": "💬 Comment (optional) — e.g. Happy birthday!"
   }
 }

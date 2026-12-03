@@ -1097,10 +1097,11 @@ def test_telegram_gift_paid_from_balance():
     class Bot:
         def __init__(self, ok=True):
             self.ok, self.sent = ok, []
-        async def send_gift(self, gift_id, user_id, **_):
+        async def send_gift(self, gift_id, user_id, text=None, **_):
             if not self.ok:
                 raise RuntimeError("BALANCE_TOO_LOW")
             self.sent.append((gift_id, user_id))
+            self.text = text
         async def send_message(self, *a, **k):
             pass
 
@@ -1147,12 +1148,24 @@ def test_telegram_login_link_through_the_browser(monkeypatch):
     from app.context import get_context
 
     with TestClient(create_app()) as client:
-        ok = client.get("/api/go/tg", params={"u": "https://t.me/oauth?token=abc"}, follow_redirects=False)
-        assert ok.status_code == 302 and ok.headers["location"] == "https://t.me/oauth?token=abc"
+        ok = client.get("/api/go/tg", params={"u": "https://t.me/oauth?token=abc&x=1"})
+        assert ok.status_code == 200 and 'href="https://t.me/oauth?token=abc&amp;x=1"' in ok.text
+        assert "intent://t.me/oauth?token=abc&amp;x=1#Intent;scheme=https;package=com.android.chrome;end" in ok.text
         for bad in ("https://evil.example/x", "https://t.me/someone", "javascript:alert(1)"):
-            assert client.get("/api/go/tg", params={"u": bad}, follow_redirects=False).status_code == 404
+            assert client.get("/api/go/tg", params={"u": bad}).status_code == 404
+        assert client.get("/api/go/tg", params={"u": 'https://t.me/oauth?a="><script>'}).status_code == 404
         ctx = get_context()
         monkeypatch.setattr(type(ctx.settings), "webapp_base", property(lambda self: "https://shop.example"))
         assert api.tg_browser_link("https://t.me/oauth?token=a&b=1") == \
             "https://shop.example/api/go/tg?u=https%3A%2F%2Ft.me%2Foauth%3Ftoken%3Da%26b%3D1"
         assert api.tg_browser_link("https://t.me/other") is None
+
+
+def test_telegram_gift_comment_and_anonymity():
+    from app import tg_gifts
+    assert tg_gifts.clean_comment("  Tug'ilgan\n kuning\x00 bilan!  ") == "Tug'ilgan kuning bilan!"
+    assert len(tg_gifts.clean_comment("a" * 300)) == 128
+    assert tg_gifts.gift_text("Salom", True, "@ali") == "Salom"                   # anonymous: comment only
+    assert tg_gifts.gift_text("Salom", False, "@ali") == "@ali: Salom"            # with my name
+    assert tg_gifts.gift_text("", False, "@ali") == "@ali dan sovg'a 🎁"
+    assert tg_gifts.gift_text("", True, "@ali") == ""

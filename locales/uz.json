@@ -816,6 +816,10 @@
     "ask_admin": "Savol bo'lsa — adminga yozish",
     "confirm": "{emoji} giftini {to} uchun {amount} ga sotib olasizmi?",
     "done": "🎉 Gift yuborildi!",
-    "waiting": "✅ To'landi! Admin giftni tez orada yuboradi."
+    "waiting": "✅ To'landi! Admin giftni tez orada yuboradi.",
+    "settings": "Sovg'a sozlamalari",
+    "anon": "Anonim",
+    "named": "Ismim bilan",
+    "comment_ph": "💬 Izoh (ixtiyoriy) — masalan: Tug'ilgan kuning bilan!"
   }
 }

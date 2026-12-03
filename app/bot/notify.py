@@ -86,6 +86,15 @@ class BotNotifier:
             except ValueError:
                 emoji = "🎁"
             what = f"{emoji} Telegram gift ({purchase.quantity} ⭐)"
+            try:
+                meta = _json.loads(purchase.tx_json or "{}")
+            except ValueError:
+                meta = {}
+            import html as _html
+            what += "\n🙈 Anonim (ismni yashiring)" if meta.get("anonymous", True) else \
+                f"\n👤 Ismi bilan: {_html.escape(meta.get('buyer') or '')}"
+            if meta.get("comment"):
+                what += f"\n💬 Izoh: «{_html.escape(meta['comment'])}»"
         for admin_id in get_settings().admin_ids:
             lang = await user_lang(admin_id)
             cb = lambda k, a: InlineKeyboardButton(text=t(lang, f"admin.{k}"), callback_data=f"p:{a}:{purchase.id}")

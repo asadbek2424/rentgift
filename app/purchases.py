@@ -219,7 +219,8 @@ def purchase_view(p: Purchase, admin: bool = False) -> dict:
             "created_at": aware(p.created_at).isoformat()}
     if p.kind == "tggift":
         extra = _gift_meta(p)
-        data.update(emoji=extra.get("emoji", "🎁"), manual=p.status == P.FAILED and (p.error or "").startswith("manual"))
+        data.update(emoji=extra.get("emoji", "🎁"), manual=p.status == P.FAILED and (p.error or "").startswith("manual"),
+                    anonymous=bool(extra.get("anonymous", True)), comment=extra.get("comment", ""))
     if admin:
         data.update({"user_id": p.user_id, "cost_ton": ton_text(int(p.cost_nano or 0)), "error": p.error})
     return data
@@ -309,7 +310,8 @@ def _gift_meta(p: Purchase) -> dict:
         return {}
 
 
-async def buy_tg_gift(ctx: AppContext, user_id: int, gift_id: str, to: str = "") -> Purchase:
+async def buy_tg_gift(ctx: AppContext, user_id: int, gift_id: str, to: str = "", anonymous: bool = True,
+                      comment: str = "") -> Purchase:
     """A regular Telegram gift (🧸 15 ⭐ …) paid from the balance. To yourself the bot sends it at once from its
     own Stars (Bot API sendGift); to someone else — or when the bot has too few Stars — the admin sends it by hand
     (the purchase waits as FAILED/"manual" with «Bajarildi» / «Qaytarish» buttons for the admin)."""
@@ -328,7 +330,9 @@ async def buy_tg_gift(ctx: AppContext, user_id: int, gift_id: str, to: str = "")
         raise PurchaseError("bad_username")
     self_send = not to or (me and me.username and to.lower() == me.username.lower())
     recipient = (me.username if me and me.username else f"id{user_id}") if self_send else to
-    meta = {"gift_id": gift_id, "emoji": gift["emoji"], "to_id": user_id if self_send else None}
+    buyer = ("@" + me.username) if me and me.username else (me.first_name if me else "")
+    meta = {"gift_id": gift_id, "emoji": gift["emoji"], "to_id": user_id if self_send else None,
+            "anonymous": bool(anonymous), "comment": tg_gifts.clean_comment(comment), "buyer": buyer or ""}
     async with Session() as session:
         purchase = Purchase(user_id=user_id, kind="tggift", recipient=recipient[:64],
                             recipient_name=(me.first_name if self_send and me else "")[:128] or "",
@@ -356,7 +360,8 @@ async def _send_tg_gift(ctx: AppContext, purchase_id: int) -> Purchase:
     meta = _gift_meta(p)
     if meta.get("to_id"):
         try:
-            await tg_gifts.send(ctx, meta["gift_id"], int(meta["to_id"]))
+            await tg_gifts.send(ctx, meta["gift_id"], int(meta["to_id"]),
+                                tg_gifts.gift_text(meta.get("comment", ""), meta.get("anonymous", True), meta.get("buyer", "")))
         except Exception as exc:  # noqa: BLE001 — e.g. the bot has too few Stars: the admin sends it
             log.warning("sendGift for purchase %s failed: %s", p.id, exc)
             reason = f"manual: bot could not send ({str(exc)[:120]})"

@@ -676,11 +676,41 @@ def tg_browser_link(link: str | None) -> str | None:
 
 @router.get("/go/tg")
 async def go_tg(u: str):
-    """Redirect to a Telegram login link (only t.me/oauth links — not an open redirect)."""
-    from fastapi.responses import RedirectResponse
-    if not u.startswith("https://t.me/oauth") or len(u) > 1024 or any(c in u for c in "\r\n"):
+    """Help page for a Telegram login link (only t.me/oauth links). Some Android Telegram versions ignore these
+    links everywhere, so instead of a bare redirect (a blank screen there) the page offers: open in Telegram, open
+    in Chrome, copy — and how to confirm it on another device logged into the same account (PC / iPhone)."""
+    import html as _html
+    from fastapi.responses import HTMLResponse
+    if not u.startswith("https://t.me/oauth") or len(u) > 1024 or any(c in u for c in "\r\n<>\"'"):
         raise HTTPException(404, detail={"code": "not_found"})
-    return RedirectResponse(u, status_code=302)
+    link = _html.escape(u, quote=True)
+    chrome = _html.escape("intent://" + u[len("https://"):] + "#Intent;scheme=https;package=com.android.chrome;end", quote=True)
+    page = f"""<!doctype html><html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Telegram tasdiqlash</title><style>
+body{{margin:0;background:#0e1117;color:#e8edf3;font:16px/1.5 -apple-system,Segoe UI,Roboto,Arial,sans-serif}}
+main{{max-width:460px;margin:0 auto;padding:24px 18px 40px}}h1{{font-size:21px;margin:6px 0 14px}}
+a.b,button{{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px;border:0;border-radius:14px;
+font-family:inherit;font-weight:700;font-size:16px;line-height:1.2;text-align:center;text-decoration:none;color:#fff;background:#2b8cff;cursor:pointer}}
+.s{{background:#232b36!important}}ol{{padding-left:20px;margin:8px 0}}li{{margin:6px 0}}
+.card{{background:#161c24;border:1px solid #243041;border-radius:16px;padding:14px 16px;margin-top:18px}}
+small{{color:#8b95a5}}</style></head><body><main>
+<h1>🔐 Telegram'da tasdiqlash</h1>
+<a class="b" href="{link}">Telegram'da ochish</a>
+<a class="b s" href="{chrome}">Chrome brauzerida ochish</a>
+<button class="s" id="cp">Havolani nusxalash</button>
+<div class="card"><b>Hech narsa ochilmayaptimi?</b><br>
+<small>Ba'zi Android telefonlardagi Telegram bu havolani ochmaydi. Tasdiqlash telefonga emas, <b>akkauntga</b> bog'liq:</small>
+<ol><li>«Havolani nusxalash» ni bosing.</li>
+<li>Telegram'da <b>«Избранное» (Saved Messages)</b> ga yuboring.</li>
+<li>Xuddi shu akkaunt ochilgan <b>kompyuter</b> (Telegram Desktop) yoki <b>iPhone</b>da o'sha havolani bosing va «Log In» ni tasdiqlang.</li></ol>
+<small>Gift sizning profilingizga chiqadi. Havola taxminan 15 daqiqa amal qiladi. Yoki ilovadagi 2-usul (Fragment) dan foydalaning.</small></div>
+</main><script>
+document.getElementById('cp').onclick=function(){{var t="{link}".replace(/&amp;/g,'&');
+function ok(){{document.getElementById('cp').textContent='✓ Nusxalandi';}}
+if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,function(){{prompt('Nusxalang:',t)}});else prompt('Nusxalang:',t);}};
+</script></body></html>"""
+    return HTMLResponse(page, headers={"Cache-Control": "no-store", "Referrer-Policy": "no-referrer"})
 
 
 def _tg_result(result: dict) -> dict:
@@ -829,13 +859,15 @@ async def tg_gifts_list(user: CurrentUser = Depends(current_user)):
 class TgGiftBuyBody(BaseModel):
     gift_id: str = Field(max_length=64)
     to: str = Field(default="", max_length=33)          # empty = to myself
+    anonymous: bool = True                              # hide the buyer's name
+    comment: str = Field(default="", max_length=200)    # cut to Telegram's 128
 
 
 @router.post("/tg-gifts/buy")
 async def tg_gift_buy(body: TgGiftBuyBody, user: CurrentUser = Depends(current_user)):
     """Buy a regular Telegram gift with the balance; the bot sends it (to yourself) or the admin does."""
     try:
-        p = await shop.buy_tg_gift(get_context(), user.id, body.gift_id, body.to)
+        p = await shop.buy_tg_gift(get_context(), user.id, body.gift_id, body.to, body.anonymous, body.comment)
     except shop.PurchaseError as exc:
         raise _shop_error(exc) from None
     return shop.purchase_view(p)
