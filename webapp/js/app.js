@@ -1299,7 +1299,10 @@ async function orderView(view, id) {
     case 'payment_review': body = waiting(t('review.text')); break;
     case 'paid': case 'renting': body = waiting(t('renting.text')); break;
     case 'awaiting_link': body = isGift ? tgCard(o) + method2(o)
-      : `<p class="note">${esc(t('uname.text'))}</p>` + linkCard(o); break;
+      : o.category === 'username'
+        ? `<p class="note">${esc(t('uname.text'))}</p>` + linkCard(o)
+          + `<details class="alt-way fg-way mt"><summary><span>⚡ ${esc(t('uname.quick'))}</span></summary><p class="note">${esc(t('uname.quick_note'))}</p>${tgCard(o)}</details>`
+        : `<p class="note">${esc(t('uname.text'))}</p>` + linkCard(o); break;
     case 'connecting': case 'connect_signing': body = waiting(t('connecting.text')); break;
     case 'active': body = `<div class="card"><h3 style="margin:0 0 8px">${esc(t('active.title'))}</h3>
         <div class="timer-label">${esc(t('active.left'))}</div><div class="timer" data-left-until="${esc(o.end_time)}">—</div>

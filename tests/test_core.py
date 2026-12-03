@@ -1333,3 +1333,47 @@ def test_one_rent_per_order_even_when_two_tasks_race():
         assert (await svc.get_order(order.id)).status == "renting"
 
     asyncio.run(scenario())
+
+
+def test_username_tries_the_telegram_way_then_fragment():
+    """A customer with Telegram already connected: the username is tried the gift way once; if Marketapp refuses,
+    the Fragment guide is sent and the customer's Telegram login is kept."""
+    from app import orders as svc
+    from app.context import AppContext, NullNotifier
+    from app.config import get_settings
+    from app.db import Session, User, init_db
+    from app.marketapp import DemoMarketapp, MarketappError
+    from app.pricing import RateProvider
+
+    async def rent_username(ctx, market, uid):
+        await svc.upsert_user(uid, "U")
+        await svc._set_tg_ready(uid, True, "@u")
+        items = (await market.rent_list("username", limit=50))["items"]
+        item = items[uid % len(items)]
+        order = await svc.create_order(ctx, uid, item["nft_address"], max(3, item["min_duration"] // 86400))
+        await svc.attach_receipt(ctx, uid, order.id, file_id="r")
+        await svc.confirm_payment(ctx, order.id, 1)
+        await svc.prepare_tx(ctx, order.id)
+        await svc.tx_sent(ctx, order.id, "admin:1", "boc", None)
+        market.rented[item["nft_address"]] = int(__import__("time").time()) + 86400 * 40
+        await svc.worker_tick(ctx)
+        return await svc.get_order(order.id)
+
+    async def scenario():
+        await init_db()
+        market = DemoMarketapp()
+        ctx = AppContext(settings=get_settings().model_copy(update={"use_rent_events": False}), market=market,
+                         rates=RateProvider(), notifier=NullNotifier())
+        ok = await rent_username(ctx, market, 1031)
+        assert ok.category == "username" and ok.status == "active"                  # shown the quick way
+
+        async def refuse(*a, **k):
+            raise MarketappError("Marketapp HTTP 400", 400, {"detail": "Not a gift"})
+        market.tg_display = refuse
+        later = await rent_username(ctx, market, 1032)
+        assert later.status == "awaiting_link" and later.tg_error == "username_manual"
+        assert ("user", later.id, "awaiting_link_username") in ctx.notifier.sent     # Fragment guide
+        async with Session() as session:
+            assert (await session.get(User, 1032)).tg_display_ready is True          # login kept for gifts
+
+    asyncio.run(scenario())

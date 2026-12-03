@@ -275,7 +275,8 @@
     "tg_busy": "Telegram hozir tasdiqlash havolasini bermadi. 1–2 daqiqadan keyin «Telegramni ulash» ni qayta bosing.",
     "bad_link": "Havola noto'g'ri.",
     "wallet_low": "Hozirda mablag' bo'yicha xatolik. Iltimos, adminga murojaat qiling — u buyurtmangizni qo'lda bajaradi.",
-    "gift_taken_now": "Bu giftni hozirgina boshqa mijoz olib qo'ydi. Pulingiz yechilmadi — boshqa giftni tanlang."
+    "gift_taken_now": "Bu giftni hozirgina boshqa mijoz olib qo'ydi. Pulingiz yechilmadi — boshqa giftni tanlang.",
+    "username_manual": "Bu username'ni avtomatik qo'yib bo'lmadi — Fragment usulidan foydalaning (ko'rsatma buyurtma sahifasida)."
   },
   "bot": {
     "welcome": "Assalomu alaykum, {name}! 👋\n\n<b>{app}</b> — Telegram giftlarini so'mda ijaraga oling. Gift Fragment orqali to'g'ridan-to'g'ri sizning Telegram profilingizga ulanadi.\n\nBoshlash uchun pastdagi tugmani bosing.",
@@ -320,7 +321,8 @@
     "tg_confirm_btn": "✅ Tasdiqlash",
     "tg_back_btn": "🔑 Ijaraga qaytish",
     "tg_browser_btn": "🌐 Ochilmasa — brauzer orqali",
-    "gone_refunded": "😔 <b>{name}</b> ni siz to'lov qilayotgan paytda boshqa mijoz ijaraga olib qo'ydi (yoki egasi uni ijaradan olib tashladi).\n\n💸 To'lagan pulingiz — <b>{amount}</b> — balansingizga qaytarildi. Ilovada boshqa giftni tanlang, balansdan bir bosishda to'lanadi."
+    "gone_refunded": "😔 <b>{name}</b> ni siz to'lov qilayotgan paytda boshqa mijoz ijaraga olib qo'ydi (yoki egasi uni ijaradan olib tashladi).\n\n💸 To'lagan pulingiz — <b>{amount}</b> — balansingizga qaytarildi. Ilovada boshqa giftni tanlang, balansdan bir bosishda to'lanadi.",
+    "username_fallback": "ℹ️ <b>{name}</b> ni avtomatik qo'yib bo'lmadi. Ilovada buyurtmani oching va Fragment ko'rsatmasi bo'yicha ulang — 2 daqiqa."
   },
   "admin": {
     "only": "Bu buyruq faqat admin uchun.",
@@ -695,7 +697,9 @@
   },
   "uname": {
     "title": "Username'ni ulang",
-    "text": "Username Fragment orqali Telegram'ingizga ulanadi: quyidagi qadamlarni bajaring."
+    "text": "Username Fragment orqali Telegram'ingizga ulanadi: quyidagi qadamlarni bajaring.",
+    "quick": "Tez usul (sinov): Telegram orqali",
+    "quick_note": "Bir bosishda — Telegram'da «Tasdiqlash» ni bosasiz. Bu usul username'lar uchun sinovda: ishlamasa, yuqoridagi Fragment usulidan foydalaning."
   },
   "ui": {
     "my_gifts": "Giftlarim",

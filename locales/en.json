@@ -275,7 +275,8 @@
     "tg_busy": "Telegram didn't give a login link right now. Tap «Connect Telegram» again in 1–2 minutes.",
     "bad_link": "Invalid link.",
     "wallet_low": "There's a funds problem on our side right now. Please contact the admin — they will complete your order manually.",
-    "gift_taken_now": "Someone else just took this gift. Nothing was charged — please pick another one."
+    "gift_taken_now": "Someone else just took this gift. Nothing was charged — please pick another one.",
+    "username_manual": "This username couldn't be set automatically — use the Fragment way (guide on the order page)."
   },
   "bot": {
     "welcome": "Hello, {name}! 👋\n\n<b>{app}</b> — rent Telegram gifts and pay in UZS. The gift is connected straight to your Telegram profile through Fragment.\n\nTap the button below to start.",
@@ -320,7 +321,8 @@
     "tg_confirm_btn": "✅ Confirm",
     "tg_back_btn": "🔑 Back to the rental",
     "tg_browser_btn": "🌐 Doesn't open — via browser",
-    "gone_refunded": "😔 Someone else rented <b>{name}</b> while you were paying (or the owner took it off rent).\n\n💸 Your payment — <b>{amount}</b> — is back on your balance. Pick another gift in the app; paying from the balance takes one tap."
+    "gone_refunded": "😔 Someone else rented <b>{name}</b> while you were paying (or the owner took it off rent).\n\n💸 Your payment — <b>{amount}</b> — is back on your balance. Pick another gift in the app; paying from the balance takes one tap.",
+    "username_fallback": "ℹ️ <b>{name}</b> couldn't be set automatically. Open the order in the app and connect it with the Fragment guide — 2 minutes."
   },
   "admin": {
     "only": "This command is for admins only.",
@@ -695,7 +697,9 @@
   },
   "uname": {
     "title": "Connect the username",
-    "text": "The username connects to your Telegram through Fragment: follow the steps below."
+    "text": "The username connects to your Telegram through Fragment: follow the steps below.",
+    "quick": "Quick way (beta): via Telegram",
+    "quick_note": "One tap — confirm in Telegram. For usernames this way is in beta: if it fails, use the Fragment way above."
   },
   "ui": {
     "my_gifts": "My gifts",

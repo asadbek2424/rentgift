@@ -545,6 +545,9 @@ async def display_gift(ctx: AppContext, order_id: int, actor: str) -> Order:
             if not isinstance(exc, MarketappError):
                 raise
             code = _display_error(exc)
+            username = (order.category or "gift") == "username"
+            if username and code == "display_failed":
+                code = "username_manual"        # Marketapp/Fragment don't take this way for usernames: use fragment.com
             # forget the login only when Telegram really refused it — or after a second unexplained failure,
             # so a customer is never stuck with a dead login, but a hiccup doesn't make them log in again
             if code == "login_expired" or (code == "display_failed" and order.tg_error == "display_failed"):
@@ -575,7 +578,7 @@ def _tg_service_error(exc: MarketappError, where: str, user_id: int) -> ServiceE
 async def tg_connect(ctx: AppContext, user_id: int, order_id: int) -> dict:
     """Step 1: start (or reuse) the customer's Telegram login. Returns {status, link?, order?}."""
     order = await get_order(order_id, user_id)
-    if order.status not in (S.AWAITING_LINK, S.ACTIVE) or (order.category or "gift") != "gift":
+    if order.status not in (S.AWAITING_LINK, S.ACTIVE) or (order.category or "gift") not in ("gift", "username"):
         raise ServiceError("bad_state", 409, order.status)
     try:
         response = await ctx.market.tg_connect(customer_id(user_id))
@@ -653,7 +656,7 @@ async def watch_tg_logins(ctx: AppContext, now) -> None:
     in Telegram, so nobody would poll: the worker finishes the job and the bot tells the customer. Also sends one
     reminder to customers who rented a gift but did not connect within TG_REMIND_AFTER."""
     for order in await _orders({S.AWAITING_LINK}):
-        if (order.category or "gift") != "gift":
+        if (order.category or "gift") not in ("gift", "username"):
             continue
         started = aware(order.tg_wait_started)
         if started and now - started < TG_WAIT and order.tg_error != "wrong_account":
@@ -670,6 +673,8 @@ async def watch_tg_logins(ctx: AppContext, now) -> None:
                     log.info("auto display of order %s failed: %s", order.id, exc.code)
                     if exc.code == "display_limit":
                         await ctx.notifier.user(order, "tg_limit")
+                    elif exc.code == "username_manual":
+                        await ctx.notifier.user(order, "username_fallback")
                 continue
             elif response.get("link") and response.get("link") != order.tg_link_sent and order.tg_link_sent:
                 await _send_tg_link(ctx, order, str(response["link"]))     # Telegram gave a new link (status refresh)
@@ -716,6 +721,9 @@ async def send_tg_confirm(ctx: AppContext, order: Order, reminder: bool = False)
     """Rented gift waiting for the customer's Telegram: start the login on the server and send the confirmation
     link to the chat as a «✅ Tasdiqlash» button. Tapping it opens Telegram's own «Log in to fragment.com» window;
     after «Log In» the worker (watch_tg_logins) shows the gift on the profile — no Mini App needed."""
+    if (order.category or "gift") == "username":
+        await ctx.notifier.user(order, "awaiting_link_username")     # fragment.com way (the quick way is in the app)
+        return
     if (order.category or "gift") != "gift":
         await ctx.notifier.user(order, "awaiting_link")
         return
@@ -1051,7 +1059,16 @@ async def _confirm_chain(ctx: AppContext, order: Order, item: dict, now: datetim
         return True
     from .sales_feed import order_paid
     await order_paid(ctx, order)                       # «✅ Yangi savdo»: only once the rent really happened
-    if category == "username":                # usernames connect through fragment.com "Connect TON"
+    if category == "username":
+        # experiment: a customer whose Telegram is already connected may get the username the gift way (one try —
+        # Fragment allows 3 displays an hour); otherwise / if that fails: fragment.com «Connect TON»
+        if await _tg_ready(order.user_id):
+            try:
+                await display_gift(ctx, order.id, "system:auto")
+                log.info("Username order %s shown through the Telegram way", order.id)
+                return True
+            except ServiceError as exc:
+                log.info("Username order %s: Telegram way failed (%s), fragment.com way next", order.id, exc.code)
         await ctx.notifier.user(order, "awaiting_link_username")
         return True
     if await _tg_ready(order.user_id):
