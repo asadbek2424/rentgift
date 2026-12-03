@@ -86,12 +86,12 @@
     "per_day": "Price per day",
     "days": "Days",
     "total": "Total to pay",
-    "ton_hint": "≈ {ton} TON",
+    "ton_hint": "",
     "rent": "Rent",
     "unavailable": "This gift is not for rent right now",
     "limits": "Period: {min}–{max} days",
     "sellable": "ℹ️ The owner may sell this gift during your rental. If so, the rental ends early and your full payment returns to your balance.",
-    "how": "After payment the gift is rented on Marketapp and you connect it to your Telegram profile through Fragment.",
+    "how": "After payment the gift appears on your Telegram profile within a few minutes.",
     "discount": "Discount",
     "discount_val": "{pct}% per day (from day 2)"
   },
@@ -150,7 +150,7 @@
     "text": "Receipt received. The admin is checking the payment — usually 5–15 minutes. The bot will message you once it is confirmed."
   },
   "renting": {
-    "text": "Payment confirmed. Renting the gift on Marketapp — this takes a few minutes."
+    "text": "Payment confirmed. Your gift is being prepared — this takes a few minutes."
   },
   "link": {
     "title": "Connect the gift to your Telegram",
@@ -194,7 +194,7 @@
     "s2_t": "Pay",
     "s2": "Pay from your balance or transfer the exact amount to the card — the payment is confirmed automatically.",
     "s3_t": "We rent it",
-    "s3": "The admin confirms the payment and the gift is rented on Marketapp.",
+    "s3": "The payment is confirmed and the gift is prepared for you.",
     "s4_t": "Connect Telegram",
     "s4": "Tap «Connect Telegram» in the app and confirm in Telegram. After the first time, next gifts appear automatically.",
     "s5_t": "Done!",
@@ -246,7 +246,7 @@
     "link_rejected": "The link was not accepted (it may have expired). Get a new link.",
     "file_too_large": "File is too large (max 10 MB).",
     "file_type": "Upload an image or a PDF.",
-    "marketapp": "Marketapp is unreachable right now.",
+    "marketapp": "The service is temporarily unavailable. Please try again a little later.",
     "no_card": "The payment card is not configured.",
     "price_changed": "The gift price has changed.",
     "wallet": "Wallet error.",
@@ -271,13 +271,16 @@
     "promo_expired": "Promo code has expired",
     "promo_used_up": "Promo code limit reached",
     "promo_already_used": "You have already used this promo code",
-    "favorites_full": "Favorites list is full (100)"
+    "favorites_full": "Favorites list is full (100)",
+    "tg_busy": "Telegram didn't give a login link right now. Tap «Connect Telegram» again in 1–2 minutes.",
+    "bad_link": "Invalid link.",
+    "wallet_low": "There's a funds problem on our side right now. Please contact the admin — they will complete your order manually."
   },
   "bot": {
     "welcome": "Hello, {name}! 👋\n\n<b>{app}</b> — rent Telegram gifts and pay in UZS. The gift is connected straight to your Telegram profile through Fragment.\n\nTap the button below to start.",
     "open_app": "🎁 Browse gifts",
     "choose_lang": "🌐 Tilni tanlang / Выберите язык / Choose language",
-    "help": "<b>How it works</b>\n\n1. Pick a gift, username or number and the period in the app.\n2. Pay from your balance or transfer the exact amount to the card — the payment is confirmed automatically.\n3. The rental is made on Marketapp automatically.\n4. Gift: press «Connect Telegram» — it shows on your profile. Number: get the login code in the app.\n\n⭐ Stars and Premium — in the «Stars» section, from your balance.\n\nCommands: /orders — orders, /lang — language, /help — help",
+    "help": "<b>How it works</b>\n\n1. Pick a gift, username or number and the period in the app.\n2. Pay from your balance or transfer the exact amount to the card — the payment is confirmed automatically.\n3. The gift is prepared for you automatically.\n4. Gift: press «Connect Telegram» — it shows on your profile. Number: get the login code in the app.\n\n⭐ Stars and Premium — in the «Stars» section, from your balance.\n\nCommands: /orders — orders, /lang — language, /help — help",
     "support": "Support: @{support}",
     "orders": "<b>Your orders:</b>",
     "no_orders": "You have no orders yet.",
@@ -460,7 +463,8 @@
     "delta": "+/− UZS",
     "apply": "Apply",
     "open_only": "Open",
-    "all": "All"
+    "all": "All",
+    "purchase_wallet_low": "⚠️ <b>Not enough TON on the wallet</b>\n{what} needs {need} TON, the wallet has {have} TON.\nThe customer was told to contact the admin; nothing was charged. Top up the wallet."
   },
   "tgc": {
     "title": "Show the gift on your Telegram profile",
@@ -487,7 +491,8 @@
     "wrong_use": "Show it on that account anyway",
     "wrong_reset": "Reconnect my own account",
     "alt_hint": "If method 1 doesn't work (especially on desktop and some Android phones):",
-    "method2": "Method 2: via Fragment"
+    "method2": "Method 2: via Fragment",
+    "sent_to_chat": "A «✅ Confirm» button was sent to the bot chat — tap it and confirm «Log In»."
   },
   "ext": {
     "label": "extension",
@@ -638,7 +643,16 @@
     "topup_link": "Top up",
     "per_month": "{amount} / mo",
     "checking": "Checking…",
-    "fee_note": "The Telegram network fee is already included (≈{amount}). Prices follow the dollar rate."
+    "fee_note": "The Telegram network fee is already included (≈{amount}). Prices follow the dollar rate.",
+    "pick_user": "Select",
+    "via_admin": "via admin",
+    "cta_admin": "Contact the admin — {amount}",
+    "admin_to_me": "me",
+    "admin_msg_premium": "Hello! I'd like to buy Telegram Premium for {n} month(s) ({amount}). Recipient: {to}.",
+    "admin_msg_failed": "Hello! I wanted to buy {what} (for {to}, {amount}) but got a «funds error». Can you help?",
+    "wl_title": "Temporary error",
+    "write_admin": "Write to the admin",
+    "seg_gifts": "Gifts"
   },
   "ref": {
     "title": "Referral",
@@ -782,5 +796,12 @@
     "done": "✅ {n} gifts rented! See them in the inventory.",
     "rent_selected": "Rent selected ({n})",
     "select_first": "Select gifts to rent"
+  },
+  "tgg": {
+    "title": "Telegram gifts",
+    "sub": "Telegram's regular gifts. Pick one — the admin sends it to the profile you choose.",
+    "how": "This is a regular Telegram gift. Tap «Buy via admin» — the admin's chat opens with a ready message, just send it.",
+    "buy": "Buy via admin",
+    "msg": "Hello! I'd like to buy the {emoji} gift ({stars} ⭐). Recipient: {to}."
   }
 }

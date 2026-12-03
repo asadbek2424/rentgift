@@ -206,7 +206,7 @@ export function openView(name, extra = {}) {
   window.scrollTo({ top: 0 });
 }
 
-const helpers = () => ({ state, exactBox, render, renderTopbar, openSheet, toast, errText, esc, giftImage, statusBadge, copy, haptic,
+const helpers = () => ({ state, exactBox, render, renderTopbar, openSheet, toast, errText, esc, giftImage, statusBadge, copy, haptic, loadLottie,
   openView, switchTab, openTg, openLink });
 
 export function openOrder(id) {
@@ -236,7 +236,8 @@ export async function render() {
   if (state.tab === 'catalog' && state.category === 'stars') {
     view.innerHTML = categoryTabs() + `<div class="seg pill">
       <button data-sseg="stars" class="${state.starsSeg === 'stars' ? 'active' : ''}">${esc(t('stars.seg_stars'))}</button>
-      <button data-sseg="premium" class="${state.starsSeg === 'premium' ? 'active' : ''}">${esc(t('stars.seg_premium'))}</button></div><div id="stars-body"></div>`;
+      <button data-sseg="premium" class="${state.starsSeg === 'premium' ? 'active' : ''}">${esc(t('stars.seg_premium'))}</button>
+      <button data-sseg="gifts" class="${state.starsSeg === 'gifts' ? 'active' : ''}">${esc(t('stars.seg_gifts'))}</button></div><div id="stars-body"></div>`;
     view.querySelectorAll('[data-sseg]').forEach(b => b.onclick = () => { state.starsSeg = b.dataset.sseg; haptic(); render(); });
     bindCategoryTabs(view);
     return (await import('./wallet.js')).starsView($('#stars-body', view), helpers());
@@ -315,7 +316,7 @@ function nameTile(g) {
 }
 
 function priceBtn(g) {
-  const price = g.per_day_uzs != null ? Number(g.per_day_uzs).toLocaleString('ru-RU').replace(/,/g, ' ') : `${g.price_per_day_ton} TON`;
+  const price = g.per_day_uzs != null ? Number(g.per_day_uzs).toLocaleString('ru-RU').replace(/,/g, ' ') : '—';
   return `<div class="gift-foot"><span class="price-btn"><span class="sum-ico">${esc(t('common.sum'))}</span>${esc(price)}<small>${esc(t('catalog.per_day').replace(/\s/g, ''))}</small></span>
     <button class="icon-sq ${inCart(g.address) ? 'on' : ''}" data-cart="${esc(g.address)}" aria-label="${esc(t('ui.to_cart'))}">${flat.basket}</button></div>`;
 }
@@ -511,7 +512,7 @@ async function ensureCollections() {
 }
 
 function collectionRow(c, checkbox, checked) {
-  const floor = c.floor_uzs != null ? `${esc(t('catalog.rent_floor'))}: <b>${money(c.floor_uzs)}</b>` : (c.floor_ton ? `${esc(t('catalog.rent_floor'))}: ${esc(c.floor_ton)} TON` : '');
+  const floor = c.floor_uzs != null ? `${esc(t('catalog.rent_floor'))}: <b>${money(c.floor_uzs)}</b>` : '';
   return `<button class="row-card col-row" data-col="${esc(c.address)}">
     ${checkbox ? `<span class="check ${checked ? 'on' : ''}">${icons.check}</span>` : ''}
     <div class="thumb">${giftImage(c.images, c.name)}</div>
@@ -1182,12 +1183,24 @@ function bindTg(view, o) {
     render();
   };
   const msgFor = status => t(status === 'consumed' ? 'tgc.consumed' : status === 'refresh' ? 'tgc.refresh' : 'tgc.waiting');
+  // Android Telegram does not open the login link from inside a Mini App: the bot sends it to the chat as a
+  // «✅ Tasdiqlash» button instead (it opens Telegram's own login window), and the Mini App closes.
+  const android = tg?.platform === 'android';
+  const openLogin = async () => {
+    if (!link) return;
+    if (!android) { if (tg?.openTelegramLink) tg.openTelegramLink(link); else openLink(link); return; }
+    try {
+      await api.tgSendLink(o.id, link);
+      toast(t('tgc.sent_to_chat'));
+      setTimeout(() => { try { tg.close(); } catch { /* not in Telegram */ } }, 1400);
+    } catch (err) { toast(errText(err), true); }
+  };
   const waitingUi = (status) => {
     box.innerHTML = `<div class="waiting mt"><div class="spinner"></div><p id="tg-msg">${esc(msgFor(status))}</p></div>
       <button class="btn mt" id="tg-open">${icons.telegram.replace('<svg', '<svg width="19" height="19"')} ${esc(t('tgc.open'))}</button>
       <button class="btn secondary mt" id="tg-copy">${esc(t('tgc.copy_link'))}</button>
       <p class="note center">${esc(t('tgc.android'))}</p>`;
-    $('#tg-open', box).onclick = () => link && (tg?.openTelegramLink ? tg.openTelegramLink(link) : openLink(link));
+    $('#tg-open', box).onclick = openLogin;
     $('#tg-copy', box).onclick = () => link && copy(link);
   };
   const wrongUi = account => {
@@ -1236,7 +1249,7 @@ function bindTg(view, o) {
       const res = await api.tgConnect(o.id);
       handle(res);
       if (res.status === 'displayed' || res.status === 'wrong_account') return;
-      if (link) (tg?.openTelegramLink ? tg.openTelegramLink(link) : openLink(link));
+      if (link) openLogin();
       poll();
     } catch (err) { toast(errText(err), true); e.target.disabled = false; }
   };
@@ -1602,12 +1615,12 @@ function cartView(view) {
         <button class="cart-all" id="c-all"><span class="lbl">${esc(t('ui.select_all'))}</span><em>${state.cart.length}</em><span class="tick ${all ? 'on' : ''}">${icons.check}</span></button>
         <button class="cart-rm" id="c-rm" ${sel.size ? '' : 'disabled'}>${esc(t('ui.remove_selected'))}${flat.trash}</button></div>
       <div class="list">${state.cart.map(g => {
-        const price = g.per_day_uzs != null ? Number(g.per_day_uzs).toLocaleString('ru-RU').replace(/,/g, ' ') : g.price_per_day_ton;
+        const price = g.per_day_uzs != null ? Number(g.per_day_uzs).toLocaleString('ru-RU').replace(/,/g, ' ') : '—';
         const other = g.category && g.category !== 'gift';
         return `<div class="cart-row" data-open="${esc(g.address)}">
           <div class="thumb">${other ? nameTile(g) : giftImage(g.image, g.name)}</div>
           <div class="grow"><div class="title">${esc(g.collection || g.name)}</div><div class="sub">${esc(g.number ? `#${g.number}` : t(`cat.${g.category}_one`))}</div>
-            <div class="cprice">${esc(price)}<span class="sum-ico">${esc(g.per_day_uzs != null ? t('common.sum') : 'TON')}</span><small>${esc(t('catalog.per_day'))}</small></div></div>
+            <div class="cprice">${esc(price)}<span class="sum-ico">${esc(t('common.sum'))}</span><small>${esc(t('catalog.per_day'))}</small></div></div>
           <button class="tick ${sel.has(g.address) ? 'on' : ''}" data-sel="${esc(g.address)}" aria-label="select">${icons.check}</button></div>`;
       }).join('')}</div>`;
     $('#c-all', view).onclick = () => { haptic(); if (all) sel.clear(); else state.cart.forEach(g => sel.add(g.address)); draw(); };

@@ -1281,3 +1281,34 @@ details.alt-way summary:focus { outline: none; }
 @keyframes pv-pulse { 0%, 100% { opacity: .75; transform: scale(.95); } 50% { opacity: 1; transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .pv-float, .pv-glow { animation: none; } }
 .disc-pct { color: #3ddc84 !important; }
+/* recipient found: suggested, chosen with a tap */
+.who-pick { display: flex; align-items: center; gap: 8px; width: 100%; margin-top: 2px; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(43, 140, 255, .35);
+  background: rgba(43, 140, 255, .1); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.who-pick b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who-pick small { color: var(--hint, #8b95a5); font-size: 12.5px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who-pick span { flex: none; padding: 5px 12px; border-radius: 999px; background: #2b8cff; color: #fff; font-weight: 800; font-size: 13px; }
+.pk-admin { color: #ffb44d !important; }
+.wl { text-align: center; padding: 6px 4px 4px; }
+.wl-ico { font-size: 38px; }
+.wl h3 { margin: 6px 0 8px; }
+.wl p { margin: 0; line-height: 1.5; color: var(--hint, #9aa4b2); }
+/* 🎁 Telegram's regular gifts */
+.tgg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.tgg-card { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 6px 10px; border: 0; border-radius: 18px;
+  background: var(--card, #1b222b); color: inherit; font: inherit; cursor: pointer; transition: transform .15s; }
+.tgg-card:active { transform: scale(.96); }
+.tgg-art { position: relative; width: 76px; height: 76px; display: grid; place-items: center; }
+.tgg-art > img, .tgg-art > i { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; height: 100%; object-fit: contain;
+  font-style: normal; font-size: 54px; line-height: 1; transition: opacity .3s; }
+.tgg-art .tgg-anim { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; }
+.tgg-art.playing .tgg-anim { opacity: 1; }
+.tgg-art.playing > img, .tgg-art.playing > i, .tgg-art > img + i { opacity: 0; }
+.tgg-price { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-weight: 800; font-size: 13px;
+  background: rgba(255, 180, 40, .14); color: #ffc94d; }
+.tgg-price svg, .tgg-stars svg { width: 15px; height: 15px; }
+.tgg-sheet { text-align: center; }
+.tgg-big { display: grid; place-items: center; padding: 8px 0 4px; }
+.tgg-big .tgg-art { width: 150px; height: 150px; }
+.tgg-big .tgg-art > i { font-size: 104px; }
+.tgg-stars { display: inline-flex; align-items: center; gap: 6px; margin: 6px 0 4px; font-size: 18px; color: #ffc94d; }
+.tgg-stars span { color: var(--hint, #9aa4b2); font-size: 14px; font-weight: 600; }

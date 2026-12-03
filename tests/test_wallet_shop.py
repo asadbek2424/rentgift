@@ -180,7 +180,9 @@ def test_api_balance_stars_and_categories():
         assert client.post(f"/api/topups/{t['id']}/cancel", headers=h).json()["status"] == "cancelled"
         assert client.get("/api/balance", headers=h).json()["topups"][0]["id"] == t["id"]
         assert client.get("/api/stars", headers=h).json()["packs"]
-        assert client.get("/api/premium", headers=h).json()["plans"][0]["months"] == 3
+        plans = client.get("/api/premium", headers=h).json()["plans"]
+        assert plans[0] == {"months": 1, "price_uzs": 45000, "manual": True}     # 1 month: via the admin
+        assert plans[1]["months"] == 3
         assert client.post("/api/recipient", json={"kind": "stars", "username": "@durov"}, headers=h).json()["username"] == "durov"
         assert client.post("/api/purchases", json={"kind": "stars", "username": "durov", "quantity": 50},
                            headers=h).json()["detail"]["code"] == "low_balance"

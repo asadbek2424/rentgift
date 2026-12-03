@@ -216,6 +216,7 @@ async def me(user: CurrentUser = Depends(current_user)):
                      "spent_uzs": int(db_user.spent_uzs or 0) if db_user else 0},
             "rentals": rentals, "card": card,
             "app": {"name": s.app_name, "support": s.support_username, "channel": s.channel_username,
+                    "manual_admin": s.manual_admin_username,
                     "offer_url": s.offer_url, "langs": list(LANGS), "bot_username": ctx.bot_username, "bot_main_app": ctx.bot_main_app,
                     "auto_payments": bool(s.auto_confirm_payments and userbot.status.get("state") == "on"),
                     "wallet_mode": s.wallet_mode, "topup_min": s.topup_min_uzs, "topup_max": s.topup_max_uzs,
@@ -674,6 +675,21 @@ def _tg_result(result: dict) -> dict:
     return out
 
 
+class TgLinkBody(BaseModel):
+    link: str = Field(max_length=512)
+
+
+@router.post("/orders/{order_id}/tg-send-link")
+async def tg_send_link(order_id: int, body: TgLinkBody, user: CurrentUser = Depends(current_user)):
+    """Android: Telegram's login link does not open from the Mini App, so the bot sends it to the chat as a
+    «✅ Tasdiqlash» URL button (which opens Telegram's own login window)."""
+    try:
+        await svc.send_link_to_chat(get_context(), user.id, order_id, body.link)
+    except svc.ServiceError as exc:
+        raise _error(exc) from None
+    return {"ok": True}
+
+
 @router.post("/orders/{order_id}/tg-connect")
 async def tg_connect(order_id: int, user: CurrentUser = Depends(current_user)):
     """Main way to show the gift: connect the customer's Telegram via Marketapp (no fragment.com)."""
@@ -783,11 +799,45 @@ async def stars_quote(quantity: int, user: CurrentUser = Depends(current_user)):
         raise _shop_error(exc) from None
 
 
+@router.get("/tg-gifts")
+async def tg_gifts_list(user: CurrentUser = Depends(current_user)):
+    """Telegram's regular gifts (🧸 15 ⭐ …) with an approximate so'm price; bought through the admin."""
+    from . import tg_gifts
+    ctx = get_context()
+    items = await tg_gifts.gifts(ctx)
+    per_star = None
+    try:                                   # so'm per star from the cheapest-per-star Stars pack
+        packs = (await shop.stars_info(ctx)).get("packs") or []
+        rates = [p["price_uzs"] / p["quantity"] for p in packs if p.get("quantity")]
+        per_star = min(rates) if rates else None
+    except Exception:  # noqa: BLE001 — the ⭐ price is shown anyway
+        per_star = None
+    return {"items": [{**g, "price_uzs": int(-(-g["stars"] * per_star // 100) * 100) if per_star else None} for g in items],
+            "admin": ctx.settings.manual_admin_username}
+
+
+@router.get("/tg-gifts/{gift_id}/{kind}")
+async def tg_gift_media(gift_id: str, kind: str):
+    """Animation (Lottie JSON) or thumbnail of a regular Telegram gift; cached on the server."""
+    from fastapi.responses import Response
+    from . import tg_gifts
+    if kind not in ("anim", "thumb") or len(gift_id) > 64:
+        raise HTTPException(404, detail={"code": "not_found"})
+    found = await tg_gifts.media(get_context(), gift_id, kind)
+    if not found:
+        raise HTTPException(404, detail={"code": "not_found"})
+    media_type, data = found
+    return Response(data, media_type=media_type, headers={"Cache-Control": "public, max-age=86400"})
+
+
 @router.get("/premium")
 async def premium_info(user: CurrentUser = Depends(current_user)):
     try:
         info = await shop.premium_info(get_context())
-        return {"plans": [{"months": p["months"], "price_uzs": p["price_uzs"]} for p in info["plans"]],
+        s = get_context().settings
+        manual = [{"months": 1, "price_uzs": int(s.premium_1m_price_uzs), "manual": True}] \
+            if s.premium_1m_price_uzs > 0 and s.manual_admin_username else []
+        return {"plans": manual + [{"months": p["months"], "price_uzs": p["price_uzs"]} for p in info["plans"]],
                 "fee_uzs": info.get("fee_uzs", 0)}
     except shop.PurchaseError as exc:
         raise _shop_error(exc) from None

@@ -256,6 +256,7 @@ async def buy(ctx: AppContext, user_id: int, kind: str, username: str, quantity:
         plan = next(p for p in (await premium_info(ctx))["plans"] if p["months"] == int(quantity))
         price, cost = plan["price_uzs"], plan["cost_nano"]
     config = await _rate(ctx)
+    await _check_wallet(ctx, kind, quantity, int(cost))   # before the customer's money is touched
     async with Session() as session:
         purchase = Purchase(user_id=user_id, kind=kind, recipient=who["username"], recipient_name=who["name"][:128],
                             quantity=int(quantity), price_uzs=price, cost_nano=str(cost),
@@ -274,6 +275,27 @@ async def buy(ctx: AppContext, user_id: int, kind: str, username: str, quantity:
         raise PurchaseError(exc.code, exc.status) from None
     await wallet.record_spend(ctx, user_id, price, "purchase", purchase.id)
     return await process(ctx, purchase.id)
+
+
+async def _check_wallet(ctx: AppContext, kind: str, quantity: int, cost_nano: int) -> None:
+    """Not enough TON on the shop wallet for this purchase → refuse before charging the customer and tell the
+    admins. If the balance can't be read right now, the purchase goes ahead as before."""
+    from .monitor import wallet_balance
+    try:
+        balance = await wallet_balance(ctx)
+    except Exception:  # noqa: BLE001
+        balance = None
+    if balance is None:
+        return
+    need = int(cost_nano) + int(Decimal(str(ctx.settings.max_tx_fee_ton)) * NANO)
+    if balance >= need:
+        return
+    what = f"{quantity} ⭐" if kind == "stars" else f"Premium {quantity}"
+    log.warning("Shop wallet too low for %s: need %s, have %s TON", what, ton_text(need), ton_text(balance))
+    notify = getattr(ctx.notifier, "admin_text", None)
+    if notify:
+        await notify("purchase_wallet_low", what=what, need=ton_text(need), have=ton_text(balance))
+    raise PurchaseError("wallet_low", 503)
 
 
 async def _refund(ctx: AppContext, p: Purchase, error: str) -> Purchase:
@@ -347,6 +369,8 @@ async def process(ctx: AppContext, purchase_id: int) -> Purchase:
 async def _done(ctx: AppContext, purchase_id: int, **values) -> Purchase:
     p = await _set(purchase_id, {P.SENT, P.SIGNING}, P.DONE, **values)
     await _tell_user(ctx, p, "purchase_done")
+    from .sales_feed import purchase_done
+    await purchase_done(ctx, p)                        # «✅ Yangi savdo» in the sales channel
     return p
 
 

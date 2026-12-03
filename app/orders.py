@@ -562,6 +562,8 @@ def _tg_service_error(exc: MarketappError, where: str, user_id: int) -> ServiceE
     log.warning("tg %s for user %s failed: %s %s", where, user_id, exc, exc.detail)
     if exc.status in (None, 503):
         return ServiceError("marketapp", 503)
+    if "confirmation link" in (json.dumps(exc.detail) if exc.detail else str(exc)).lower():
+        return ServiceError("tg_busy", 409)      # Telegram gave no new login link right now: try again in a minute
     return ServiceError("display_failed", 400)
 
 
@@ -685,6 +687,16 @@ async def _send_tg_link(ctx: AppContext, order: Order, link: str, reminder: bool
     await ctx.notifier.user(order, "tg_reminder_link" if reminder else "tg_confirm", link=link)
 
 
+async def send_link_to_chat(ctx: AppContext, user_id: int, order_id: int, link: str) -> None:
+    order = await get_order(order_id, user_id)
+    if order.status not in (S.AWAITING_LINK, S.ACTIVE):
+        raise ServiceError("bad_state", 409, order.status)
+    link = (link or "").strip()
+    if not (link.startswith("https://t.me/") or link.startswith("https://oauth.telegram.org/")):
+        raise ServiceError("bad_link", 400)
+    await _send_tg_link(ctx, order, link)
+
+
 async def send_tg_confirm(ctx: AppContext, order: Order, reminder: bool = False) -> None:
     """Rented gift waiting for the customer's Telegram: start the login on the server and send the confirmation
     link to the chat as a «✅ Tasdiqlash» button. Tapping it opens Telegram's own «Log in to fragment.com» window;
@@ -751,6 +763,8 @@ async def _after_paid(ctx: AppContext, order: Order) -> Order:
     from .wallet import record_spend
     await record_spend(ctx, order.user_id, int(order.amount_uzs), "order", order.id)
     await ctx.notifier.user(order, "payment_confirmed")
+    from .sales_feed import order_paid
+    await order_paid(ctx, order)                       # «✅ Yangi savdo» in the sales channel
     if ctx.hot_wallet is not None and ctx.settings.auto_rent:
         try:
             return await start_rent_hot(ctx, order.id, "system:auto")

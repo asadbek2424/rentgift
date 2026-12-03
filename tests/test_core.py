@@ -1017,3 +1017,69 @@ def test_marketapp_owner_discount_matches_the_site():
     assert disc.profit_uzs > 0
     one = make_quote(10_000_000, 1, config, 0.1)
     assert one.rent_discount_uzs == 0 and one.amount_uzs == make_quote(10_000_000, 1, config).amount_uzs
+
+
+def test_sales_channel_post():
+    from app import orders as svc, sales_feed
+    from app.context import AppContext, NullNotifier
+    from app.config import get_settings
+    from app.db import init_db
+    from app.marketapp import DemoMarketapp
+    from app.pricing import RateProvider
+
+    class Bot:
+        def __init__(self):
+            self.sent = []
+        async def send_message(self, chat, text, **_):
+            self.sent.append((chat, text))
+
+    async def scenario():
+        await init_db()
+        await svc.upsert_user(951, "Ali", "", "ali_uz")
+        ctx = AppContext(settings=get_settings().model_copy(update={"sales_channel": "lord_otziflar"}),
+                         market=DemoMarketapp(), rates=RateProvider(), notifier=NullNotifier())
+        ctx.bot, ctx.bot_username = Bot(), "arenda_giftbot"
+        order = type("O", (), {"category": "gift", "kind": "rent", "nft_name": "Ice Cream #174741", "days": 7,
+                               "amount_uzs": 5237, "user_id": 951})()
+        await sales_feed.order_paid(ctx, order)
+        chat, text = ctx.bot.sent[-1]
+        assert chat == "@lord_otziflar"
+        for part in ("✅ <b>Yangi savdo</b>", "Gift ijarasi — Ice Cream #174741", "Muddat: 7 kun", "5 237 so'm",
+                     "@ali_uz", "🤖 Buyurtma: @arenda_giftbot"):
+            assert part in text, part
+        purchase = type("P", (), {"kind": "stars", "quantity": 1000, "price_uzs": 199000, "user_id": 951})()
+        await sales_feed.purchase_done(ctx, purchase)
+        assert "Telegram Stars" in ctx.bot.sent[-1][1] and "1 000 ta" in ctx.bot.sent[-1][1]
+        ctx.settings = ctx.settings.model_copy(update={"sales_channel": ""})
+        await sales_feed.order_paid(ctx, order)
+        assert len(ctx.bot.sent) == 2                                                  # off when empty
+
+    asyncio.run(scenario())
+
+
+def test_stars_refused_before_charging_when_shop_wallet_is_low(monkeypatch):
+    from app import monitor, orders as svc, purchases
+    from app.context import AppContext, NullNotifier
+    from app.config import get_settings
+    from app.db import init_db
+    from app.marketapp import DemoMarketapp
+    from app.pricing import RateProvider
+    from app.wallet import balance_of, credit
+
+    async def scenario():
+        await init_db()
+        ctx = AppContext(settings=get_settings(), market=DemoMarketapp(), rates=RateProvider(), notifier=NullNotifier())
+        await svc.upsert_user(961, "Low", "", "low_user")
+        await credit(961, 2_000_000, "adjust")
+        before = await balance_of(961)
+
+        async def empty(_ctx):
+            return 10_000_000                       # 0.01 TON on the shop wallet
+        monkeypatch.setattr(monitor, "wallet_balance", empty)
+        with pytest.raises(purchases.PurchaseError) as low:
+            await purchases.buy(ctx, 961, "stars", "low_user", 500)
+        assert low.value.code == "wallet_low"
+        assert await balance_of(961) == before                                  # nothing charged
+        assert ("admin_text", None, "purchase_wallet_low") in ctx.notifier.sent
+
+    asyncio.run(scenario())

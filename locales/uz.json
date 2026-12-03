@@ -86,12 +86,12 @@
     "per_day": "Kunlik narx",
     "days": "Kunlar",
     "total": "Jami to'lov",
-    "ton_hint": "≈ {ton} TON",
+    "ton_hint": "",
     "rent": "Ijaraga olish",
     "unavailable": "Bu gift hozir ijaraga berilmayapti",
     "limits": "Muddat: {min}–{max} kun",
     "sellable": "ℹ️ Bu giftni egasi ijara paytida sotishi mumkin. Shunday bo'lsa, ijara erta tugaydi va to'lagan pulingiz to'liq balansingizga qaytadi.",
-    "how": "To'lovdan keyin gift Marketapp orqali ijaraga olinadi va siz uni Fragment orqali Telegram profilingizga ulaysiz.",
+    "how": "To'lovdan keyin gift bir necha daqiqada Telegram profilingizga qo'yiladi.",
     "discount": "Chegirma",
     "discount_val": "kuniga {pct}% (2-kundan)"
   },
@@ -150,7 +150,7 @@
     "text": "Chek qabul qilindi. Admin to'lovni tekshirmoqda — odatda 5–15 daqiqa. Tasdiqlangach botga xabar keladi."
   },
   "renting": {
-    "text": "To'lov tasdiqlandi. Gift Marketapp'da ijaraga olinmoqda — bu bir necha daqiqa davom etadi."
+    "text": "To'lov tasdiqlandi. Gift siz uchun tayyorlanmoqda — bu bir necha daqiqa davom etadi."
   },
   "link": {
     "title": "Giftni Telegram profilingizga ulang",
@@ -194,7 +194,7 @@
     "s2_t": "To'lang",
     "s2": "Balansdan to'lang yoki kartaga ko'rsatilgan aniq summani o'tkazing — to'lov avtomatik tasdiqlanadi.",
     "s3_t": "Biz ijaraga olamiz",
-    "s3": "Admin to'lovni tasdiqlaydi va gift Marketapp'da ijaraga olinadi.",
+    "s3": "To'lov tasdiqlanadi va gift siz uchun tayyorlanadi.",
     "s4_t": "Telegramni ulang",
     "s4": "Ilovada «Telegramni ulash»ni bosing va Telegramda tasdiqlang. Bir marta ulasangiz, keyingi giftlar avtomatik chiqadi.",
     "s5_t": "Tayyor!",
@@ -246,7 +246,7 @@
     "link_rejected": "Havola qabul qilinmadi (eskirgan bo'lishi mumkin). Yangi havola oling.",
     "file_too_large": "Fayl juda katta (maks. 10 MB).",
     "file_type": "Faqat rasm yoki PDF yuklang.",
-    "marketapp": "Marketapp bilan aloqa vaqtincha yo'q.",
+    "marketapp": "Xizmat bilan aloqa vaqtincha yo'q. Birozdan keyin qayta urinib ko'ring.",
     "no_card": "To'lov kartasi sozlanmagan.",
     "price_changed": "Gift narxi o'zgargan.",
     "wallet": "Hamyon xatosi.",
@@ -271,13 +271,16 @@
     "promo_expired": "Promo-kod muddati tugagan",
     "promo_used_up": "Promo-kod limiti tugagan",
     "promo_already_used": "Siz bu promo-koddan allaqachon foydalangansiz",
-    "favorites_full": "Sevimlilar ro'yxati to'la (100 ta)"
+    "favorites_full": "Sevimlilar ro'yxati to'la (100 ta)",
+    "tg_busy": "Telegram hozir tasdiqlash havolasini bermadi. 1–2 daqiqadan keyin «Telegramni ulash» ni qayta bosing.",
+    "bad_link": "Havola noto'g'ri.",
+    "wallet_low": "Hozirda mablag' bo'yicha xatolik. Iltimos, adminga murojaat qiling — u buyurtmangizni qo'lda bajaradi."
   },
   "bot": {
     "welcome": "Assalomu alaykum, {name}! 👋\n\n<b>{app}</b> — Telegram giftlarini so'mda ijaraga oling. Gift Fragment orqali to'g'ridan-to'g'ri sizning Telegram profilingizga ulanadi.\n\nBoshlash uchun pastdagi tugmani bosing.",
     "open_app": "🎁 Giftlarni ko'rish",
     "choose_lang": "🌐 Tilni tanlang / Выберите язык / Choose language",
-    "help": "<b>Qanday ishlaydi</b>\n\n1. Ilovada gift, username yoki raqam va muddatni tanlang.\n2. Balansdan to'lang yoki kartaga ko'rsatilgan aniq summani o'tkazing — to'lov avtomatik tasdiqlanadi.\n3. Ijara Marketapp'da avtomatik olinadi.\n4. Gift: «Telegramni ulash»ni bosing — gift profilingizda chiqadi. Raqam: kirish kodini ilovadan olasiz.\n\n⭐ Stars va Premium — «Stars» bo'limida, balansdan.\n\nBuyruqlar: /orders — buyurtmalar, /lang — til, /help — yordam",
+    "help": "<b>Qanday ishlaydi</b>\n\n1. Ilovada gift, username yoki raqam va muddatni tanlang.\n2. Balansdan to'lang yoki kartaga ko'rsatilgan aniq summani o'tkazing — to'lov avtomatik tasdiqlanadi.\n3. Gift siz uchun avtomatik tayyorlanadi.\n4. Gift: «Telegramni ulash»ni bosing — gift profilingizda chiqadi. Raqam: kirish kodini ilovadan olasiz.\n\n⭐ Stars va Premium — «Stars» bo'limida, balansdan.\n\nBuyruqlar: /orders — buyurtmalar, /lang — til, /help — yordam",
     "support": "Yordam: @{support}",
     "orders": "<b>Buyurtmalaringiz:</b>",
     "no_orders": "Sizda hali buyurtma yo'q.",
@@ -460,7 +463,8 @@
     "delta": "+/− so'm",
     "apply": "Qo'llash",
     "open_only": "Ochiqlar",
-    "all": "Hammasi"
+    "all": "Hammasi",
+    "purchase_wallet_low": "⚠️ <b>Hamyonda TON yetmadi</b>\n{what} uchun {need} TON kerak, hamyonda {have} TON.\nMijozga «adminga murojaat qiling» deyildi, puli yechilmadi. Hamyonni to'ldiring."
   },
   "tgc": {
     "title": "Giftni Telegram profilingizga chiqaring",
@@ -487,7 +491,8 @@
     "wrong_use": "Baribir shu akkauntga qo'yish",
     "wrong_reset": "O'z akkauntim bilan qayta ulash",
     "alt_hint": "1-usul ishlamasa (ayniqsa kompyuter yoki ba'zi Android telefonlarda):",
-    "method2": "2-usul: Fragment orqali"
+    "method2": "2-usul: Fragment orqali",
+    "sent_to_chat": "Bot chatiga «✅ Tasdiqlash» tugmasi yuborildi — chatda uni bosing va «Log In» ni tasdiqlang."
   },
   "ext": {
     "label": "uzaytirish",
@@ -638,7 +643,16 @@
     "topup_link": "To'ldirish",
     "per_month": "{amount} / oy",
     "checking": "Tekshirilmoqda…",
-    "fee_note": "Narxga Telegram tarmoq komissiyasi ham kiritilgan (≈{amount}). Narx dollar kursiga qarab o'zgaradi."
+    "fee_note": "Narxga Telegram tarmoq komissiyasi ham kiritilgan (≈{amount}). Narx dollar kursiga qarab o'zgaradi.",
+    "pick_user": "Tanlash",
+    "via_admin": "admin orqali",
+    "cta_admin": "Adminga murojaat — {amount}",
+    "admin_to_me": "o'zim",
+    "admin_msg_premium": "Assalomu alaykum! Men {n} oylik Telegram Premium olmoqchiman ({amount}). Qabul qiluvchi: {to}.",
+    "admin_msg_failed": "Assalomu alaykum! Men {what} ({to} uchun, {amount}) olmoqchi edim, lekin «mablag' bo'yicha xatolik» chiqdi. Yordam bera olasizmi?",
+    "wl_title": "Vaqtincha xatolik",
+    "write_admin": "Adminga yozish",
+    "seg_gifts": "Giftlar"
   },
   "ref": {
     "title": "Referal",
@@ -782,5 +796,12 @@
     "done": "✅ {n} ta gift ijaraga olindi! Inventarda ko'rasiz.",
     "rent_selected": "Tanlanganlarni ijaraga olish ({n})",
     "select_first": "Ijaraga olish uchun giftlarni belgilang"
+  },
+  "tgg": {
+    "title": "Telegram giftlari",
+    "sub": "Telegram'ning oddiy sovg'alari. Tanlang — admin uni siz ko'rsatgan profilga yuboradi.",
+    "how": "Bu Telegram'ning oddiy sovg'asi. «Admin orqali olish» ni bosing — admin chatiga tayyor xabar ochiladi, faqat yuborasiz.",
+    "buy": "Admin orqali olish",
+    "msg": "Assalomu alaykum! Men {emoji} giftini ({stars} ⭐) olmoqchiman. Qabul qiluvchi: {to}."
   }
 }

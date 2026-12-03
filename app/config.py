@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     app_name: str = "RentaGift"
     default_lang: Literal["uz", "ru", "en"] = "uz"
     support_username: str = ""   # without @
+    sales_channel: str = "lord_otziflar"     # «✅ Yangi savdo» posts (the bot must be a channel admin); empty = off
+    manual_admin_username: str = "Mehnatkashadminuz"   # Telegram gifts / 1-month Premium are sold through him
+    premium_1m_price_uzs: int = 45000        # 1-month Premium (sold by the admin, not through Fragment)
     channel_username: str = ""   # without @
     channel_popup: bool = True   # Mini App: invite popup for CHANNEL_USERNAME after the intro animation
     offer_url: str = ""          # public offer / terms page

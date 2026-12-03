@@ -12,6 +12,24 @@ async function askConfirm(text) {
   return new Promise(res => (tg?.showConfirm ? tg.showConfirm(text, res) : res(confirm(text))));
 }
 
+// Opens the admin's chat with a ready message (Telegram pre-fills it), and copies it too in case it doesn't.
+export function adminChat(h, text) {
+  const admin = (h.state.me?.app?.manual_admin || h.state.me?.app?.support || '').replace(/^@/, '');
+  if (!admin) { h.toast(t('error.generic'), true); return; }
+  try { navigator.clipboard?.writeText(text)?.catch?.(() => {}); } catch { /* clipboard blocked */ }
+  const url = `https://t.me/${admin}?text=${encodeURIComponent(text)}`;
+  if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+}
+
+// «Hozirda mablag' bo'yicha xatolik» — the shop wallet can't pay for it right now: offer to write to the admin.
+function walletLowSheet(h, text) {
+  h.openSheet(`<div class="wl"><div class="wl-ico">⚠️</div><h3>${h.esc(t('stars.wl_title'))}</h3>
+      <p>${h.esc(t('error.wallet_low'))}</p>
+      <button class="btn mt" id="wl-admin">${h.esc(t('stars.write_admin'))}</button></div>`, (sheet, close) => {
+    $('#wl-admin', sheet).onclick = () => { close(); adminChat(h, text); };
+  });
+}
+
 async function refreshMe(h) {
   try { h.state.me = await api.me(); } catch { /* keep */ }
 }
@@ -172,19 +190,34 @@ function bindWho(view, h, kind, onChange) {
     box.innerHTML = `<div class="who-input">${icons.search}<input id="rcp" placeholder="${h.esc(t('stars.enter_user'))}" autocomplete="off" autocapitalize="off" value="${h.esc(value)}"></div>
       <p class="who-msg" id="rcp-msg"></p>`;
     const el = $('#rcp', box), msg = $('#rcp-msg', box);
-    let timer;
-    const run = async () => {
+    let timer, found = null;
+    // the account found is only suggested under the field: it is chosen with a tap (or Enter), so typing
+    // «mrjohin» never locks in @mrjohin while the user still means @mrjohin_18
+    const suggest = r => {
+      found = r;
+      const name = h.esc(r.name || '@' + r.username);
+      msg.className = 'who-msg';
+      msg.innerHTML = `<button class="who-pick" id="rcp-pick"><b>${name}</b><small>@${h.esc(r.username)}</small><span>${h.esc(t('stars.pick_user'))}</span></button>`;
+      $('#rcp-pick', box).onclick = () => { h.haptic(); current = r; chip(r); onChange(r); };
+    };
+    const run = async (choose = false) => {
       const v = el.value.trim().replace(/^@/, '');
+      found = null;
       if (v.length < 4) { msg.textContent = ''; return; }
       const mine = ++seq; msg.className = 'who-msg'; msg.textContent = t('stars.checking');
       try {
         const r = await api.recipient(kind, v);
         if (mine !== seq) return;
-        current = r; chip(r); onChange(r);
+        if (choose) { current = r; chip(r); onChange(r); } else suggest(r);
       } catch (e) { if (mine === seq) { msg.className = 'who-msg bad'; msg.textContent = h.errText(e); } }
     };
-    el.oninput = () => { clearTimeout(timer); timer = setTimeout(run, 600); };
-    el.onkeydown = e => { if (e.key === 'Enter') { clearTimeout(timer); run(); } };
+    el.oninput = () => { clearTimeout(timer); found = null; msg.textContent = ''; timer = setTimeout(run, 900); };
+    el.onkeydown = e => {
+      if (e.key !== 'Enter') return;
+      clearTimeout(timer);
+      const v = el.value.trim().replace(/^@/, '').toLowerCase();
+      if (found && found.username.toLowerCase() === v) { current = found; chip(found); onChange(found); } else run(true);
+    };
     if (!value) setTimeout(() => el.focus(), 50);
   };
   if (me.username) {
@@ -197,8 +230,69 @@ function bindWho(view, h, kind, onChange) {
   return () => current;
 }
 
+// ------------------------------------------------------------------ 🎁 Telegram's regular gifts (sold by the admin)
+const tgAnims = [];
+function stopTgAnims() { while (tgAnims.length) { try { tgAnims.pop().destroy(); } catch { /* gone */ } } }
+// animations whose card left the screen (another tab, sheet closed) are stopped so they don't use the CPU
+setInterval(() => {
+  for (let i = tgAnims.length - 1; i >= 0; i--) {
+    if (!tgAnims[i].wrapper?.isConnected) { try { tgAnims[i].destroy(); } catch { /* gone */ } tgAnims.splice(i, 1); }
+  }
+}, 3000);
+
+async function playTgGift(h, box, g) {
+  if (!g.anim) return;
+  try {
+    const [lib, data] = await Promise.all([h.loadLottie(), fetch(`/api/tg-gifts/${encodeURIComponent(g.id)}/anim`).then(r => (r.ok ? r.json() : null))]);
+    if (!data || !box.isConnected) return;
+    const stage = document.createElement('div'); stage.className = 'tgg-anim'; box.appendChild(stage);
+    const anim = lib.loadAnimation({ container: stage, renderer: 'svg', loop: true, autoplay: true, animationData: data });
+    tgAnims.push(anim);
+    const show = () => box.classList.add('playing');
+    anim.addEventListener('DOMLoaded', show); setTimeout(show, 400);
+  } catch { /* the picture / emoji stays */ }
+}
+
+function tgGiftArt(g) {
+  return `<span class="tgg-art">${g.thumb ? `<img src="/api/tg-gifts/${encodeURIComponent(g.id)}/thumb" alt="" loading="lazy" onerror="this.remove()">` : ''}<i>${g.emoji}</i></span>`;
+}
+
+async function tgGiftsView(view, h) {
+  stopTgAnims();
+  view.innerHTML = `<div class="tgg-grid">${'<div class="skeleton" style="aspect-ratio:.86"></div>'.repeat(9)}</div>`;
+  let data;
+  try { data = await api.tgGifts(); } catch (e) { view.innerHTML = `<div class="empty"><p>${h.esc(h.errText(e))}</p></div>`; return; }
+  if (!view.isConnected) return;
+  view.innerHTML = `<div class="sp-head"><h2>${h.esc(t('tgg.title'))} <span class="sp-emoji">🎁</span></h2><p>${h.esc(t('tgg.sub'))}</p></div>
+    <div class="tgg-grid">${data.items.map(g => `<button class="tgg-card" data-g="${h.esc(g.id)}">${tgGiftArt(g)}
+      <span class="tgg-price">${STAR_ICON(1)}${g.stars}</span></button>`).join('')}</div>`;
+  view.querySelectorAll('.tgg-card').forEach(card => {
+    const g = data.items.find(x => x.id === card.dataset.g);
+    playTgGift(h, $('.tgg-art', card), g);
+    card.onclick = () => { h.haptic(); tgGiftSheet(h, g); };
+  });
+}
+
+function tgGiftSheet(h, g) {
+  const me = h.state.me.user;
+  const to = me.username ? '@' + me.username : t('stars.admin_to_me');
+  const price = g.price_uzs ? ` · ≈ ${money(g.price_uzs)}` : '';
+  h.openSheet(`<div class="tgg-sheet"><div class="tgg-big">${tgGiftArt(g)}</div>
+      <div class="tgg-stars">${STAR_ICON(1)} <b>${g.stars}</b> Stars<span>${h.esc(price)}</span></div>
+      <p class="note center">${h.esc(t('tgg.how'))}</p>
+      <button class="btn mt" id="tgg-buy">${h.esc(t('tgg.buy'))}</button></div>`, sheet => {
+    playTgGift(h, $('.tgg-big .tgg-art', sheet), g);
+    $('#tgg-buy', sheet).onclick = () => {
+      h.haptic('medium');
+      adminChat(h, t('tgg.msg', { emoji: g.emoji, stars: g.stars, to }));
+    };
+  });
+}
+
 export async function starsView(view, h) {
   const seg = h.state.starsSeg || 'stars';
+  if (seg === 'gifts') return tgGiftsView(view, h);
+  stopTgAnims();
   const stillHere = () => h.state.tab === 'catalog' && h.state.category === 'stars' && !h.state.view && (h.state.starsSeg || 'stars') === seg;
   view.innerHTML = `<div class="skeleton" style="height:90px"></div><div class="skeleton mt" style="height:300px"></div>`;
   let info;
@@ -232,7 +326,8 @@ export async function starsView(view, h) {
       ${whoBox(h)}
       <div class="sp-label">${h.esc(t('stars.plan'))}${best ? ` <span class="pk-badge">-${best}%</span>` : ''}</div>
       <div class="pk-list">${info.plans.map(p => row('m', p.months, h.esc(t('stars.months', { n: p.months })), p.price_uzs, '',
-        disc(p) > 0 ? `<span class="pk-badge">-${disc(p)}%</span>` : `<small class="pk-sub">${h.esc(t('stars.per_month', { amount: money(Math.round(p.price_uzs / p.months)) }))}</small>`)).join('')}</div>`;
+        p.manual ? `<small class="pk-sub pk-admin">${h.esc(t('stars.via_admin'))}</small>`
+          : disc(p) > 0 ? `<span class="pk-badge">-${disc(p)}%</span>` : `<small class="pk-sub">${h.esc(t('stars.per_month', { amount: money(Math.round(p.price_uzs / p.months)) }))}</small>`)).join('')}</div>`;
   }
   const feeNote = info.fee_uzs ? `<p class="sp-fee">${h.esc(t('stars.fee_note', { amount: money(info.fee_uzs) }))}</p>` : '';
   view.innerHTML = `<div class="sp-wrap">${body}${feeNote}
@@ -242,8 +337,10 @@ export async function starsView(view, h) {
 
   let qty = 0, price = 0, quoteSeq = 0, recipient = null;
   const buy = $('#buy', view);
+  const manualPlan = () => seg === 'premium' && !!info.plans.find(p => p.months === qty)?.manual;
   const paint = () => {
     if (!qty || !price) { buy.disabled = true; buy.textContent = t('stars.choose'); return; }
+    if (manualPlan()) { buy.textContent = t('stars.cta_admin', { amount: money(price) }); buy.disabled = false; return; }
     const self = recipient && h.state.me.user.username && recipient.username.toLowerCase() === h.state.me.user.username.toLowerCase();
     buy.textContent = seg === 'stars' ? t('stars.cta', { n: fmtN(qty), amount: money(price) })
       : t(self ? 'stars.cta_self' : 'stars.cta_gift', { amount: money(price) });
@@ -273,7 +370,8 @@ export async function starsView(view, h) {
   } else {
     const pick = m => { qty = m; price = info.plans.find(p => p.months === m).price_uzs; select('m', m); h.haptic(); paint(); };
     view.querySelectorAll('[data-m]').forEach(b => b.onclick = () => pick(Number(b.dataset.m)));
-    if (info.plans[0]) pick(info.plans[0].months);
+    const first = info.plans.find(p => !p.manual) || info.plans[0];
+    if (first) pick(first.months);
   }
 
   $('#topup', view).onclick = () => h.openView('balance');
@@ -283,6 +381,11 @@ export async function starsView(view, h) {
   };
   buy.onclick = async () => {
     const r = recipient;
+    if (manualPlan()) {          // 1-month Premium is sold by the admin by hand
+      h.haptic('medium');
+      adminChat(h, t('stars.admin_msg_premium', { n: qty, amount: money(price), to: r ? '@' + r.username : t('stars.admin_to_me') }));
+      return;
+    }
     if (!r || !qty) return;
     if ((h.state.me.user.balance_uzs || 0) < price) { h.toast(t('stars.low'), true); h.openView('balance'); return; }
     const what = seg === 'stars' ? `${fmtN(qty)} ⭐` : `Premium ${t('stars.months', { n: qty })}`;
@@ -295,7 +398,12 @@ export async function starsView(view, h) {
       const box = $('#plist', view); box.hidden = false; box.innerHTML = await purchasesList(h, seg);
       buy.disabled = false;
     } catch (e) {
-      h.toast(h.errText(e), true); buy.disabled = false;
+      buy.disabled = false;
+      if (e.code === 'wallet_low') {
+        walletLowSheet(h, t('stars.admin_msg_failed', { what, to: '@' + r.username, amount: money(price) }));
+        return;
+      }
+      h.toast(h.errText(e), true);
       if (e.code === 'low_balance') h.openView('balance');
     }
   };
