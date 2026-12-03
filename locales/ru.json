@@ -543,7 +543,8 @@
     "number": "📞 Номера",
     "username_one": "Юзернейм",
     "number_one": "Анонимный номер",
-    "stars": "⭐ Stars"
+    "stars": "⭐ Stars",
+    "tggifts": "🎁 TG-подарки"
   },
   "wallet": {
     "need_more": "Не хватает средств — нужно ещё {amount}. Пополните баланс.",

@@ -258,7 +258,7 @@ function tgGiftArt(g) {
   return `<span class="tgg-art">${g.thumb ? `<img src="/api/tg-gifts/${encodeURIComponent(g.id)}/thumb" alt="" loading="lazy" onerror="this.remove()">` : ''}<i>${g.emoji}</i></span>`;
 }
 
-async function tgGiftsView(view, h) {
+export async function tgGiftsView(view, h) {
   stopTgAnims();
   view.innerHTML = `<div class="tgg-grid">${'<div class="skeleton" style="aspect-ratio:.86"></div>'.repeat(9)}</div>`;
   let data;
@@ -345,7 +345,6 @@ function tgGiftSheet(h, g) {
 
 export async function starsView(view, h) {
   const seg = h.state.starsSeg || 'stars';
-  if (seg === 'gifts') return tgGiftsView(view, h);
   stopTgAnims();
   const stillHere = () => h.state.tab === 'catalog' && h.state.category === 'stars' && !h.state.view && (h.state.starsSeg || 'stars') === seg;
   view.innerHTML = `<div class="skeleton" style="height:90px"></div><div class="skeleton mt" style="height:300px"></div>`;

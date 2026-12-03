@@ -543,7 +543,8 @@
     "number": "📞 Numbers",
     "username_one": "Username",
     "number_one": "Anonymous number",
-    "stars": "⭐ Stars"
+    "stars": "⭐ Stars",
+    "tggifts": "🎁 TG gifts"
   },
   "wallet": {
     "need_more": "Not enough balance — {amount} more is needed. Please top up.",

@@ -233,11 +233,18 @@ export async function render() {
     if (fn) return fn(view, helpers(), state.view.id);
   }
   if (state.tab === 'stars') { state.tab = 'catalog'; state.category = 'stars'; }
+  if (state.tab === 'catalog' && state.category === 'stars' && state.starsSeg === 'gifts') state.category = 'tggifts';
+  if (state.tab === 'catalog' && state.category === 'tggifts') {
+    // Telegram's regular gifts (bought, not rented) — their own tab, the rental market stays as it is
+    view.innerHTML = categoryTabs() + '<div id="tgg-body"></div>';
+    bindCategoryTabs(view);
+    return (await import('./wallet.js')).tgGiftsView($('#tgg-body', view), helpers());
+  }
   if (state.tab === 'catalog' && state.category === 'stars') {
+    if (state.starsSeg === 'gifts') state.starsSeg = 'stars';
     view.innerHTML = categoryTabs() + `<div class="seg pill">
       <button data-sseg="stars" class="${state.starsSeg === 'stars' ? 'active' : ''}">${esc(t('stars.seg_stars'))}</button>
-      <button data-sseg="premium" class="${state.starsSeg === 'premium' ? 'active' : ''}">${esc(t('stars.seg_premium'))}</button>
-      <button data-sseg="gifts" class="${state.starsSeg === 'gifts' ? 'active' : ''}">${esc(t('stars.seg_gifts'))}</button></div><div id="stars-body"></div>`;
+      <button data-sseg="premium" class="${state.starsSeg === 'premium' ? 'active' : ''}">${esc(t('stars.seg_premium'))}</button></div><div id="stars-body"></div>`;
     view.querySelectorAll('[data-sseg]').forEach(b => b.onclick = () => { state.starsSeg = b.dataset.sseg; haptic(); render(); });
     bindCategoryTabs(view);
     return (await import('./wallet.js')).starsView($('#stars-body', view), helpers());
@@ -295,7 +302,7 @@ const catLabel = c => t(`cat.${c}`).replace(/^[^\p{L}]+/u, '').trim();
 
 function categoryTabs() {
   // Tower-style text tabs: active one white with a blue underline, the rest muted
-  return `<div class="cat-text" role="tablist">${['gift', 'username', 'number', 'stars'].map(c =>
+  return `<div class="cat-text" role="tablist">${['gift', 'username', 'number', 'stars', 'tggifts'].map(c =>
     `<button role="tab" class="${state.category === c ? 'active' : ''}" data-cat="${c}" aria-selected="${state.category === c}">${esc(catLabel(c))}</button>`).join('')}</div>`;
 }
 

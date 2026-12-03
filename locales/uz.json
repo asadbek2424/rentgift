@@ -543,7 +543,8 @@
     "number": "📞 Raqam",
     "username_one": "Username",
     "number_one": "Anonim raqam",
-    "stars": "⭐ Stars"
+    "stars": "⭐ Stars",
+    "tggifts": "🎁 Sovg'alar"
   },
   "wallet": {
     "need_more": "Balansingiz yetmaydi — yana {amount} kerak. Balansni to'ldiring.",
