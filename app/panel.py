@@ -427,6 +427,24 @@ async def _system_status() -> list[dict]:
     return [{"name": n, "ok": bool(ok), "detail": d} for n, ok, d in rows]
 
 
+class DesignBody(BaseModel):
+    mode: str = Field(pattern="^(auto|winter|spring|off)$")
+
+
+@router.get("/designs")
+async def designs_get(admin: CurrentUser = Depends(owner_user)):
+    from . import design
+    return await design.describe()
+
+
+@router.post("/designs")
+async def designs_set(body: DesignBody, admin: CurrentUser = Depends(owner_user)):
+    from . import design
+    await design.set_mode(body.mode)
+    log.info("admin %s set the Mini App design to %s", admin.id, body.mode)
+    return await design.describe()
+
+
 @router.get("/config")
 async def config_get(admin: CurrentUser = Depends(owner_user)):
     from . import runtime_config

@@ -18,6 +18,7 @@ import ConnectIssues from './pages/ConnectIssues.jsx';
 import Promos from './pages/Promos.jsx';
 import Analytics from './pages/Analytics.jsx';
 import Staff from './pages/Staff.jsx';
+import Designs from './pages/Designs.jsx';
 import Login from './pages/Login.jsx';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -41,6 +42,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="promos" element={<Promos />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="staff" element={<Staff />} />
+          <Route path="designs" element={<Designs />} />
           <Route path="*" element={<Dashboard />} />
         </Route>
       </Routes>

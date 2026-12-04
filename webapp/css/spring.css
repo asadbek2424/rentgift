@@ -1,0 +1,184 @@
+/* =====================================================================
+   Spring theme for the Mini App (js/snow.js sets html[data-season="spring"] in March–May, or when an admin
+   applies it in the panel: «Dizaynlar»). Deep green palette, a blossoming cherry branch over the header,
+   flowers in the top corners of every gift picture and grass along its bottom (the gift itself stays clear),
+   a meadow with daisies and tulips under the bottom bar, pink petals drifting down.
+   Pictures: img/spring/*.webp
+   ===================================================================== */
+html[data-season="spring"] {
+  --bg: #06170c;
+  --card: #0d2414;
+  --card-2: #122d1a;
+  --card-3: #173720;
+  --line: rgba(120, 230, 110, .13);
+  --line-2: rgba(120, 230, 110, .2);
+  --accent: #34c224;
+  --accent-press: #27a11a;
+  --accent-soft: rgba(80, 210, 60, .15);
+  --accent-grad: linear-gradient(90deg, #62e04c, #26a81b);
+  --s-glow: rgba(90, 225, 60, .55);
+  --s-edge: rgba(120, 235, 90, .42);
+  --s-ground: 62px;               /* the meadow under the bottom bar */
+}
+html[data-season="spring"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(120% 50% at 50% 0%, #0f3a1a 0%, rgba(6, 23, 12, 0) 65%),
+    radial-gradient(80% 40% at 100% 60%, rgba(60, 160, 50, .10), transparent 70%),
+    linear-gradient(180deg, #08200f 0%, #06170c 45%, #051309 100%);
+}
+
+/* ---------- header: dark green card with a glowing edge; a cherry branch hangs over its right side ---------- */
+html[data-season="spring"] .topbar {
+  position: sticky; isolation: isolate;
+  padding-top: calc(54px + var(--tg-top)); padding-bottom: 12px;
+  background: linear-gradient(180deg, #0a2412 0%, #0b2814 70%, #0c2b16 100%);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 1px 0 var(--s-edge), 0 10px 26px -14px var(--s-glow), inset 0 -1px 0 rgba(140, 240, 110, .22);
+  margin-bottom: 10px;
+}
+html[data-season="spring"] .topbar::before {   /* the branch, a few falling petals and a soft green light */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; overflow: hidden;
+  background:
+    url(/static/img/spring/branch.webp) right -18px top calc(var(--tg-top) - 4px) / auto 74px no-repeat,
+    url(/static/img/spring/petal1.webp) left 18% top calc(var(--tg-top) + 40px) / 15px auto no-repeat,
+    url(/static/img/spring/petal2.webp) left 62% top calc(var(--tg-top) + 14px) / 12px auto no-repeat,
+    url(/static/img/spring/petal1.webp) right 30% bottom 10px / 11px auto no-repeat,
+    radial-gradient(70% 120% at 85% 0%, rgba(110, 220, 80, .18), transparent 60%),
+    radial-gradient(60% 100% at 10% 100%, rgba(60, 170, 60, .14), transparent 60%);
+}
+html[data-season="spring"] .topbar::after {    /* glow line along the bottom edge */
+  content: ""; position: absolute; left: 14%; right: 14%; bottom: -1px; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #7ee05a, transparent); box-shadow: 0 0 14px 2px rgba(110, 225, 70, .5);
+}
+html[data-season="spring"] .topbar .hdr { position: relative; z-index: 1; }
+html[data-season="spring"] .stars-pill,
+html[data-season="spring"] .round-btn,
+html[data-season="spring"] .icon-btn { background: rgba(10, 34, 17, .85); box-shadow: inset 0 0 0 1px rgba(140, 235, 110, .2); }
+/* the balance stays blue (as in the design), with a soft glow */
+html[data-season="spring"] .bal-pill { background: #2b8cff; box-shadow: 0 0 0 1px rgba(150, 200, 255, .35), 0 6px 18px -6px rgba(31, 140, 245, .9); }
+/* a small blossom on the avatar */
+html[data-season="spring"] .avatar-btn { position: relative; }
+html[data-season="spring"] .avatar-btn::after {
+  content: ""; position: absolute; right: -8px; top: -9px; width: 24px; height: 20px; pointer-events: none;
+  background: url(/static/img/spring/corner-r.webp) right top / contain no-repeat;
+}
+
+/* «RENT GIFTS» over the header */
+html[data-season="spring"] .w-brand {
+  display: block; position: absolute; left: 50%; top: calc(var(--tg-top) + 2px); transform: translateX(-50%); z-index: 1; pointer-events: none;
+}
+html[data-season="spring"] .w-brand img { display: block; height: 50px; width: auto; filter: drop-shadow(0 0 8px rgba(120, 230, 80, .45)); }
+
+/* ---------- search, filters, categories ---------- */
+html[data-season="spring"] .search,
+html[data-season="spring"] .tool { background: var(--card); box-shadow: inset 0 0 0 1px rgba(130, 230, 110, .13); }
+html[data-season="spring"] .cat-bar { background: linear-gradient(180deg, rgba(14, 40, 21, .95), rgba(9, 28, 15, .95)); border-color: rgba(130, 230, 110, .2); }
+html[data-season="spring"] .fpill { background: rgba(12, 34, 18, .92); box-shadow: inset 0 0 0 1px rgba(140, 235, 110, .3); color: #e3f5dc; }
+html[data-season="spring"] .fpill.on, html[data-season="spring"] .fpill.active, html[data-season="spring"] .chip.active {
+  background: linear-gradient(180deg, #4fd63a, #26a81b); color: #fff; box-shadow: 0 0 0 1px rgba(190, 255, 160, .5), 0 0 14px -3px rgba(90, 225, 60, .9); }
+html[data-season="spring"] .link-btn { color: #7fe35e; }
+
+/* ---------- main banner: green frame ---------- */
+html[data-season="spring"] .banner.promo {
+  background: radial-gradient(120% 140% at 100% 50%, rgba(90, 210, 60, .2), transparent 55%), linear-gradient(135deg, #10301a 0%, #0b2213 60%, #091c10 100%);
+  border-color: rgba(120, 230, 90, .55);
+  box-shadow: 0 0 0 1px rgba(120, 230, 90, .14), 0 0 24px -8px rgba(90, 225, 60, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+html[data-season="spring"] .promo-cta { border-color: rgba(140, 235, 110, .45); color: #e6f8df; }
+
+/* ---------- gift cards: glowing green frame; flowers in the two top corners and grass along the bottom of the
+   picture — small, at the edges, so the gift itself is never covered ---------- */
+html[data-season="spring"] .gift-card {
+  background: linear-gradient(180deg, #0f2a17 0%, #0b2112 100%);
+  box-shadow: inset 0 0 0 1px var(--s-edge);
+}
+html[data-season="spring"] .gift-img { box-shadow: 0 0 0 1.5px rgba(130, 235, 90, .55), 0 0 14px -4px rgba(90, 225, 60, .7); }
+html[data-season="spring"] .gift-img::before {     /* top-left flowers + bottom grass */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+  background:
+    url(/static/img/spring/corner.webp) left -5px top -5px / 38% auto no-repeat,
+    url(/static/img/spring/grass.webp) center bottom -3px / 100% 19% no-repeat;
+}
+html[data-season="spring"] .gift-img::after {      /* top-right flowers (hidden under a discount ribbon) */
+  content: ""; position: absolute; right: -4px; top: -4px; width: 32%; aspect-ratio: 106 / 80; z-index: 1; pointer-events: none;
+  background: url(/static/img/spring/corner-r.webp) right top / contain no-repeat;
+}
+html[data-season="spring"] .gift-img:has(.disc-ribbon)::after { display: none; }
+html[data-season="spring"] .gift-img > .days-badge,
+html[data-season="spring"] .gift-img > .disc-ribbon,
+html[data-season="spring"] .gift-img > .gift-num { z-index: 2; }
+html[data-season="spring"] .icon-sq { background: rgba(16, 42, 22, .92); box-shadow: inset 0 0 0 1px rgba(140, 235, 110, .32), 0 0 10px -4px rgba(90, 225, 60, .6); color: #e6f8df; }
+html[data-season="spring"] .row-card,
+html[data-season="spring"] .status-card,
+html[data-season="spring"] .card,
+html[data-season="spring"] .menu { box-shadow: inset 0 0 0 1px rgba(130, 230, 110, .13); }
+
+/* ---------- buttons: green with a glow, outlined secondary ---------- */
+html[data-season="spring"] .btn:not(.secondary):not(.danger) {
+  background: linear-gradient(180deg, #48d334, #24a419); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 8px 22px -8px rgba(70, 210, 50, .9); }
+html[data-season="spring"] .btn.secondary { background: rgba(10, 32, 16, .7); box-shadow: inset 0 0 0 1.5px rgba(120, 225, 90, .7), 0 0 16px -6px rgba(90, 225, 60, .7); color: #e6f8df; }
+html[data-season="spring"] .price-btn { background: linear-gradient(180deg, #48d334, #24a419); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 6px 16px -6px rgba(70, 210, 50, .9); }
+html[data-season="spring"] .tool.icon-only, html[data-season="spring"] .fpill.icon {
+  background: rgba(12, 34, 18, .92); box-shadow: inset 0 0 0 1px rgba(140, 235, 110, .32), 0 0 10px -4px rgba(90, 225, 60, .6); color: #e6f8df; }
+html[data-season="spring"] .seg button.active { box-shadow: 0 8px 22px -10px rgba(70, 210, 50, .8); }
+
+/* ---------- bottom bar and the meadow under it ---------- */
+html[data-season="spring"] .tabbar {
+  bottom: calc(var(--s-ground) + var(--safe-bottom));
+  background: linear-gradient(180deg, rgba(14, 40, 21, .97), rgba(9, 28, 15, .97));
+  border: 1px solid rgba(130, 230, 100, .26); box-shadow: 0 12px 30px rgba(0, 0, 0, .55), 0 0 22px -10px var(--s-glow);
+}
+html[data-season="spring"] .tab { position: relative; z-index: 1; }
+html[data-season="spring"] .tab.active {
+  color: #8ff06a;
+  background: linear-gradient(180deg, rgba(80, 210, 50, .26), rgba(80, 210, 50, .06));
+  box-shadow: inset 0 0 0 1.5px rgba(130, 240, 90, .95), 0 0 20px -3px rgba(90, 225, 60, .85);
+}
+html[data-season="spring"] .tab:not(.active) { box-shadow: inset 0 0 0 1px rgba(140, 235, 110, .14); background: rgba(255, 255, 255, .02); }
+html[data-season="spring"] body::after {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 29; pointer-events: none;
+  height: calc(var(--s-ground) + 26px + var(--safe-bottom));
+  background:
+    url(/static/img/spring/ground.webp) center bottom calc(-6px + var(--safe-bottom)) / auto 88% repeat-x,
+    radial-gradient(70% 90% at 50% 120%, rgba(120, 220, 80, .28), transparent 70%),
+    linear-gradient(180deg, rgba(6, 23, 12, 0) 0%, #0a2812 45%, #145a1e 100%);
+}
+html[data-season="spring"] .view { padding-bottom: calc(var(--nav-h) + 40px + var(--s-ground) + var(--safe-bottom)); }
+
+/* sheets, toast, referral card */
+html[data-season="spring"] .sheet { background: #0a2010; box-shadow: 0 -1px 0 var(--s-edge), 0 -12px 40px -16px var(--s-glow); }
+html[data-season="spring"] .toast { background: #14381c; }
+html[data-season="spring"] .ref-card { background: linear-gradient(180deg, #12361b, #0c2412); box-shadow: inset 0 0 0 1px rgba(130, 230, 110, .18); }
+
+/* ---------- profile: a blossom branch over the avatar, the logo at the bottom ---------- */
+html[data-season="spring"] .pf-hero { position: relative; isolation: isolate; margin: 0 calc(-1 * var(--pad)) 6px; padding: 18px var(--pad) 20px; }
+html[data-season="spring"] .pf-hero::before {
+  content: ""; position: absolute; inset: 0 var(--pad); z-index: -1; border-radius: 22px;
+  background:
+    url(/static/img/spring/branch.webp) right -14px top -6px / auto 62px no-repeat,
+    url(/static/img/spring/corner.webp) left -4px top -4px / auto 44px no-repeat,
+    radial-gradient(80% 90% at 50% 20%, rgba(110, 220, 80, .22), transparent 70%),
+    linear-gradient(180deg, #0f3018 0%, var(--bg) 100%);
+  box-shadow: inset 0 0 0 1px rgba(140, 235, 110, .22);
+}
+html[data-season="spring"] .pf-ava { position: relative; box-shadow: 0 0 0 3px rgba(10, 34, 17, .9), 0 0 0 5px #4fd63a, 0 0 26px 4px rgba(90, 225, 60, .6); }
+html[data-season="spring"] .w-pf-logo { display: block; text-align: center; margin: 18px 0 6px; }
+html[data-season="spring"] .w-pf-logo img { height: 96px; width: auto; filter: drop-shadow(0 0 14px rgba(110, 225, 70, .4)); }
+
+/* empty lists: the spring gift-box icon */
+html[data-season="spring"] .w-icon { border-radius: 26%; box-shadow: 0 0 0 1px rgba(160, 240, 120, .45), 0 12px 30px -10px rgba(90, 225, 60, .85); }
+
+/* phones: no live blur on fixed/repeated elements */
+html[data-season="spring"] .tabbar,
+html[data-season="spring"] .days-badge,
+html[data-season="spring"] .disc-ribbon b,
+html[data-season="spring"] .gift-num { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html[data-season="spring"] .days-badge,
+html[data-season="spring"] .gift-num { background: rgba(0, 0, 0, .55); }
+html[data-season="spring"] .disc-ribbon b { background: rgba(20, 40, 24, .92); }
+
+/* category underline and the active bottom-bar icon in green */
+html[data-season="spring"] .cat-text button.active::after { background: #4fd63a !important; box-shadow: 0 0 8px rgba(90, 225, 60, .7); }
+html[data-season="spring"] .tab.active svg { color: #8ff06a; filter: drop-shadow(0 0 6px rgba(110, 230, 70, .8)); }

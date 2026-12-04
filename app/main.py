@@ -148,7 +148,13 @@ def create_app() -> FastAPI:
 
     @app.get("/")
     async def index():
-        return FileResponse(WEBAPP / "index.html", headers={"Cache-Control": "no-cache"})
+        # the design chosen in the admin panel («Dizaynlar») goes into the page before js/snow.js reads it
+        from fastapi.responses import HTMLResponse
+        from . import design
+        html = (WEBAPP / "index.html").read_text(encoding="utf-8")
+        active = await design.current()
+        html = html.replace("<!--design-->", f'<script>window.__design="{active}";</script>', 1)
+        return HTMLResponse(html, headers={"Cache-Control": "no-cache"})
 
     return app
 

@@ -166,7 +166,7 @@ function renderTopbar() {
        <button class="bal-sum" id="tb-bal">${esc(Number(user.balance_uzs || 0).toLocaleString('ru-RU').replace(/,/g, ' '))}<span class="sum-ico">${esc(t('common.sum'))}</span></button></div>`
     : `<button class="icon-btn" id="tb-lang" aria-label="language">${icons.globe}</button>`;
   // «RENT GIFTS» over the header picture (shown only with the winter theme, css/winter.css)
-  bar.innerHTML = `<div class="w-brand" aria-hidden="true">${WINTER ? '<img src="/static/img/winter/logo-hat.webp" alt="">' : ''}</div><div class="hdr">${left}</div><div class="hdr">${right}</div>`;
+  bar.innerHTML = `<div class="w-brand" aria-hidden="true">${SEASON_ART ? `<img src="${SEASON_ART.brand}" alt="">` : ''}</div><div class="hdr">${left}</div><div class="hdr">${right}</div>`;
   const title = $('#page-title');
   if (title) {
     const sub = pageSub();
@@ -292,16 +292,21 @@ const BANNER_ART = `<svg viewBox="0 0 170 120" aria-hidden="true">
   <path d="m126 86 4 4 8-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
-const WINTER = document.documentElement.dataset.season === 'winter';
+const SEASON = document.documentElement.dataset.season || '';
+// seasonal pictures (css/winter.css, css/spring.css)
+const SEASON_ART = {
+  winter: { brand: '/static/img/winter/logo-hat.webp', icon: '/static/img/winter/app-icon.webp', logo: '/static/img/winter/logo-ring.webp' },
+  spring: { brand: '/static/img/spring/logo-text.webp', icon: '/static/img/spring/app-icon.webp', logo: '/static/img/spring/logo-full.webp' },
+}[SEASON] || null;
 function banner() {
   const main = `<button class="banner promo" id="banner">
     <div class="promo-txt"><b>${esc(t('banner.title'))}</b><span class="promo-cta">${esc(t('banner.subtitle'))} ${icons.chevronRight}</span></div>
     <div class="promo-art">${BANNER_ART}</div></button>`;
   return main;
 }
-if (WINTER) {
-  // empty lists show the winter gift-box icon
-  art.giftBox = `<img class="art-img w-icon" src="/static/img/winter/app-icon.webp" alt="" draggable="false">`;
+if (SEASON_ART) {
+  // empty lists show the season's gift-box icon
+  art.giftBox = `<img class="art-img w-icon" src="${SEASON_ART.icon}" alt="" draggable="false">`;
 }
 
 // Category bar: Gift · Username · Raqam · Stars
@@ -1735,7 +1740,7 @@ function profileView(view) {
       ${user.is_admin ? row('admin', 'key', 'red', t('nav.admin')) : ''}
     </div>
     <p class="center muted" style="font-size:12px;line-height:1.5;padding:0 10px;margin-top:16px">${esc(t('profile.safe_note'))}</p>
-    ${WINTER ? '<div class="w-pf-logo"><img src="/static/img/winter/logo-ring.webp" alt="RENT GIFTS"></div>' : ''}`;
+    ${SEASON_ART ? `<div class="w-pf-logo"><img src="${SEASON_ART.logo}" alt="RENT GIFTS"></div>` : ''}`;
   const actions = {
     lang: langSheet, support: () => openTg(app.support), channel: () => openTg(app.channel),
     rentals: () => { state.invSeg = 'gifts'; switchTab('rentals'); }, activity: () => { state.invSeg = 'history'; switchTab('rentals'); },
