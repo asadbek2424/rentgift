@@ -166,7 +166,7 @@ function renderTopbar() {
        <button class="bal-sum" id="tb-bal">${esc(Number(user.balance_uzs || 0).toLocaleString('ru-RU').replace(/,/g, ' '))}<span class="sum-ico">${esc(t('common.sum'))}</span></button></div>`
     : `<button class="icon-btn" id="tb-lang" aria-label="language">${icons.globe}</button>`;
   // «RENT GIFTS» over the header picture (shown only with the winter theme, css/winter.css)
-  bar.innerHTML = `<div class="w-brand" aria-hidden="true">RENT GIFTS</div><div class="hdr">${left}</div><div class="hdr">${right}</div>`;
+  bar.innerHTML = `<div class="w-brand" aria-hidden="true">${WINTER ? '<img src="/static/img/winter/logo-hat.webp" alt="">' : ''}</div><div class="hdr">${left}</div><div class="hdr">${right}</div>`;
   const title = $('#page-title');
   if (title) {
     const sub = pageSub();
@@ -292,10 +292,29 @@ const BANNER_ART = `<svg viewBox="0 0 170 120" aria-hidden="true">
   <path d="m126 86 4 4 8-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>`;
 
+const WINTER = document.documentElement.dataset.season === 'winter';
 function banner() {
-  return `<button class="banner promo" id="banner">
+  const main = `<button class="banner promo" id="banner">
     <div class="promo-txt"><b>${esc(t('banner.title'))}</b><span class="promo-cta">${esc(t('banner.subtitle'))} ${icons.chevronRight}</span></div>
     <div class="promo-art">${BANNER_ART}</div></button>`;
+  if (!WINTER) return main;
+  // winter: «Qish kolleksiyasi» and «Qish aksiyasi» pictures next to it, swiped sideways
+  return `<div class="w-banners">${main}
+    <button class="w-bn" data-wbn="collections"><img src="/static/img/winter/banner-collection.webp" alt="" draggable="false"></button>
+    <button class="w-bn" data-wbn="gifts"><img src="/static/img/winter/banner-sale.webp" alt="" draggable="false"></button></div>`;
+}
+if (WINTER) {
+  // empty lists show the winter gift-box icon
+  art.giftBox = `<img class="art-img w-icon" src="/static/img/winter/app-icon.webp" alt="" draggable="false">`;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest?.('[data-wbn]');
+    if (!b) return;
+    haptic();
+    state.category = 'gift'; state.view = null; state.tab = 'catalog';
+    state.segment = b.dataset.wbn === 'collections' ? 'collections' : 'all';
+    render();
+    if (b.dataset.wbn === 'gifts') setTimeout(() => document.getElementById('gift-body')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
+  });
 }
 
 // Category bar: Gift · Username · Raqam · Stars
@@ -1728,7 +1747,8 @@ function profileView(view) {
       ${app.offer_url ? row('offer', 'doc', 'orange', t('profile.offer')) : ''}
       ${user.is_admin ? row('admin', 'key', 'red', t('nav.admin')) : ''}
     </div>
-    <p class="center muted" style="font-size:12px;line-height:1.5;padding:0 10px;margin-top:16px">${esc(t('profile.safe_note'))}</p>`;
+    <p class="center muted" style="font-size:12px;line-height:1.5;padding:0 10px;margin-top:16px">${esc(t('profile.safe_note'))}</p>
+    ${WINTER ? '<div class="w-pf-logo"><img src="/static/img/winter/logo-ring.webp" alt="RENT GIFTS"></div>' : ''}`;
   const actions = {
     lang: langSheet, support: () => openTg(app.support), channel: () => openTg(app.channel),
     rentals: () => { state.invSeg = 'gifts'; switchTab('rentals'); }, activity: () => { state.invSeg = 'history'; switchTab('rentals'); },
