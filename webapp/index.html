@@ -12,11 +12,12 @@
   <link rel="preload" as="image" href="/static/img/splash/right.webp">
   <link rel="preload" as="fetch" href="/static/img/splash/splash_sfx_soft.mp3?v=4" crossorigin>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="/static/js/snow.js?v=1"></script>
   <meta name="theme-color" content="#0f1115">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/static/css/app.css?v=20261204b">
+  <link rel="stylesheet" href="/static/css/app.css?v=20261204c">
 </head>
 <body>
   <!-- Splash: shield halves slam, crown drops, the logo stays in the middle and the name appears under it (js/splash.js). -->
@@ -29,12 +30,17 @@
           <img class="sp2-left" id="sp2-L" src="/static/img/splash/left.webp" alt="">
           <img class="sp2-right" id="sp2-R" src="/static/img/splash/right.webp" alt="">
           <img class="sp2-crown" id="sp2-C" src="/static/img/splash/crown.webp" alt="">
+          <div class="sp2-hat" id="sp2-hat" aria-hidden="true"></div>
         </div>
         <div class="sp2-name" id="sp2-name">Renta<b>Gift</b></div>
+        <!-- winter only (js/snow.js sets html[data-season]): snowfall, a snow drift and a snowman -->
+        <canvas class="sp2-snow" id="sp2-snow" aria-hidden="true"></canvas>
+        <div class="sp2-drift" id="sp2-drift" aria-hidden="true"></div>
+        <div class="sp2-snowman" id="sp2-snowman" aria-hidden="true"></div>
       </div>
     </div>
   </div>
-  <script src="/static/js/splash.js?v=4"></script>
+  <script src="/static/js/splash.js?v=5"></script>
   <div id="app">
     <header class="topbar" id="topbar"></header>
     <h1 class="page-title" id="page-title"></h1>
@@ -43,6 +49,6 @@
   </div>
   <div id="sheet-root"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/static/js/app.js?v=20261204b"></script>
+  <script type="module" src="/static/js/app.js?v=20261204c"></script>
 </body>
 </html>
