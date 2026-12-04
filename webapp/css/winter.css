@@ -98,14 +98,6 @@ html[data-season="winter"] .gift-img::before {     /* frosty light from below */
               linear-gradient(180deg, rgba(10, 30, 80, .18), rgba(10, 30, 80, 0) 30%);
   box-shadow: inset 0 0 22px rgba(120, 175, 255, .25);
 }
-html[data-season="winter"] .gift-img::after {      /* snowflakes in the two top corners */
-  content: ""; position: absolute; inset: 7px 7px auto 7px; height: 20px; z-index: 1; pointer-events: none; opacity: .9;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M12 2l-2.2 2.2M12 2l2.2 2.2M12 22l-2.2-2.2M12 22l2.2-2.2M3.3 7l.8 3M3.3 7l3-.8M20.7 17l-.8-3M20.7 17l-3 .8M3.3 17l3 .8M3.3 17l.8-3M20.7 7l-3-.8M20.7 7l-.8 3'/%3E%3C/svg%3E") left top / 15px 15px no-repeat,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M12 2l-2.2 2.2M12 2l2.2 2.2M12 22l-2.2-2.2M12 22l2.2-2.2M3.3 7l.8 3M3.3 7l3-.8M20.7 17l-.8-3M20.7 17l-3 .8M3.3 17l3 .8M3.3 17l.8-3M20.7 7l-3-.8M20.7 7l-.8 3'/%3E%3C/svg%3E") right top / 20px 20px no-repeat;
-  filter: drop-shadow(0 0 3px rgba(160, 205, 255, .9));
-}
-html[data-season="winter"] .gift-img:has(.disc-ribbon)::after { background-size: 15px 15px, 0 0; }
 html[data-season="winter"] .gift-img > .days-badge,
 html[data-season="winter"] .gift-img > .disc-ribbon,
 html[data-season="winter"] .gift-img > .gift-num { z-index: 2; }
@@ -163,42 +155,9 @@ html[data-season="winter"] .w-brand {
 html[data-season="winter"] .w-brand img { display: block; height: 56px; width: auto; filter: drop-shadow(0 0 8px rgba(90, 170, 255, .55)); }
 
 /* ---------- banners: the card-payment banner and the two winter banners, swiped sideways ---------- */
-.w-banners { display: flex; align-items: center; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
   margin: 0 calc(-1 * var(--pad)) 14px; padding: 2px var(--pad) 4px; }
-.w-banners::-webkit-scrollbar { display: none; }
-.w-banners > * { flex: 0 0 88%; scroll-snap-align: center; margin: 0 !important; }
-.w-bn { padding: 0; border: 0; background: none; border-radius: 18px; overflow: hidden; display: block; position: relative;
   box-shadow: inset 0 0 0 1px rgba(140, 190, 255, .45), 0 10px 26px -14px var(--w-glow); }
-.w-bn img { display: block; width: 100%; height: auto; border-radius: 18px; }
-.w-bn::after { content: ""; position: absolute; inset: 0; border-radius: 18px; box-shadow: inset 0 0 0 1.5px rgba(150, 200, 255, .55); pointer-events: none; }
-.w-banners > .banner { min-height: 0; }
 
-/* ---------- tags: «❄ Qish» on every gift card, the discount as a glowing «-20%» pill ---------- */
-html[data-season="winter"] .gift-img::after {
-  content: "❄ Qish"; inset: auto; left: 7px; top: 7px; height: auto; padding: 3px 7px 3px 6px; border-radius: 999px; opacity: 1;
-  font: 700 10.5px/1.2 var(--font); color: #fff; letter-spacing: .01em;
-  background: linear-gradient(180deg, #3c9dff, #1f6fe0); box-shadow: 0 0 0 1px rgba(170, 215, 255, .6), 0 0 12px -2px rgba(47, 140, 255, .9);
-  filter: none;
-}
-html[data-season="winter"] .gift-img:has(.disc-ribbon)::after { background: linear-gradient(180deg, #3c9dff, #1f6fe0); }
-html[data-season="winter"] .disc-ribbon {
-  top: 7px !important; right: 7px !important; left: auto !important; bottom: auto !important; width: auto !important; height: auto !important;
-  transform: none !important; padding: 3px 8px !important; border-radius: 999px !important; background: rgba(8, 22, 58, .78) !important;
-  box-shadow: 0 0 0 1.5px #3c9dff, 0 0 12px -2px rgba(47, 140, 255, .9) !important; display: inline-block !important;
-}
-html[data-season="winter"] .disc-ribbon b { position: static !important; display: block; width: auto !important; padding: 0 !important; background: none !important; box-shadow: none !important; font: 800 11px/1.2 var(--font) !important; color: #fff !important; transform: none !important; }
-/* one big snowflake top-right on cards without a discount */
-html[data-season="winter"] .gift-img::before {
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M12 2l-2.2 2.2M12 2l2.2 2.2M12 22l-2.2-2.2M12 22l2.2-2.2M3.3 7l.8 3M3.3 7l3-.8M20.7 17l-.8-3M20.7 17l-3 .8M3.3 17l3 .8M3.3 17l.8-3M20.7 7l-3-.8M20.7 7l-.8 3'/%3E%3C/svg%3E") right 8px top 8px / 19px 19px no-repeat,
-    radial-gradient(120% 45% at 50% 108%, rgba(210, 228, 255, .38), rgba(210, 228, 255, 0) 70%),
-    linear-gradient(180deg, rgba(10, 30, 80, .18), rgba(10, 30, 80, 0) 30%);
-}
-html[data-season="winter"] .gift-img:has(.disc-ribbon)::before {
-  background:
-    radial-gradient(120% 45% at 50% 108%, rgba(210, 228, 255, .38), rgba(210, 228, 255, 0) 70%),
-    linear-gradient(180deg, rgba(10, 30, 80, .18), rgba(10, 30, 80, 0) 30%);
-}
 
 /* ---------- filter chips like «Kolleksiya» / «Chegirma»; the active one glows ---------- */
 html[data-season="winter"] .fpill { background: rgba(12, 28, 64, .9); box-shadow: inset 0 0 0 1px rgba(120, 175, 255, .35); color: #dbe7ff; }

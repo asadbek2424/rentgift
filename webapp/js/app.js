@@ -297,24 +297,11 @@ function banner() {
   const main = `<button class="banner promo" id="banner">
     <div class="promo-txt"><b>${esc(t('banner.title'))}</b><span class="promo-cta">${esc(t('banner.subtitle'))} ${icons.chevronRight}</span></div>
     <div class="promo-art">${BANNER_ART}</div></button>`;
-  if (!WINTER) return main;
-  // winter: «Qish kolleksiyasi» and «Qish aksiyasi» pictures next to it, swiped sideways
-  return `<div class="w-banners">${main}
-    <button class="w-bn" data-wbn="collections"><img src="/static/img/winter/banner-collection.webp" alt="" draggable="false"></button>
-    <button class="w-bn" data-wbn="gifts"><img src="/static/img/winter/banner-sale.webp" alt="" draggable="false"></button></div>`;
+  return main;
 }
 if (WINTER) {
   // empty lists show the winter gift-box icon
   art.giftBox = `<img class="art-img w-icon" src="/static/img/winter/app-icon.webp" alt="" draggable="false">`;
-  document.addEventListener('click', (e) => {
-    const b = e.target.closest?.('[data-wbn]');
-    if (!b) return;
-    haptic();
-    state.category = 'gift'; state.view = null; state.tab = 'catalog';
-    state.segment = b.dataset.wbn === 'collections' ? 'collections' : 'all';
-    render();
-    if (b.dataset.wbn === 'gifts') setTimeout(() => document.getElementById('gift-body')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 350);
-  });
 }
 
 // Category bar: Gift · Username · Raqam · Stars
