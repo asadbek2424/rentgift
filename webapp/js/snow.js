@@ -19,7 +19,18 @@
     o = o || {};
     var ctx = canvas.getContext && canvas.getContext('2d');
     if (!ctx || reduce) return { stop: function () {} };
-    var dpr = Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, flakes = [], raf = 0, last = 0, alive = true;
+    var busy = false, idle = 0;
+    if (o.pauseOnScroll) {
+      // while the finger is on the screen or the page scrolls, the snow stands still so all the work goes to the scroll
+      var hold = function () { busy = true; clearTimeout(idle); };
+      var free = function () { clearTimeout(idle); idle = setTimeout(function () { busy = false; }, 250); };
+      addEventListener('touchstart', hold, { passive: true, capture: true });
+      addEventListener('touchend', free, { passive: true, capture: true });
+      addEventListener('touchcancel', free, { passive: true, capture: true });
+      addEventListener('scroll', function () { hold(); free(); }, { passive: true, capture: true });
+      addEventListener('wheel', function () { hold(); free(); }, { passive: true, capture: true });
+    }
+    var dpr = o.dpr || Math.min(2, window.devicePixelRatio || 1), W = 0, H = 0, flakes = [], raf = 0, last = 0, alive = true;
     function size() {
       W = canvas.clientWidth || innerWidth; H = canvas.clientHeight || innerHeight;
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
@@ -38,7 +49,8 @@
     function frame(t) {
       if (!alive) return;
       raf = requestAnimationFrame(frame);
-      if (document.hidden) { last = t; return; }
+      if (document.hidden || (o.pauseOnScroll && busy)) { last = t; return; }
+      if (o.fps && last && t - last < 1000 / o.fps - 2) return;
       var dt = Math.min(0.05, (t - (last || t)) / 1000); last = t;
       ctx.clearRect(0, 0, W, H);
       for (var i = 0; i < flakes.length; i++) {
@@ -63,7 +75,7 @@
       var c = document.createElement('canvas');
       c.id = 'app-snow'; c.setAttribute('aria-hidden', 'true');
       document.body.appendChild(c);
-      attach(c, { count: 26, min: 0.6, max: 1.7, speed: 16, opacity: 0.45 });
+      attach(c, { count: 22, min: 0.7, max: 1.8, speed: 16, opacity: 0.45, dpr: 1, fps: 30, pauseOnScroll: true });
     };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
   }

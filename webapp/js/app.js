@@ -46,7 +46,7 @@ export const errText = e => t(`error.${e instanceof ApiError ? e.code : 'generic
 export function giftImage(url, name) {
   const urls = (Array.isArray(url) ? url : [url]).filter(Boolean);
   if (!urls.length) return placeholder(name);
-  return `<img src="${esc(urls[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" data-ph="${esc(name)}" data-alts="${esc(urls.slice(1).join('|'))}">`;
+  return `<img src="${esc(urls[0])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" data-ph="${esc(name)}" data-alts="${esc(urls.slice(1).join('|'))}">`;
 }
 
 // Try the next candidate URL, then fall back to a generated placeholder.
