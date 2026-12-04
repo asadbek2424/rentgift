@@ -1,0 +1,154 @@
+/* =====================================================================
+   Winter theme for the Mini App (js/snow.js sets html[data-season="winter"] in December–February).
+   Night-blue palette, a winter scene behind the header, snow caps on the gift cards and the bottom bar,
+   snowflakes in the card corners, a snowy ground with a snowman, a lantern and fir trees under the bottom bar.
+   Pictures: img/winter/*.webp
+   ===================================================================== */
+html[data-season="winter"] {
+  --bg: #071230;
+  --card: #0e1d3d;
+  --card-2: #132649;
+  --card-3: #172d56;
+  --line: rgba(110, 160, 255, .16);
+  --w-glow: rgba(47, 140, 255, .55);
+  --w-edge: rgba(96, 165, 255, .42);
+  --w-ground: 58px;               /* the snowy strip under the bottom bar */
+}
+/* night sky with faint stars (fixed, behind everything) */
+html[data-season="winter"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1.2px 1.2px at 12% 18%, rgba(255, 255, 255, .55), transparent 60%),
+    radial-gradient(1px 1px at 72% 9%, rgba(255, 255, 255, .45), transparent 60%),
+    radial-gradient(1.4px 1.4px at 38% 46%, rgba(255, 255, 255, .35), transparent 60%),
+    radial-gradient(1px 1px at 88% 62%, rgba(255, 255, 255, .4), transparent 60%),
+    radial-gradient(1.2px 1.2px at 22% 78%, rgba(255, 255, 255, .3), transparent 60%),
+    radial-gradient(120% 55% at 50% 0%, #11295e 0%, rgba(7, 18, 48, 0) 65%),
+    linear-gradient(180deg, #0a1a40 0%, #071230 45%, #060f28 100%);
+  background-size: 210px 260px, 170px 230px, 260px 300px, 190px 210px, 230px 280px, 100% 100%, 100% 100%;
+  background-attachment: fixed;
+}
+
+/* ---------- header: a winter scene (mountains, fir trees, a cabin with warm windows) behind the top bar ---------- */
+html[data-season="winter"] .topbar {
+  position: sticky; isolation: isolate;
+  padding-top: calc(38px + var(--tg-top)); padding-bottom: 12px;
+  background: linear-gradient(180deg, #0b1d4a 0%, #0a1a42 60%, #0b1c45 100%);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 1px 0 var(--w-edge), 0 10px 28px -14px var(--w-glow), inset 0 -1px 0 rgba(140, 190, 255, .25);
+  margin-bottom: 10px;
+}
+html[data-season="winter"] .topbar::before {   /* the scene */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; overflow: hidden;
+  background:
+    url(/static/img/winter/tree.webp) left -14px bottom 34px / auto 74px no-repeat,
+    url(/static/img/winter/tree.webp) right -10px bottom 30px / auto 86px no-repeat,
+    url(/static/img/winter/cabin.webp) right 52px bottom 36px / auto 50px no-repeat,
+    url(/static/img/winter/tree.webp) right 150px bottom 40px / auto 40px no-repeat,
+    url(/static/img/winter/mountains.webp) left 22% bottom 38px / auto 40px no-repeat,
+    url(/static/img/winter/pile.webp) left -30px bottom 24px / 62% 30px no-repeat,
+    url(/static/img/winter/pile.webp) right -40px bottom 22px / 70% 32px no-repeat,
+    radial-gradient(1.3px 1.3px at 18% 22%, #fff, transparent 70%),
+    radial-gradient(1px 1px at 46% 12%, #fff, transparent 70%),
+    radial-gradient(1.2px 1.2px at 63% 30%, rgba(255, 255, 255, .8), transparent 70%),
+    radial-gradient(1px 1px at 32% 40%, rgba(255, 255, 255, .7), transparent 70%),
+    radial-gradient(90% 120% at 70% 110%, rgba(64, 130, 255, .35), transparent 60%),
+    linear-gradient(180deg, #081638 0%, #0d2257 70%, #0f2862 100%);
+}
+html[data-season="winter"] .topbar::after {    /* soft glow along the bottom edge */
+  content: ""; position: absolute; left: 14%; right: 14%; bottom: -1px; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #59a8ff, transparent); box-shadow: 0 0 14px 2px rgba(64, 150, 255, .55);
+}
+/* the controls sit on a frosted strip so they stay readable over the picture */
+html[data-season="winter"] .topbar .hdr { position: relative; z-index: 1; }
+html[data-season="winter"] .stars-pill,
+html[data-season="winter"] .round-btn,
+html[data-season="winter"] .icon-btn { background: rgba(10, 24, 60, .82); box-shadow: inset 0 0 0 1px rgba(120, 170, 255, .22); }
+html[data-season="winter"] .bal-pill { box-shadow: 0 0 0 1px rgba(150, 200, 255, .35), 0 6px 18px -6px rgba(31, 140, 245, .9); }
+/* a little Santa hat on the avatar */
+html[data-season="winter"] .avatar-btn { position: relative; }
+html[data-season="winter"] .avatar-btn::after {
+  content: ""; position: absolute; left: -7px; top: -12px; width: 30px; height: 20px; pointer-events: none;
+  background: url(/static/img/winter/hat.webp) center / contain no-repeat; transform: rotate(-18deg);
+}
+
+/* ---------- search, filters, category bar: night-blue ---------- */
+html[data-season="winter"] .search,
+html[data-season="winter"] .tool,
+html[data-season="winter"] .fpill { background: var(--card); box-shadow: inset 0 0 0 1px rgba(110, 160, 255, .14); }
+html[data-season="winter"] .cat-bar { background: linear-gradient(180deg, rgba(14, 30, 66, .95), rgba(9, 20, 46, .95)); border-color: rgba(110, 160, 255, .22); }
+
+/* ---------- gift cards: snow cap on top, glowing frame, snowflakes in the corners, frosty bottom ---------- */
+html[data-season="winter"] .gift-card {
+  position: relative; overflow: visible;
+  background: linear-gradient(180deg, #10224a 0%, #0c1b3c 100%);
+  box-shadow: inset 0 0 0 1px var(--w-edge), 0 10px 26px -14px var(--w-glow);
+}
+html[data-season="winter"] .gift-card::before {   /* the snow cap with icicles */
+  content: ""; position: absolute; left: -4px; right: -4px; top: -9px; height: 26px; z-index: 3; pointer-events: none;
+  background: url(/static/img/winter/icicles.webp) center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(0, 10, 40, .35));
+}
+html[data-season="winter"] .gift-img::before {     /* frosty light from below */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(120% 45% at 50% 108%, rgba(210, 228, 255, .38), rgba(210, 228, 255, 0) 70%),
+              linear-gradient(180deg, rgba(10, 30, 80, .18), rgba(10, 30, 80, 0) 30%);
+  box-shadow: inset 0 0 22px rgba(120, 175, 255, .25);
+}
+html[data-season="winter"] .gift-img::after {      /* snowflakes in the two top corners */
+  content: ""; position: absolute; inset: 7px 7px auto 7px; height: 20px; z-index: 1; pointer-events: none; opacity: .9;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M12 2l-2.2 2.2M12 2l2.2 2.2M12 22l-2.2-2.2M12 22l2.2-2.2M3.3 7l.8 3M3.3 7l3-.8M20.7 17l-.8-3M20.7 17l-3 .8M3.3 17l3 .8M3.3 17l.8-3M20.7 7l-3-.8M20.7 7l-.8 3'/%3E%3C/svg%3E") left top / 15px 15px no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M12 2v20M3.3 7l17.4 10M3.3 17l17.4-10M12 2l-2.2 2.2M12 2l2.2 2.2M12 22l-2.2-2.2M12 22l2.2-2.2M3.3 7l.8 3M3.3 7l3-.8M20.7 17l-.8-3M20.7 17l-3 .8M3.3 17l3 .8M3.3 17l.8-3M20.7 7l-3-.8M20.7 7l-.8 3'/%3E%3C/svg%3E") right top / 20px 20px no-repeat;
+  filter: drop-shadow(0 0 3px rgba(160, 205, 255, .9));
+}
+html[data-season="winter"] .gift-img:has(.disc-ribbon)::after { background-size: 15px 15px, 0 0; }
+html[data-season="winter"] .gift-img > .days-badge,
+html[data-season="winter"] .gift-img > .disc-ribbon,
+html[data-season="winter"] .gift-img > .gift-num { z-index: 2; }
+html[data-season="winter"] .icon-sq { background: rgba(20, 40, 82, .9); box-shadow: inset 0 0 0 1px rgba(110, 160, 255, .18); }
+html[data-season="winter"] .row-card,
+html[data-season="winter"] .status-card,
+html[data-season="winter"] .card,
+html[data-season="winter"] .menu { box-shadow: inset 0 0 0 1px rgba(110, 160, 255, .14); }
+
+/* ---------- bottom bar: snow on top, glowing active tile; a snowy ground with a snowman, a lantern and trees below ---------- */
+html[data-season="winter"] .tabbar {
+  bottom: calc(var(--w-ground) + var(--safe-bottom));
+  background: linear-gradient(180deg, rgba(16, 34, 74, .96), rgba(10, 22, 52, .96));
+  border: 1px solid rgba(110, 165, 255, .28); box-shadow: 0 12px 30px rgba(0, 0, 0, .55), 0 0 22px -10px var(--w-glow);
+  overflow: visible;
+}
+html[data-season="winter"] .tabbar::before {      /* snow lying on the bar */
+  content: ""; position: absolute; left: -6px; right: -6px; top: -13px; height: 24px; pointer-events: none; z-index: 2;
+  background: url(/static/img/winter/icicles.webp) center top / 100% 100% no-repeat;
+  filter: drop-shadow(0 2px 3px rgba(0, 10, 40, .4));
+}
+html[data-season="winter"] .tab { position: relative; z-index: 1; }
+html[data-season="winter"] .tab.active {
+  background: linear-gradient(180deg, rgba(31, 140, 245, .32), rgba(31, 140, 245, .08));
+  box-shadow: inset 0 0 0 1.5px rgba(80, 170, 255, .95), 0 0 20px -3px rgba(31, 140, 245, .9);
+}
+/* the ground under the bar (fixed to the bottom of the screen, never takes taps) */
+html[data-season="winter"] body::after {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 29; pointer-events: none;
+  height: calc(var(--w-ground) + 30px + var(--safe-bottom));
+  background:
+    url(/static/img/winter/snowman.webp) left 8px bottom calc(2px + var(--safe-bottom)) / auto 70px no-repeat,
+    url(/static/img/winter/lantern.webp) left 70px bottom calc(6px + var(--safe-bottom)) / auto 36px no-repeat,
+    url(/static/img/winter/tree.webp) right 34px bottom calc(6px + var(--safe-bottom)) / auto 44px no-repeat,
+    url(/static/img/winter/tree.webp) right -10px bottom calc(2px + var(--safe-bottom)) / auto 62px no-repeat,
+    url(/static/img/winter/pile.webp) left -24px bottom -10px / 62% 38px no-repeat,
+    url(/static/img/winter/pile.webp) right -34px bottom -12px / 66% 42px no-repeat,
+    radial-gradient(1.2px 1.2px at 30% 40%, #fff, transparent 70%),
+    radial-gradient(1px 1px at 58% 30%, rgba(255, 255, 255, .8), transparent 70%),
+    radial-gradient(1.2px 1.2px at 76% 55%, rgba(255, 255, 255, .7), transparent 70%),
+    linear-gradient(180deg, #081638 0%, #0b1d48 55%, #6f93d6 80%, #b9cff2 100%);
+  border-top: 1px solid rgba(110, 165, 255, .12);
+}
+html[data-season="winter"] .view { padding-bottom: calc(var(--nav-h) + 40px + var(--w-ground) + var(--safe-bottom)); }
+/* sheets and the toast in the same night blue */
+html[data-season="winter"] .sheet { background: #0a1736; box-shadow: 0 -1px 0 var(--w-edge), 0 -12px 40px -16px var(--w-glow); }
+html[data-season="winter"] .toast { background: #12285a; }
+html[data-season="winter"] .ref-card { background: linear-gradient(180deg, #11265a, #0c1b40); box-shadow: inset 0 0 0 1px rgba(110, 160, 255, .18); }
