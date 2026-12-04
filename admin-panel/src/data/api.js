@@ -38,17 +38,29 @@ const ERRORS = {
   link_rejected: 'Havola rad etildi', display_failed: "Profilga ulab bo'lmadi"
 };
 
+// A request on a phone can hang forever (the network switched, the browser was in the background), and the page
+// then looks frozen until it is reloaded. So every request gives up after a while and the page can try again.
+const TIMEOUT_MS = 20000;
+function fetchWithTimeout(url, opts = {}, ms = TIMEOUT_MS) {
+  if (typeof AbortController === 'undefined') return fetch(url, opts);
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(t));
+}
+
 async function request(prefix, path, { method = 'GET', body } = {}) {
   const token = getSession();
   const base = getApiBase();
   let res;
   try {
-    res = await fetch(`${base}${prefix}${path}`, {
+    res = await fetchWithTimeout(`${base}${prefix}${path}`, {
       method,
+      cache: 'no-store',
       headers: { ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: body !== undefined ? JSON.stringify(body) : undefined,
-    });
-  } catch {
+    }, method === 'GET' ? TIMEOUT_MS : 60000);
+  } catch (e) {
+    if (e && e.name === 'AbortError') throw new ApiError("Server javob bermadi — qayta urinib ko'ring", 0, 'timeout');
     throw new ApiError(base ? "Serverga ulanib bo'lmadi. Internet yoki server manzilini tekshiring." : "Bot server manzili ko'rsatilmagan", 0, 'network');
   }
   const data = await res.json().catch(() => ({}));
@@ -72,7 +84,7 @@ export const api = (path, opts) => request('/api/panel', path, opts);
 export const adminApi = (path, opts) => request('/api/admin', path, opts);
 
 export async function apiBlobUrl(path) {
-  const res = await fetch(`${getApiBase()}/api/admin${path}`, { headers: { Authorization: `Bearer ${getSession()}` } });
+  const res = await fetchWithTimeout(`${getApiBase()}/api/admin${path}`, { headers: { Authorization: `Bearer ${getSession()}` } }, 30000);
   if (!res.ok) throw new ApiError('Rasm yuklanmadi', res.status);
   return URL.createObjectURL(await res.blob());
 }
@@ -81,23 +93,44 @@ export async function apiBlobUrl(path) {
 export function useApi(path, { refreshMs, source = 'panel' } = {}) {
   const [state, setState] = useState({ data: null, error: null, loading: true });
   const alive = useRef(true);
+  const inFlight = useRef(false);   // background refreshes never pile up behind a slow request
+  const lastLoad = useRef(0);
   const load = useCallback(async (silent) => {
     if (!path) return;
+    if (silent && inFlight.current) return;
+    inFlight.current = true;
+    lastLoad.current = Date.now();
     if (!silent) setState((s) => ({ ...s, loading: true }));
     try {
       const data = await (source === 'admin' ? adminApi(path) : api(path));
       if (alive.current) setState({ data, error: null, loading: false });
     } catch (e) {
       if (alive.current) setState((s) => ({ ...s, error: e.message, loading: false }));
+    } finally {
+      inFlight.current = false;
     }
   }, [path, source]);
   useEffect(() => {
     alive.current = true;
+    inFlight.current = false;
     load();
     const t = refreshMs ? setInterval(() => { if (!document.hidden) load(true); }, refreshMs) : null;
     const onRefresh = () => load(true); // 🔄 button in the header
+    // back on the page (phone unlocked, tab switched back, network came back): fetch fresh data at once
+    const onBack = () => { if (!document.hidden && Date.now() - lastLoad.current > 3000) load(true); };
     window.addEventListener('panel:refresh', onRefresh);
-    return () => { alive.current = false; if (t) clearInterval(t); window.removeEventListener('panel:refresh', onRefresh); };
+    document.addEventListener('visibilitychange', onBack);
+    window.addEventListener('online', onBack);
+    window.addEventListener('pageshow', onBack);
+    window.addEventListener('focus', onBack);
+    return () => {
+      alive.current = false; if (t) clearInterval(t);
+      window.removeEventListener('panel:refresh', onRefresh);
+      document.removeEventListener('visibilitychange', onBack);
+      window.removeEventListener('online', onBack);
+      window.removeEventListener('pageshow', onBack);
+      window.removeEventListener('focus', onBack);
+    };
   }, [load, refreshMs]);
   return { ...state, reload: () => load(true) };
 }

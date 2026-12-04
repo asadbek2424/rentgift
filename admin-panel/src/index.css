@@ -38,6 +38,22 @@ body {
   .td { @apply px-4 py-3 text-sm; }
 }
 
+/* Phones and tablets: the frosted-glass blur (backdrop-filter) on every card is very heavy for a phone GPU — with
+   a long list of orders it makes scrolling stutter and the page freeze. There the cards get a plain, more opaque
+   background instead. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .glass, .glass-strong, .glass-dark, .backdrop-blur-sm, .backdrop-blur, .backdrop-blur-xl {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  .glass { background-color: rgba(255, 255, 255, .82); }
+  .glass-strong { background-color: rgba(255, 255, 255, .94); }
+  .glass-dark { background-color: rgba(15, 23, 42, .55); }
+}
+
+/* a light fade for list cards (cheap: opacity only) */
+.rg-fade-in { animation: rg-fade-in .25s ease-out both; }
+@keyframes rg-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
 /* Ingichka scrollbar */
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.45); border-radius: 8px; }

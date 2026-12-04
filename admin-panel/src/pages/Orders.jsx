@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ClipboardCheck, Check, X, Ban, KeyRound, PenLine, RotateCcw, Undo2, PiggyBank, ImageOff, ZoomIn, Search, Wallet, Link2, Unlink, Clock, AlertTriangle, ExternalLink } from 'lucide-react';
 import { Card, CardHeader, PageHeader, Badge, Avatar, Tabs, Modal, Loading, ErrorBox, Empty, som, ago, fmt } from '../components/ui.jsx';
 import { useAction } from '../components/Layout.jsx';
@@ -8,6 +7,7 @@ import { adminApi, apiBlobUrl, useApi } from '../data/api.js';
 import { ORDER_STATUS, CATEGORY, ts } from '../data/status.js';
 import { signTx, useWallet, shortAddr } from '../data/ton.js';
 
+const PAGE = 30;
 const TABS = [
   ['review', 'Chek tekshiruvi'], ['paid', 'Ijaraga olish'], ['sign', 'Imzo / blokcheyn'],
   ['active', 'Faol'], ['problem', 'Muammoli'], ['all', 'Barchasi'],
@@ -16,13 +16,22 @@ const TABS = [
 function Receipt({ id, onZoom }) {
   const [src, setSrc] = useState(null);
   const [failed, setFailed] = useState(false);
+  const [seen, setSeen] = useState(typeof IntersectionObserver === 'undefined');
+  const box = useRef(null);
+  useEffect(() => {   // the receipt photo is fetched only when its card comes on screen
+    if (seen || !box.current) return;
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setSeen(true); io.disconnect(); } }, { rootMargin: '300px' });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, [seen]);
   useEffect(() => {
-    let url;
-    apiBlobUrl(`/orders/${id}/receipt`).then((u) => { url = u; setSrc(u); }).catch(() => setFailed(true));
-    return () => url && URL.revokeObjectURL(url);
-  }, [id]);
+    if (!seen) return;
+    let url, gone = false;
+    apiBlobUrl(`/orders/${id}/receipt`).then((u) => { if (gone) URL.revokeObjectURL(u); else { url = u; setSrc(u); } }).catch(() => !gone && setFailed(true));
+    return () => { gone = true; if (url) URL.revokeObjectURL(url); };
+  }, [id, seen]);
   if (failed) return <div className="grid h-40 place-items-center rounded-xl bg-white/50 text-sm text-slate-500"><ImageOff /> Chek yuklanmadi (PDF bo'lishi mumkin)</div>;
-  if (!src) return <div className="h-40 animate-pulse rounded-xl bg-white/50" />;
+  if (!src) return <div ref={box} className="h-40 animate-pulse rounded-xl bg-white/50" />;
   return (
     <button className="group relative block h-40 w-full overflow-hidden rounded-xl bg-white" onClick={() => onZoom(src)}>
       <img src={src} alt="Chek" className="h-full w-full object-cover object-top" />
@@ -48,6 +57,8 @@ export default function Orders() {
   const [zoom, setZoom] = useState(null);
   const [confirm, setConfirm] = useState(null);   // {o, action, text}
   const [busy, setBusy] = useState(0);
+  const [shown, setShown] = useState(PAGE);   // a phone gets slow with 200 cards at once: show them in pages
+  useEffect(() => { setShown(PAGE); }, [tab]);
   const wallet = useWallet();
   const { data, error, loading, reload } = useApi(`/orders?filter=${tab}`, { refreshMs: 20000, source: 'admin' });
 
@@ -62,6 +73,12 @@ export default function Orders() {
     const term = q.trim().toLowerCase().replace(/^[#@]/, '');
     return (data?.items || []).filter((o) => !term || [o.id, o.nft_name, o.user_id, o.user?.username, o.user?.name].some((v) => String(v ?? '').toLowerCase().includes(term)));
   }, [data, q]);
+
+  useEffect(() => {   // an order opened by link must be on the page even if it is far down the list
+    if (!focus) return;
+    const i = items.findIndex((o) => o.id === focus);
+    if (i >= shown) setShown(i + 1);
+  }, [focus, items]); // eslint-disable-line
 
   const run = async (o, action) => {
     setBusy(o.id);
@@ -129,14 +146,14 @@ export default function Orders() {
           </div>
 
           {items.length ? (
+            <>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <AnimatePresence mode="popLayout">
-                {items.map((o) => {
+                {items.slice(0, shown).map((o) => {
                   const [label, tone] = ORDER_STATUS[o.status] || [o.status, 'slate'];
                   const u = o.user || {};
                   const acts = actions(o);
                   return (
-                    <motion.div key={o.id} id={`o-${o.id}`} layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}>
+                    <div key={o.id} id={`o-${o.id}`} className="rg-fade-in">
                       <Card className={`p-4 ${o.status === 'failed' ? 'ring-2 ring-rose-400/60' : ''} ${focus === o.id ? 'ring-2 ring-sky-400' : ''}`}>
                         <div className="flex items-center gap-3">
                           <GiftThumb o={o} />
@@ -172,11 +189,16 @@ export default function Orders() {
                         {o.has_receipt && ['payment_review', 'awaiting_payment', 'paid'].includes(o.status) && <div className="mt-3"><Receipt id={o.id} onZoom={setZoom} /></div>}
                         {acts && <div className="mt-3 flex flex-wrap gap-2 [&>button]:flex-1">{acts}</div>}
                       </Card>
-                    </motion.div>
+                    </div>
                   );
                 })}
-              </AnimatePresence>
             </div>
+            {items.length > shown && (
+              <button className="btn-light w-full justify-center" onClick={() => setShown((n) => n + PAGE)}>
+                Yana ko'rsatish ({items.length - shown})
+              </button>
+            )}
+            </>
           ) : <Card><Empty icon="🧾" text={q ? "Qidiruvga mos buyurtma yo'q" : "Bu bo'limda buyurtma yo'q"} /></Card>}
         </div>
 
