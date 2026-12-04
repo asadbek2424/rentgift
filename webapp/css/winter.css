@@ -65,11 +65,11 @@ html[data-season="winter"] .stars-pill,
 html[data-season="winter"] .round-btn,
 html[data-season="winter"] .icon-btn { background: rgba(10, 24, 60, .82); box-shadow: inset 0 0 0 1px rgba(120, 170, 255, .22); }
 html[data-season="winter"] .bal-pill { box-shadow: 0 0 0 1px rgba(150, 200, 255, .35), 0 6px 18px -6px rgba(31, 140, 245, .9); }
-/* a little Santa hat on the avatar */
+/* a little Santa hat on the avatar, centred on top of the head */
 html[data-season="winter"] .avatar-btn { position: relative; }
 html[data-season="winter"] .avatar-btn::after {
-  content: ""; position: absolute; left: -7px; top: -12px; width: 30px; height: 20px; pointer-events: none;
-  background: url(/static/img/winter/hat.webp) center / contain no-repeat; transform: rotate(-18deg);
+  content: ""; position: absolute; left: 50%; top: -11px; width: 30px; height: 20px; z-index: 1; pointer-events: none;
+  background: url(/static/img/winter/hat.webp) center bottom / contain no-repeat; transform: translateX(-50%) rotate(-6deg);
 }
 
 /* ---------- search, filters, category bar: night-blue ---------- */
