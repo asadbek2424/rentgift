@@ -428,7 +428,7 @@ async def _system_status() -> list[dict]:
 
 
 class DesignBody(BaseModel):
-    mode: str = Field(pattern="^(auto|winter|spring|off)$")
+    mode: str = Field(pattern="^(auto|winter|spring|summer|off)$")
 
 
 @router.get("/designs")

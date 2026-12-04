@@ -297,6 +297,7 @@ const SEASON = document.documentElement.dataset.season || '';
 const SEASON_ART = {
   winter: { brand: '/static/img/winter/logo-hat.webp', icon: '/static/img/winter/app-icon.webp', logo: '/static/img/winter/logo-ring.webp' },
   spring: { brand: '/static/img/spring/logo-text.webp', icon: '/static/img/spring/app-icon.webp', logo: '/static/img/spring/logo-full.webp' },
+  summer: { brand: '/static/img/summer/logo-sky.webp', icon: '/static/img/summer/app-icon.webp', logo: '/static/img/summer/logo-full.webp' },
 }[SEASON] || null;
 function banner() {
   const main = `<button class="banner promo" id="banner">

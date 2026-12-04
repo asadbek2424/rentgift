@@ -13,14 +13,15 @@
   <link rel="preload" as="fetch" href="/static/img/splash/splash_sfx_soft.mp3?v=4" crossorigin>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <!--design-->
-  <script src="/static/js/snow.js?v=3"></script>
+  <script src="/static/js/snow.js?v=4"></script>
   <meta name="theme-color" content="#0f1115">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/static/css/app.css?v=20261204o">
+  <link rel="stylesheet" href="/static/css/app.css?v=20261204q">
   <link rel="stylesheet" href="/static/css/winter.css?v=10">
   <link rel="stylesheet" href="/static/css/spring.css?v=2">
+  <link rel="stylesheet" href="/static/css/summer.css?v=2">
 </head>
 <body>
   <!-- Splash: shield halves slam, crown drops, the logo stays in the middle and the name appears under it (js/splash.js). -->
@@ -39,6 +40,13 @@
         <div class="sp2-spring sp2-meadow" id="sp2-meadow" aria-hidden="true"><img data-src="/static/img/spring/ground.webp" alt=""></div>
         <div class="sp2-spring sp2-tulip sp2-tulip-l" id="sp2-tuL" aria-hidden="true"><img data-src="/static/img/spring/tulips.webp" alt=""></div>
         <div class="sp2-spring sp2-tulip sp2-tulip-r" id="sp2-tuR" aria-hidden="true"><img data-src="/static/img/spring/tulips.webp" alt=""></div>
+        <!-- summer only: the sun rising behind the logo, palm fronds from the top corners, the sea and a sandy beach
+             with a beach ball (loaded by js/splash.js only in summer) -->
+        <div class="sp2-summer sp2-sun" id="sp2-sun" aria-hidden="true"><i></i></div>
+        <div class="sp2-summer sp2-palm sp2-palm-l" id="sp2-paL" aria-hidden="true"><img data-src="/static/img/summer/palm-tl.webp" alt=""></div>
+        <div class="sp2-summer sp2-palm sp2-palm-r" id="sp2-paR" aria-hidden="true"><img data-src="/static/img/summer/palm-tl.webp" alt=""></div>
+        <div class="sp2-summer sp2-beach" id="sp2-beach" aria-hidden="true"><img data-src="/static/img/summer/beach.webp" alt=""></div>
+        <img class="sp2-summer sp2-ball" id="sp2-ball" data-src="/static/img/summer/ball.webp" alt="" aria-hidden="true">
         <div class="sp2-logo" id="sp2-logo">
           <div class="sp2-glow" id="sp2-glow"></div>
           <div class="sp2-ring" id="sp2-ring"></div>
@@ -47,6 +55,7 @@
           <img class="sp2-crown" id="sp2-C" src="/static/img/splash/crown.webp" alt="">
           <div class="sp2-hat" id="sp2-hat" aria-hidden="true"></div>
           <img class="sp2-spring sp2-wreath" id="sp2-wreath" data-src="/static/img/spring/wreath.webp" alt="" aria-hidden="true">
+          <img class="sp2-summer sp2-shades" id="sp2-shades" data-src="/static/img/summer/glasses.webp" alt="" aria-hidden="true">
         </div>
         <div class="sp2-name" id="sp2-name">Renta<b>Gift</b></div>
         <!-- winter: snowfall, spring: falling petals (js/snow.js sets html[data-season]) -->
@@ -54,7 +63,7 @@
       </div>
     </div>
   </div>
-  <script src="/static/js/splash.js?v=11"></script>
+  <script src="/static/js/splash.js?v=12"></script>
   <div id="app">
     <header class="topbar" id="topbar"></header>
     <h1 class="page-title" id="page-title"></h1>
@@ -63,6 +72,6 @@
   </div>
   <div id="sheet-root"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/static/js/app.js?v=20261204m"></script>
+  <script type="module" src="/static/js/app.js?v=20261204p"></script>
 </body>
 </html>

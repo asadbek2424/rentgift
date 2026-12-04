@@ -4,6 +4,8 @@
 // Santa hat drops onto the crown.
 // Spring: petals drift down, blossoming branches swing in from the top corners, a meadow with tulips rises from
 // the bottom and a garland of blossoms drops onto the crown.
+// Summer: the sun rises behind the logo, palm fronds swing in from the top corners, the sea and a beach rise from
+// the bottom, a beach ball bounces onto the sand and sunglasses drop onto the logo.
 // When it finishes it sets window.__splashDone and fires `splash:done`; app.js then fades the splash out.
 // Sound may be blocked by the browser until the user taps — then the intro simply plays silently.
 (function () {
@@ -18,6 +20,9 @@
   var SPRING = window.__season === 'spring' && !!brL && !!brR && !!meadow && !!wreath;
   // spring pictures are only fetched in spring (data-src → src)
   var springImgs = SPRING ? [brL, brR, meadow, tuL, tuR].map(function (n) { return n && n.querySelector('img'); }).concat([wreath]).filter(Boolean) : [];
+  var sun = $('sp2-sun'), paL = $('sp2-paL'), paR = $('sp2-paR'), beach = $('sp2-beach'), ball = $('sp2-ball'), shades = $('sp2-shades');
+  var SUMMER = window.__season === 'summer' && !!sun && !!paL && !!paR && !!beach && !!shades;
+  if (SUMMER) springImgs = [paL, paR, beach].map(function (n) { return n.querySelector('img'); }).concat([ball, shades]).filter(Boolean);
   springImgs.forEach(function (i) { if (i.dataset.src) i.src = i.dataset.src; });
   // the winter pictures are inlined so their parts (pompom, waving arm) can move on their own
   var loadArt = WINTER && window.fetch ? Promise.all([
@@ -93,11 +98,13 @@
     name.style.top = (lr.bottom - sr.top + 18) + 'px';
 
     if (reduce) {
-      [pL, pR, pC, name].concat(WINTER ? [hat, hills, wtop, firL, firR] : []).concat(SPRING ? [brL, brR, meadow, tuL, tuR, wreath] : []).forEach(function (n) { A(n, [{ opacity: 1 }], { duration: 1 }); });
+      [pL, pR, pC, name].concat(WINTER ? [hat, hills, wtop, firL, firR] : []).concat(SPRING ? [brL, brR, meadow, tuL, tuR, wreath] : [])
+        .concat(SUMMER ? [sun, paL, paR, beach, ball, shades] : []).forEach(function (n) { A(n, [{ opacity: 1 }], { duration: 1 }); });
       setTimeout(finish, 600); return;
     }
     if (WINTER) winter();
     else if (SPRING) spring();
+    else if (SUMMER) summer();
 
     // 1. halves slam
     var W = sr.width;
@@ -124,7 +131,7 @@
     // 3. the name appears under the logo (the logo does not move)
     A(name, [{ opacity: 0, transform: 'translateY(10px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' }],
       { duration: NAME_DUR, delay: NAME_IN, easing: EASE_OUT });
-    setTimeout(finish, WINTER || SPRING ? WINTER_END : END);
+    setTimeout(finish, WINTER || SPRING || SUMMER ? WINTER_END : END);
   }
 
   function winter() {
@@ -187,6 +194,41 @@
       { opacity: 1, transform: 'translate(0,0) rotate(1deg) scale(1)', offset: .74, easing: 'ease-out' },
       { opacity: 1, transform: 'translate(0,3px) rotate(-1deg) scale(1.05,.9)', offset: .84, easing: 'ease-in-out' },
       { opacity: 1, transform: 'translate(0,-4px) rotate(.5deg) scale(.98,1.04)', offset: .93, easing: 'ease-in' },
+      { opacity: 1, transform: 'translate(0,0) rotate(0) scale(1)' }
+    ], { duration: (HAT_LAND - HAT_IN) / 0.74, delay: HAT_IN });
+    impact(HAT_LAND, 0.45);
+  }
+
+  function summer() {
+    var BOUNCE = 'cubic-bezier(.2,.9,.3,1.15)';
+    // the sun rises behind the logo
+    A(sun, [{ opacity: 0, transform: 'translateY(160px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],
+      { duration: 1300, delay: SCENE_IN, easing: EASE_OUT });
+    // the sea and the beach rise, the palm fronds swing in from the top corners
+    A(beach, [{ opacity: 0, transform: 'translateY(70%)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 900, delay: SCENE_IN + 100, easing: EASE_OUT });
+    A(paL, [{ opacity: 0, transform: 'translate(-40%,-40%) rotate(-18deg)' }, { opacity: 1, transform: 'translate(0,0) rotate(3deg)', offset: .75 },
+      { opacity: 1, transform: 'translate(0,0) rotate(0)' }], { duration: 1050, delay: SCENE_IN + 150, easing: BOUNCE });
+    // (the right frond is the left one mirrored with `scale: -1 1`, so the same movement mirrors too)
+    A(paR, [{ opacity: 0, transform: 'translate(-40%,-40%) rotate(-18deg)' }, { opacity: 1, transform: 'translate(0,0) rotate(3deg)', offset: .75 },
+      { opacity: 1, transform: 'translate(0,0) rotate(0)' }], { duration: 1050, delay: SCENE_IN + 300, easing: BOUNCE });
+    [paL, paR].forEach(function (p, i) { setTimeout(function () { p.classList.add('sway'); }, SCENE_IN + 1300 + i * 300); });
+    // a beach ball flies in from the right and bounces on the sand
+    if (ball) A(ball, [
+      { opacity: 1, transform: 'translate(160px,-260px) rotate(0)', easing: 'cubic-bezier(.45,0,.9,.5)' },
+      { opacity: 1, transform: 'translate(0,0) rotate(-300deg)', offset: .45, easing: 'cubic-bezier(.1,.6,.4,1)' },
+      { opacity: 1, transform: 'translate(-26px,-70px) rotate(-420deg)', offset: .68, easing: 'cubic-bezier(.6,0,.9,.5)' },
+      { opacity: 1, transform: 'translate(-44px,0) rotate(-520deg)', offset: .84, easing: 'cubic-bezier(.1,.6,.4,1)' },
+      { opacity: 1, transform: 'translate(-52px,-18px) rotate(-560deg)', offset: .93, easing: 'ease-in' },
+      { opacity: 1, transform: 'translate(-58px,0) rotate(-590deg)' }
+    ], { duration: 1500, delay: SCENE_IN + 700 });
+    // the sunglasses drop onto the logo
+    shades.style.transformOrigin = '50% 50%';
+    A(shades, [
+      { opacity: 0, transform: 'translate(0,-260px) rotate(-14deg) scale(1.2)', easing: 'cubic-bezier(.45,0,.9,.5)' },
+      { opacity: 1, transform: 'translate(0,0) rotate(1deg) scale(1)', offset: .74, easing: 'ease-out' },
+      { opacity: 1, transform: 'translate(0,3px) rotate(-2deg) scale(1.06,.9)', offset: .84, easing: 'ease-in-out' },
+      { opacity: 1, transform: 'translate(0,-4px) rotate(1deg) scale(.98,1.04)', offset: .93, easing: 'ease-in' },
       { opacity: 1, transform: 'translate(0,0) rotate(0) scale(1)' }
     ], { duration: (HAT_LAND - HAT_IN) / 0.74, delay: HAT_IN });
     impact(HAT_LAND, 0.45);

@@ -1,7 +1,8 @@
 """Mini App design (season theme), chosen in the admin panel «Dizaynlar».
 
-``auto`` (default): by the date in Tashkent — December–February winter, March–May spring, otherwise the usual design.
-An admin can also apply one design by hand (``winter`` / ``spring`` / ``off``); it then stays until they switch
+``auto`` (default): by the date in Tashkent — December–February winter, March–May spring, June–August summer,
+September–November the usual design.
+An admin can also apply one design by hand (``winter`` / ``spring`` / ``summer`` / ``off``); it then stays until they switch
 back to ``auto``. The resolved design is written into index.html as ``window.__design`` (read by webapp/js/snow.js).
 """
 
@@ -13,14 +14,16 @@ from datetime import datetime, timedelta, timezone
 from .db import Session, get_setting, set_setting
 
 KEY = "design_mode"
-MODES = ("auto", "winter", "spring", "off")
+MODES = ("auto", "winter", "spring", "summer", "off")
 TASHKENT = timezone(timedelta(hours=5))
 DESIGNS = [
     {"id": "winter", "name": "Qishki dizayn", "period": "1-dekabr — 28-fevral",
      "preview": "/static/img/winter/app-icon.webp", "colors": ["#071230", "#2b8cff", "#e8f2ff"]},
     {"id": "spring", "name": "Bahorgi dizayn", "period": "1-mart — 31-may",
      "preview": "/static/img/spring/app-icon.webp", "colors": ["#06170c", "#34c224", "#ff8fb8"]},
-    {"id": "off", "name": "Oddiy dizayn", "period": "1-iyun — 30-noyabr",
+    {"id": "summer", "name": "Yozgi dizayn", "period": "1-iyun — 31-avgust",
+     "preview": "/static/img/summer/app-icon.webp", "colors": ["#04141b", "#2fcf45", "#1fbad6"]},
+    {"id": "off", "name": "Oddiy dizayn", "period": "1-sentabr — 30-noyabr",
      "preview": "/static/img/icon.png", "colors": ["#0b0f16", "#2b8cff", "#ffffff"]},
 ]
 
@@ -34,11 +37,13 @@ def by_date(now: datetime | None = None) -> str:
         return "winter"
     if m in (3, 4, 5):
         return "spring"
+    if m in (6, 7, 8):
+        return "summer"
     return "off"
 
 
 def resolve(mode: str, now: datetime | None = None) -> str:
-    return by_date(now) if mode not in ("winter", "spring", "off") else mode
+    return by_date(now) if mode not in ("winter", "spring", "summer", "off") else mode
 
 
 async def get_mode() -> str:

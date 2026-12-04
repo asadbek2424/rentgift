@@ -1,0 +1,187 @@
+/* =====================================================================
+   Summer theme for the Mini App (js/snow.js sets html[data-season="summer"] in June–August, or when an admin
+   applies it in the panel: «Dizaynlar»). Deep sea-night palette with green buttons and yellow links, a beach
+   scene behind the header (sky, sea, a palm frond, a parasol, hibiscus), palm fronds in the top corners of every
+   gift picture and hibiscus in its bottom corner (the gift itself stays clear), a beach with sunglasses under
+   the bottom bar.
+   Pictures: img/summer/*.webp
+   ===================================================================== */
+html[data-season="summer"] {
+  --bg: #04141b;
+  --card: #0a2430;
+  --card-2: #0e2c3a;
+  --card-3: #123645;
+  --line: rgba(90, 215, 255, .13);
+  --line-2: rgba(90, 215, 255, .2);
+  --accent: #2fcf45;
+  --accent-press: #22ad36;
+  --accent-soft: rgba(60, 210, 80, .15);
+  --accent-grad: linear-gradient(90deg, #5ee35a, #22ad36);
+  --u-glow: rgba(70, 225, 120, .55);
+  --u-edge: rgba(90, 230, 150, .42);
+  --u-ground: 62px;               /* the beach under the bottom bar */
+}
+html[data-season="summer"] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(120% 50% at 50% 0%, #0b3a4c 0%, rgba(4, 20, 27, 0) 65%),
+    radial-gradient(80% 40% at 0% 60%, rgba(40, 170, 210, .08), transparent 70%),
+    linear-gradient(180deg, #061d27 0%, #04141b 45%, #03111a 100%);
+}
+
+/* ---------- header: a beach — blue sky with clouds and the sun, the sea, a palm frond, a parasol, hibiscus ---------- */
+html[data-season="summer"] .topbar {
+  position: sticky; isolation: isolate;
+  padding-top: calc(60px + var(--tg-top)); padding-bottom: 12px;
+  background: #1c86d8;
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  border-radius: 0 0 24px 24px;
+  box-shadow: 0 1px 0 var(--u-edge), 0 10px 26px -12px var(--u-glow), inset 0 -1px 0 rgba(150, 255, 190, .35);
+  margin-bottom: 10px;
+}
+html[data-season="summer"] .topbar::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit; overflow: hidden;
+  background:
+    url(/static/img/summer/palm-tl.webp) left -18px top calc(var(--tg-top) - 14px) / auto 108px no-repeat,
+    url(/static/img/summer/umbrella.webp) right -26px top calc(var(--tg-top) + 22px) / auto 58px no-repeat,
+    url(/static/img/summer/flowers-hdr.webp) right -10px bottom -16px / auto 52px no-repeat,
+    radial-gradient(16% 22% at 88% 6%, rgba(255, 255, 230, .95), rgba(255, 250, 200, 0) 100%),
+    radial-gradient(40% 60% at 90% 0%, rgba(255, 245, 190, .45), transparent 70%),
+    radial-gradient(12% 7% at 30% 52%, rgba(255, 255, 255, .9), transparent 100%),
+    radial-gradient(9% 6% at 37% 50%, rgba(255, 255, 255, .85), transparent 100%),
+    radial-gradient(14% 7% at 64% 55%, rgba(255, 255, 255, .8), transparent 100%),
+    radial-gradient(9% 5% at 71% 52%, rgba(255, 255, 255, .8), transparent 100%),
+    linear-gradient(180deg, #0f5cb4 0%, #2b8fe6 32%, #6cc6f4 56%, #1fbad6 58%, #12a6c8 70%, #0c86ad 100%);
+}
+html[data-season="summer"] .topbar::after {    /* green glow line along the bottom edge */
+  content: ""; position: absolute; left: 10%; right: 10%; bottom: -1px; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #6df06a, transparent); box-shadow: 0 0 14px 2px rgba(90, 235, 100, .55);
+}
+html[data-season="summer"] .topbar .hdr { position: relative; z-index: 1; }
+html[data-season="summer"] .stars-pill,
+html[data-season="summer"] .round-btn,
+html[data-season="summer"] .icon-btn { background: rgba(6, 30, 44, .82); box-shadow: inset 0 0 0 1px rgba(140, 220, 255, .25); }
+html[data-season="summer"] .bal-pill { background: #2b8cff; box-shadow: 0 0 0 1px rgba(150, 200, 255, .4), 0 6px 18px -6px rgba(31, 140, 245, .9); }
+/* a hibiscus tucked behind the avatar's ear (top-right, the face stays clear) */
+html[data-season="summer"] .avatar-btn { position: relative; }
+html[data-season="summer"] .avatar-btn::after {
+  content: ""; position: absolute; right: -7px; top: -7px; width: 17px; height: 16px; z-index: 1; pointer-events: none;
+  background: url(/static/img/summer/hib-red.webp) center / contain no-repeat; transform: rotate(18deg);
+}
+
+/* «RENT GIFTS» with the sun over the header */
+html[data-season="summer"] .w-brand {
+  display: block; position: absolute; left: 50%; top: calc(var(--tg-top) + 2px); transform: translateX(-50%); z-index: 1; pointer-events: none;
+}
+html[data-season="summer"] .w-brand img { display: block; height: 54px; width: auto; filter: drop-shadow(0 2px 6px rgba(0, 40, 90, .55)); }
+
+/* ---------- search, filters, categories ---------- */
+html[data-season="summer"] .search,
+html[data-season="summer"] .tool { background: var(--card); box-shadow: inset 0 0 0 1px rgba(110, 210, 255, .13); }
+html[data-season="summer"] .cat-bar { background: linear-gradient(180deg, rgba(10, 36, 48, .95), rgba(6, 24, 34, .95)); border-color: rgba(110, 210, 255, .2); }
+html[data-season="summer"] .fpill { background: rgba(8, 32, 44, .92); box-shadow: inset 0 0 0 1px rgba(110, 210, 255, .3); color: #e1f4fb; }
+html[data-season="summer"] .fpill.on, html[data-season="summer"] .fpill.active, html[data-season="summer"] .chip.active {
+  background: linear-gradient(180deg, #4ad85a, #22ad36); color: #fff; box-shadow: 0 0 0 1px rgba(190, 255, 170, .5), 0 0 14px -3px rgba(80, 230, 100, .9); }
+html[data-season="summer"] .link-btn { color: #ffd23f; }
+html[data-season="summer"] .cat-text button.active::after { background: #4ad85a !important; box-shadow: 0 0 8px rgba(80, 230, 100, .7); }
+
+/* ---------- main banner ---------- */
+html[data-season="summer"] .banner.promo {
+  background: radial-gradient(120% 140% at 100% 50%, rgba(40, 180, 230, .22), transparent 55%), linear-gradient(135deg, #0c2e3d 0%, #08202c 60%, #061a24 100%);
+  border-color: rgba(90, 225, 160, .55);
+  box-shadow: 0 0 0 1px rgba(90, 225, 160, .14), 0 0 24px -8px rgba(70, 225, 120, .6), inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+html[data-season="summer"] .promo-cta { border-color: rgba(120, 225, 255, .45); color: #e1f4fb; }
+
+/* ---------- gift cards: glowing frame; palm fronds in the top corners and hibiscus in the bottom-right corner of
+   the picture — at the edges only, so the gift itself is never covered ---------- */
+html[data-season="summer"] .gift-card {
+  background: linear-gradient(180deg, #0c2a37 0%, #08202b 100%);
+  box-shadow: inset 0 0 0 1px var(--u-edge);
+}
+html[data-season="summer"] .gift-img { box-shadow: 0 0 0 1.5px rgba(110, 235, 160, .55), 0 0 14px -4px rgba(70, 225, 120, .7); }
+html[data-season="summer"] .gift-img::before {     /* top-left palm + bottom-right hibiscus */
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
+  background:
+    url(/static/img/summer/palm-tl.webp) left -6px top -6px / 34% auto no-repeat,
+    url(/static/img/summer/flowers-br.webp) right -6px bottom -6px / 40% auto no-repeat;
+}
+html[data-season="summer"] .gift-img::after {      /* top-right palm (hidden under a discount ribbon) */
+  content: ""; position: absolute; right: -5px; top: -5px; width: 24%; aspect-ratio: 58 / 135; z-index: 1; pointer-events: none;
+  background: url(/static/img/summer/palm-tr.webp) right top / contain no-repeat;
+}
+html[data-season="summer"] .gift-img:has(.disc-ribbon)::after { display: none; }
+html[data-season="summer"] .gift-img > .days-badge,
+html[data-season="summer"] .gift-img > .disc-ribbon,
+html[data-season="summer"] .gift-img > .gift-num { z-index: 2; }
+html[data-season="summer"] .icon-sq { background: rgba(10, 36, 48, .92); box-shadow: inset 0 0 0 1px rgba(120, 215, 255, .32), 0 0 10px -4px rgba(60, 200, 255, .6); color: #e1f4fb; }
+html[data-season="summer"] .row-card,
+html[data-season="summer"] .status-card,
+html[data-season="summer"] .card,
+html[data-season="summer"] .menu { box-shadow: inset 0 0 0 1px rgba(110, 210, 255, .13); }
+
+/* ---------- buttons: green with a glow, outlined secondary ---------- */
+html[data-season="summer"] .btn:not(.secondary):not(.danger) {
+  background: linear-gradient(180deg, #45d653, #22ad36); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 8px 22px -8px rgba(60, 215, 80, .9); }
+html[data-season="summer"] .btn.secondary { background: rgba(6, 28, 40, .7); box-shadow: inset 0 0 0 1.5px rgba(110, 210, 255, .65), 0 0 16px -6px rgba(60, 200, 255, .7); color: #e1f4fb; }
+html[data-season="summer"] .price-btn { background: linear-gradient(180deg, #45d653, #22ad36); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 6px 16px -6px rgba(60, 215, 80, .9); }
+html[data-season="summer"] .tool.icon-only, html[data-season="summer"] .fpill.icon {
+  background: rgba(8, 32, 44, .92); box-shadow: inset 0 0 0 1px rgba(120, 215, 255, .32), 0 0 10px -4px rgba(60, 200, 255, .6); color: #e1f4fb; }
+html[data-season="summer"] .seg button.active { box-shadow: 0 8px 22px -10px rgba(60, 215, 80, .8); }
+
+/* ---------- bottom bar and the beach under it ---------- */
+html[data-season="summer"] .tabbar {
+  bottom: calc(var(--u-ground) + var(--safe-bottom));
+  background: linear-gradient(180deg, rgba(10, 36, 48, .97), rgba(6, 24, 34, .97));
+  border: 1px solid rgba(110, 220, 200, .26); box-shadow: 0 12px 30px rgba(0, 0, 0, .55), 0 0 22px -10px var(--u-glow);
+}
+html[data-season="summer"] .tab { position: relative; z-index: 1; }
+html[data-season="summer"] .tab.active {
+  color: #9af58a;
+  background: linear-gradient(180deg, rgba(70, 215, 80, .26), rgba(70, 215, 80, .06));
+  box-shadow: inset 0 0 0 1.5px rgba(120, 240, 110, .95), 0 0 20px -3px rgba(80, 230, 100, .85);
+}
+html[data-season="summer"] .tab.active svg { color: #9af58a; filter: drop-shadow(0 0 6px rgba(110, 240, 100, .8)); }
+html[data-season="summer"] .tab:not(.active) { box-shadow: inset 0 0 0 1px rgba(120, 215, 255, .14); background: rgba(255, 255, 255, .02); }
+html[data-season="summer"] body::after {
+  content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 29; pointer-events: none;
+  height: calc(var(--u-ground) + 30px + var(--safe-bottom));
+  background:
+    linear-gradient(180deg, var(--bg) 0%, rgba(4, 20, 27, 0) 34%),
+    url(/static/img/summer/beach.webp) center bottom / cover no-repeat,
+    linear-gradient(180deg, #13b6cf, #f2d39a);
+}
+html[data-season="summer"] .view { padding-bottom: calc(var(--nav-h) + 40px + var(--u-ground) + var(--safe-bottom)); }
+
+/* sheets, toast, referral card */
+html[data-season="summer"] .sheet { background: #072030; box-shadow: 0 -1px 0 var(--u-edge), 0 -12px 40px -16px var(--u-glow); }
+html[data-season="summer"] .toast { background: #0e3446; }
+html[data-season="summer"] .ref-card { background: linear-gradient(180deg, #0e3446, #0a2430); box-shadow: inset 0 0 0 1px rgba(110, 210, 255, .18); }
+
+/* ---------- profile: a little beach behind the avatar, the logo at the bottom ---------- */
+html[data-season="summer"] .pf-hero { position: relative; isolation: isolate; margin: 0 calc(-1 * var(--pad)) 6px; padding: 18px var(--pad) 20px; }
+html[data-season="summer"] .pf-hero::before {
+  content: ""; position: absolute; inset: 0 var(--pad); z-index: -1; border-radius: 22px; overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(4, 20, 27, 0) 55%, var(--bg) 100%),
+    url(/static/img/summer/palm-tl.webp) left -10px top -10px / auto 120px no-repeat,
+    url(/static/img/summer/umbrella.webp) right -20px top 18px / auto 60px no-repeat,
+    radial-gradient(18% 22% at 86% 8%, rgba(255, 255, 230, .9), transparent 100%),
+    linear-gradient(180deg, #0f5cb4 0%, #2b8fe6 40%, #6cc6f4 62%, #1fbad6 64%, #0c86ad 100%);
+  box-shadow: inset 0 0 0 1px rgba(120, 225, 255, .25);
+}
+html[data-season="summer"] .pf-ava { position: relative; box-shadow: 0 0 0 3px rgba(6, 30, 44, .9), 0 0 0 5px #45d653, 0 0 26px 4px rgba(70, 225, 120, .6); }
+html[data-season="summer"] .w-pf-logo { display: block; text-align: center; margin: 18px 0 6px; }
+html[data-season="summer"] .w-pf-logo img { height: 96px; width: auto; filter: drop-shadow(0 0 14px rgba(60, 200, 255, .4)); }
+
+/* empty lists: the summer gift-box icon */
+html[data-season="summer"] .w-icon { border-radius: 24%; box-shadow: 0 0 0 1px rgba(150, 230, 255, .45), 0 12px 30px -10px rgba(60, 200, 255, .85); }
+
+/* phones: no live blur on fixed/repeated elements */
+html[data-season="summer"] .tabbar,
+html[data-season="summer"] .days-badge,
+html[data-season="summer"] .disc-ribbon b,
+html[data-season="summer"] .gift-num { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+html[data-season="summer"] .days-badge,
+html[data-season="summer"] .gift-num { background: rgba(0, 0, 0, .55); }
+html[data-season="summer"] .disc-ribbon b { background: rgba(10, 30, 40, .92); }

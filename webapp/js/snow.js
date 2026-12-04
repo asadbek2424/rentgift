@@ -1,6 +1,6 @@
 // Seasonal decoration. The season comes from the server (window.__design, chosen in the admin panel «Dizaynlar»:
-// automatic by date — December–February winter, March–May spring — or one design applied by hand).
-// Without it: by this device's date. Override for testing: ?season=winter / ?season=spring / ?season=off.
+// automatic by date — December–February winter, March–May spring, June–August summer — or one design applied by hand).
+// Without it: by this device's date. Override for testing: ?season=winter / spring / summer / off.
 // Winter: light snow over the whole Mini App; spring: a few pink petals drifting down. The canvas never takes taps.
 // The intro (js/splash.js) uses RGSnow.attach for its own, denser snowfall.
 (function () {
@@ -8,10 +8,11 @@
   try {
     var q = new URLSearchParams(location.search).get('season');
     var m = new Date().getMonth() + 1;
-    var byDate = m === 12 || m <= 2 ? 'winter' : (m >= 3 && m <= 5 ? 'spring' : '');
+    var byDate = m === 12 || m <= 2 ? 'winter' : (m <= 5 ? 'spring' : (m <= 8 ? 'summer' : ''));
     var d = window.__design;
-    season = q !== null ? q : (d === 'winter' || d === 'spring' ? d : (d === 'off' ? '' : byDate));
-    if (season === 'off' || (season !== 'winter' && season !== 'spring')) season = '';
+    var known = function (v) { return v === 'winter' || v === 'spring' || v === 'summer'; };
+    season = q !== null ? q : (known(d) ? d : (d === 'off' ? '' : byDate));
+    if (!known(season)) season = '';
   } catch (e) { season = ''; }
   window.__season = season;
   if (season) document.documentElement.setAttribute('data-season', season);

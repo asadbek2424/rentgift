@@ -35,7 +35,7 @@ export default function Designs() {
             {data.mode === 'auto' && <Badge tone="green"><CheckCircle2 size={12} /> Yoqilgan</Badge>}
           </p>
           <p className="text-sm text-slate-600">
-            1-dekabrda qishki, 1-martda bahorgi, 1-iyunda oddiy dizaynga o'zi o'tadi (Toshkent vaqti). Hozir sana bo'yicha: <b>{name(data.by_date)}</b>.
+            1-dekabrda qishki, 1-martda bahorgi, 1-iyunda yozgi, 1-sentabrda oddiy dizaynga o'zi o'tadi (Toshkent vaqti). Hozir sana bo'yicha: <b>{name(data.by_date)}</b>.
           </p>
         </div>
         </div>
