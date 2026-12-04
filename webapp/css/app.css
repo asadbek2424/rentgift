@@ -1357,9 +1357,40 @@ html[data-season="winter"] .sp2-hills { display: block; position: absolute; left
 .sp2-fir.sway .fir-2 { animation: rg-fir 3.9s ease-in-out -1.2s infinite alternate; }
 .sp2-fir.sway .fir-3 { animation: rg-fir 4.3s ease-in-out -2s infinite alternate; }
 @keyframes rg-fir { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
+/* ---------------------------------------------------------------- spring (html[data-season="spring"]) */
+/* a spring morning: green light, blossoming cherry branches hang from the top corners, a meadow with tulips rises
+   from the bottom, a garland of blossoms drops onto the crown, pink petals drift down */
+.sp2-spring { display: none; }
+html[data-season="spring"] #splash { background: #0f4a17; }
+html[data-season="spring"] .sp2-screen {
+  background: radial-gradient(85% 55% at 50% 44%, #52c447 0%, #2f9a2e 42%, #1b6f20 72%, #0f4a17 100%); }
+html[data-season="spring"] .sp2-screen::before { display: none; }
+html[data-season="spring"] .sp2-snow { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+html[data-season="spring"] .sp2-spring { display: block; position: absolute; opacity: 0; pointer-events: none; }
+.sp2-spring img { display: block; width: 100%; height: auto; }
+html[data-season="spring"] .sp2-branch { top: -2%; width: 70%; max-width: 330px; z-index: 1; }
+html[data-season="spring"] .sp2-branch-l { left: -8%; transform-origin: 0 0; }
+html[data-season="spring"] .sp2-branch-r { right: -8%; transform-origin: 50% 0; scale: -1 1; }   /* the left one, mirrored */
+html[data-season="spring"] .sp2-branch img { transform: rotate(32deg) scaleY(-1); transform-origin: 20% 50%; }
+html[data-season="spring"] .sp2-meadow { left: 0; right: 0; bottom: 0; height: 30%; z-index: 1;
+  background: linear-gradient(180deg, #4cc23c 0%, #2f9a2b 40%, #1f7a22 100%); border-radius: 55% 45% 0 0 / 16% 14% 0 0;
+  box-shadow: 0 -10px 30px -10px rgba(190, 255, 150, .5); }
+html[data-season="spring"] .sp2-meadow img { position: absolute; left: -4%; width: 108%; top: -30px; height: 70px; object-fit: cover; object-position: center top; }
+html[data-season="spring"] .sp2-tulip { bottom: 22%; width: 30%; max-width: 140px; z-index: 1; transform-origin: 50% 100%; }
+html[data-season="spring"] .sp2-tulip-l { left: 2%; }
+html[data-season="spring"] .sp2-tulip-r { right: 2%; }
+html[data-season="spring"] .sp2-tulip-r img { transform: scaleX(-1); }
+html[data-season="spring"] .sp2-wreath { left: -16%; top: -10%; width: 132%; z-index: 4; filter: drop-shadow(0 5px 8px rgba(0, 40, 0, .35)); }
+/* after they land the branches and tulips sway a little in the breeze (`rotate` stacks on the intro's transform) */
+.sp2-branch.sway { animation: rg-sway 3.4s ease-in-out infinite alternate; }
+.sp2-branch-r.sway { animation-duration: 3.9s; animation-delay: -1.2s; }
+.sp2-tulip.sway { animation: rg-sway 2.8s ease-in-out infinite alternate; }
+.sp2-tulip-r.sway { animation-delay: -1s; }
+@keyframes rg-sway { from { rotate: -1.8deg; } to { rotate: 2deg; } }
+html[data-season="spring"] .sp2-name b { background: linear-gradient(90deg, #fff7b8, #ffd23f); -webkit-background-clip: text; background-clip: text; }
 /* light snow over the whole Mini App: above the content, never in the way of a tap */
 #app-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 25; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { #app-snow { display: none; } .sp2-hat .hat-pom, 
+@media (prefers-reduced-motion: reduce) { #app-snow { display: none; } .sp2-hat .hat-pom, .sp2-wtop .bulb-glow, .sp2-fir g, .sp2-spring * { animation: none !important; } }
 /* phones: blur behind fixed/repeated elements makes scrolling stutter — plain translucent colours instead */
 @media (pointer: coarse) {
   .topbar, .tabbar, .days-badge, .disc-ribbon b, .gift-num { backdrop-filter: none; -webkit-backdrop-filter: none; }

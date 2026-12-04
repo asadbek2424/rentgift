@@ -2,6 +2,8 @@
 // of the screen while «RentaGift» fades in under it. About 2.5 s; splash_sfx_soft.mp3 follows it.
 // Winter (js/snow.js → window.__season): snow falls, a snow drift rises from the bottom, a
 // Santa hat drops onto the crown.
+// Spring: petals drift down, blossoming branches swing in from the top corners, a meadow with tulips rises from
+// the bottom and a garland of blossoms drops onto the crown.
 // When it finishes it sets window.__splashDone and fires `splash:done`; app.js then fades the splash out.
 // Sound may be blocked by the browser until the user taps — then the intro simply plays silently.
 (function () {
@@ -12,6 +14,11 @@
   if (!screen || !logo || !logo.animate) { finish(); return; }
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var WINTER = window.__season === 'winter' && !!hat && !!wtop && !!hills;
+  var brL = $('sp2-brL'), brR = $('sp2-brR'), meadow = $('sp2-meadow'), tuL = $('sp2-tuL'), tuR = $('sp2-tuR'), wreath = $('sp2-wreath');
+  var SPRING = window.__season === 'spring' && !!brL && !!brR && !!meadow && !!wreath;
+  // spring pictures are only fetched in spring (data-src → src)
+  var springImgs = SPRING ? [brL, brR, meadow, tuL, tuR].map(function (n) { return n && n.querySelector('img'); }).concat([wreath]).filter(Boolean) : [];
+  springImgs.forEach(function (i) { if (i.dataset.src) i.src = i.dataset.src; });
   // the winter pictures are inlined so their parts (pompom, waving arm) can move on their own
   var loadArt = WINTER && window.fetch ? Promise.all([
     fetch('/static/img/splash/santa-hat.svg?v=2').then(function (r) { return r.text(); }).then(function (t) { hat.innerHTML = t; }),
@@ -86,10 +93,11 @@
     name.style.top = (lr.bottom - sr.top + 18) + 'px';
 
     if (reduce) {
-      [pL, pR, pC, name].concat(WINTER ? [hat, hills, wtop, firL, firR] : []).forEach(function (n) { A(n, [{ opacity: 1 }], { duration: 1 }); });
+      [pL, pR, pC, name].concat(WINTER ? [hat, hills, wtop, firL, firR] : []).concat(SPRING ? [brL, brR, meadow, tuL, tuR, wreath] : []).forEach(function (n) { A(n, [{ opacity: 1 }], { duration: 1 }); });
       setTimeout(finish, 600); return;
     }
     if (WINTER) winter();
+    else if (SPRING) spring();
 
     // 1. halves slam
     var W = sr.width;
@@ -116,7 +124,7 @@
     // 3. the name appears under the logo (the logo does not move)
     A(name, [{ opacity: 0, transform: 'translateY(10px)', filter: 'blur(6px)' }, { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' }],
       { duration: NAME_DUR, delay: NAME_IN, easing: EASE_OUT });
-    setTimeout(finish, WINTER ? WINTER_END : END);
+    setTimeout(finish, WINTER || SPRING ? WINTER_END : END);
   }
 
   function winter() {
@@ -152,6 +160,38 @@
     impact(HAT_LAND, 0.45);
   }
 
+  function spring() {
+    var petals = window.RGSnow && snowCanvas
+      ? window.RGSnow.attach(snowCanvas, { petals: true, count: 26, min: 1.5, max: 2.6, speed: 34, opacity: 0.95 }) : null;
+    if (petals) window.addEventListener('splash:done', function () { setTimeout(petals.stop, 1200); }, { once: true });
+    var BOUNCE = 'cubic-bezier(.2,.9,.3,1.15)';
+    // the meadow rises, the tulips grow out of it, the branches swing down from the top corners
+    A(meadow, [{ opacity: 0, transform: 'translateY(60%)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 900, delay: SCENE_IN, easing: EASE_OUT });
+    [tuL, tuR].forEach(function (t, i) {
+      if (!t) return;
+      A(t, [{ opacity: 0, transform: 'scale(.2,0)' }, { opacity: 1, transform: 'scale(1.06,1.08)', offset: .75 }, { opacity: 1, transform: 'scale(1)' }],
+        { duration: 750, delay: SCENE_IN + 600 + i * 180, easing: 'ease-out' });
+      setTimeout(function () { t.classList.add('sway'); }, SCENE_IN + 1500 + i * 250);
+    });
+    A(brL, [{ opacity: 0, transform: 'translate(-30%,-40%) rotate(-14deg)' }, { opacity: 1, transform: 'translate(0,0) rotate(2deg)', offset: .75 },
+      { opacity: 1, transform: 'translate(0,0) rotate(0)' }], { duration: 1100, delay: SCENE_IN + 100, easing: BOUNCE });
+    // (the right branch is the left one mirrored with `scale: -1 1`, so the same movement mirrors too)
+    A(brR, [{ opacity: 0, transform: 'translate(-30%,-40%) rotate(-14deg)' }, { opacity: 1, transform: 'translate(0,0) rotate(2deg)', offset: .75 },
+      { opacity: 1, transform: 'translate(0,0) rotate(0)' }], { duration: 1100, delay: SCENE_IN + 250, easing: BOUNCE });
+    [brL, brR].forEach(function (b, i) { setTimeout(function () { b.classList.add('sway'); }, SCENE_IN + 1350 + i * 300); });
+    // the garland of blossoms drops onto the crown and settles
+    wreath.style.transformOrigin = '50% 80%';
+    A(wreath, [
+      { opacity: 0, transform: 'translate(0,-240px) rotate(-10deg) scale(1.15)', easing: 'cubic-bezier(.45,0,.9,.5)' },
+      { opacity: 1, transform: 'translate(0,0) rotate(1deg) scale(1)', offset: .74, easing: 'ease-out' },
+      { opacity: 1, transform: 'translate(0,3px) rotate(-1deg) scale(1.05,.9)', offset: .84, easing: 'ease-in-out' },
+      { opacity: 1, transform: 'translate(0,-4px) rotate(.5deg) scale(.98,1.04)', offset: .93, easing: 'ease-in' },
+      { opacity: 1, transform: 'translate(0,0) rotate(0) scale(1)' }
+    ], { duration: (HAT_LAND - HAT_IN) / 0.74, delay: HAT_IN });
+    impact(HAT_LAND, 0.45);
+  }
+
   function finish() {
     if (window.__splashDone) return;
     window.__splashDone = true;
@@ -164,7 +204,7 @@
   var resumed = actx && actx.state !== 'running'
     ? Promise.race([actx.resume().catch(function () {}), new Promise(function (r) { setTimeout(r, 150); })]) : null;
   var decode = function (i) { return i.decode ? i.decode().catch(function () {}) : null; };
-  var images = Promise.race([Promise.all([pL, pR, pC].map(decode).concat([loadArt])), new Promise(function (r) { setTimeout(r, 1200); })]);
+  var images = Promise.race([Promise.all([pL, pR, pC].concat(springImgs).map(decode).concat([loadArt])), new Promise(function (r) { setTimeout(r, 1200); })]);
   // the intro must never be held back by sound or slow images for long
   Promise.all([images, resumed, Promise.race([loadSfx, new Promise(function (r) { setTimeout(r, 700); })])])
     .then(function () { return document.fonts ? document.fonts.ready : null; }).then(start, start);
