@@ -1323,30 +1323,44 @@ details.alt-way summary:focus { outline: none; }
 .tgg-comment textarea { width: 100%; resize: none; font: inherit; padding-bottom: 22px; }
 .tgg-comment em { position: absolute; right: 12px; bottom: 8px; font-style: normal; font-size: 11.5px; color: var(--hint, #8b95a5); }
 /* ---------------------------------------------------------------- winter (js/snow.js sets html[data-season="winter"]) */
-.sp2-hat, .sp2-snow, .sp2-drift, .sp2-snowman, .sp2-sleigh { display: none; }
+.sp2-hat, .sp2-snow, .sp2-sleigh, .sp2-wtop, .sp2-fir, .sp2-hills { display: none; }
 html[data-season="winter"] .sp2-hat { display: block; position: absolute; left: .5%; top: -41%; width: 99%; z-index: 4; opacity: 0;
   pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
-.sp2-hat svg, .sp2-snowman svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sp2-hat svg { display: block; width: 100%; height: auto; overflow: visible; }
 .sp2-hat .hat-pom { transform-box: fill-box; transform-origin: 20% 0%; }
 .sp2-hat.landed .hat-pom { animation: rg-pom 2.6s ease-in-out infinite; }
 @keyframes rg-pom { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(14deg); } 65% { transform: rotate(-9deg); } }
 html[data-season="winter"] .sp2-snow { display: block; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
-html[data-season="winter"] .sp2-drift { display: block; position: absolute; left: -15%; right: -15%; bottom: -1px; height: 22%; z-index: 3; opacity: 0;
-  pointer-events: none; border-radius: 55% 45% 0 0 / 38% 30% 0 0;
-  background: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #e8f1fb 45%, #c4d6ea 100%);
-  box-shadow: 0 -10px 40px rgba(170, 210, 255, .25); }
-html[data-season="winter"] .sp2-snowman { display: block; position: absolute; right: 4%; bottom: calc(10% + var(--safe-bottom, 0px)); width: 96px;
-  z-index: 4; opacity: 0; pointer-events: none; }
-@media (max-height: 640px) { html[data-season="winter"] .sp2-snowman { width: 84px; bottom: 9%; } }
-.sp2-snowman .sm-arm { transform-box: fill-box; transform-origin: 0% 90%; }
-.sp2-snowman.waving .sm-arm { animation: rg-wave .9s ease-in-out infinite alternate; }
-@keyframes rg-wave { from { transform: rotate(10deg); } to { transform: rotate(-22deg); } }
-.sp2-snowman .sm-eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: rg-blink 3.2s infinite; }
-@keyframes rg-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
-/* Santa's sleigh: flies out from behind the logo and lands on the snow on the left */
-html[data-season="winter"] .sp2-sleigh { display: block; position: absolute; left: 3%; bottom: calc(9.5% + var(--safe-bottom, 0px));
-  width: min(54%, 220px); z-index: 2; opacity: 0; pointer-events: none; transform-origin: 50% 80%; }
-@media (max-height: 640px) { html[data-season="winter"] .sp2-sleigh { width: min(50%, 190px); bottom: 8%; } }
+/* the winter scene: deep blue night, a snowy branch with a garland of lights at the top, fir branches at the sides,
+   snowy hills at the bottom */
+html[data-season="winter"] #splash { background: #0d2c8f; }
+html[data-season="winter"] .sp2-screen {
+  background: radial-gradient(85% 55% at 50% 44%, #2f6cf0 0%, #1d4fd2 42%, #1238a8 72%, #0c2a8a 100%); }
+html[data-season="winter"] .sp2-screen::before { display: none; }
+html[data-season="winter"] .sp2-wtop { display: block; position: absolute; left: 0; top: 0; width: 100%; z-index: 1; opacity: 0; pointer-events: none; }
+html[data-season="winter"] .sp2-fir { display: block; position: absolute; top: 27%; width: 36%; max-width: 160px; z-index: 1; opacity: 0; pointer-events: none; }
+html[data-season="winter"] .sp2-fir-l { left: -4%; }
+html[data-season="winter"] .sp2-fir-r { right: -4%; transform: scaleX(-1); }
+html[data-season="winter"] .sp2-hills { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 36%; z-index: 1; opacity: 0; pointer-events: none; }
+.sp2-hills img { display: block; width: 100%; height: 100%; }
+.sp2-wtop svg, .sp2-fir svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sp2-fir svg { filter: drop-shadow(0 6px 10px rgba(5, 20, 80, .35)); }
+/* the lights: off at first, switch on one by one, then twinkle */
+.sp2-wtop .bulb-lamp { filter: saturate(.25) brightness(.55); transition: filter .25s ease; transition-delay: calc(var(--i) * 70ms); }
+.sp2-wtop .bulb-glow { opacity: 0; transition: opacity .3s ease; transition-delay: calc(var(--i) * 70ms); transform-box: fill-box; transform-origin: 50% 50%; }
+.sp2-wtop.lit .bulb-lamp { filter: none; }
+.sp2-wtop.lit .bulb-glow { opacity: 1; animation: rg-twinkle 1.6s ease-in-out infinite alternate; animation-delay: calc(var(--i) * -0.37s); }
+@keyframes rg-twinkle { from { opacity: 1; transform: scale(1); } to { opacity: .45; transform: scale(.82); } }
+/* the fir branches sway a little in the wind */
+.sp2-fir g { transform-box: fill-box; transform-origin: 0% 50%; }
+.sp2-fir.sway .fir-1 { animation: rg-fir 3.4s ease-in-out infinite alternate; }
+.sp2-fir.sway .fir-2 { animation: rg-fir 3.9s ease-in-out -1.2s infinite alternate; }
+.sp2-fir.sway .fir-3 { animation: rg-fir 4.3s ease-in-out -2s infinite alternate; }
+@keyframes rg-fir { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
+/* Santa's sleigh: flies out from behind the logo and lands on the snowy hill */
+html[data-season="winter"] .sp2-sleigh { display: block; position: absolute; left: 50%; margin-left: max(-31%, -120px); bottom: calc(17% + var(--safe-bottom, 0px));
+  width: min(62%, 240px); z-index: 2; opacity: 0; pointer-events: none; transform-origin: 50% 80%; }
+@media (max-height: 640px) { html[data-season="winter"] .sp2-sleigh { width: min(50%, 190px); margin-left: max(-25%, -95px); bottom: 15%; } }
 .sp2-sleigh svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35)); }
 .sp2-sleigh .rd-legf, .sp2-sleigh .rd-legh { transform-box: fill-box; transform-origin: 50% 0%; }
 .sp2-sleigh.flying .rd-legf { animation: rg-gallop-f .34s ease-in-out infinite alternate; }
@@ -1367,4 +1381,4 @@ html[data-season="winter"] .sp2-sleigh { display: block; position: absolute; lef
 .sp2-puff { position: absolute; border-radius: 50%; pointer-events: none; z-index: 7; background: radial-gradient(circle, #fff 0 45%, rgba(230, 240, 252, .0) 72%); }
 /* light snow over the whole Mini App: above the content, never in the way of a tap */
 #app-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 25; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { #app-snow { display: none; } .sp2-hat .hat-pom, .sp2-snowman .sm-arm, .sp2-snowman .sm-eyes, .sp2-sleigh * { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #app-snow { display: none; } .sp2-hat .hat-pom, 

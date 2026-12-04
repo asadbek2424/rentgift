@@ -1,6 +1,6 @@
 // RentaGift intro (v5): the shield halves slam together, the crown drops on top, and the logo stays in the middle
 // of the screen while «RentaGift» fades in under it. About 2.5 s; splash_sfx_soft.mp3 follows it.
-// Winter (js/snow.js → window.__season): snow falls, a snow drift and a waving snowman rise from the bottom, and a
+// Winter (js/snow.js → window.__season): snow falls, a snow drift rises from the bottom, a
 // Santa hat drops onto the crown, and Santa's sleigh with two reindeer flies out from behind the logo, leaving a
 // trail of sparkles, lands on the snow with a puff and laughs «Ho-ho-ho» (winter_sfx.mp3: sleigh bells + the voice).
 // When it finishes it sets window.__splashDone and fires `splash:done`; app.js then fades the splash out.
@@ -9,15 +9,16 @@
   var $ = function (id) { return document.getElementById(id); };
   var screen = $('sp2-screen'), stage = $('sp2-stage'), logo = $('sp2-logo'), glow = $('sp2-glow'), ring = $('sp2-ring');
   var pL = $('sp2-L'), pR = $('sp2-R'), pC = $('sp2-C'), name = $('sp2-name');
-  var hat = $('sp2-hat'), snowman = $('sp2-snowman'), drift = $('sp2-drift'), snowCanvas = $('sp2-snow'), sleigh = $('sp2-sleigh');
+  var hat = $('sp2-hat'), hills = $('sp2-hills'), wtop = $('sp2-wtop'), firL = $('sp2-firL'), firR = $('sp2-firR'), snowCanvas = $('sp2-snow'), sleigh = $('sp2-sleigh');
   if (!screen || !logo || !logo.animate) { finish(); return; }
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var WINTER = window.__season === 'winter' && !!hat && !!snowman && !!sleigh;
+  var WINTER = window.__season === 'winter' && !!hat && !!sleigh && !!wtop && !!hills;
   // the winter pictures are inlined so their parts (pompom, waving arm) can move on their own
   var loadArt = WINTER && window.fetch ? Promise.all([
     fetch('/static/img/splash/santa-hat.svg?v=2').then(function (r) { return r.text(); }).then(function (t) { hat.innerHTML = t; }),
-    fetch('/static/img/splash/snowman.svg?v=1').then(function (r) { return r.text(); }).then(function (t) { snowman.innerHTML = t; }),
-    fetch('/static/img/splash/sleigh.svg?v=1').then(function (r) { return r.text(); }).then(function (t) { sleigh.innerHTML = t; })
+    fetch('/static/img/splash/sleigh.svg?v=1').then(function (r) { return r.text(); }).then(function (t) { sleigh.innerHTML = t; }),
+    fetch('/static/img/splash/winter-top.svg?v=1').then(function (r) { return r.text(); }).then(function (t) { wtop.innerHTML = t; }),
+    fetch('/static/img/splash/winter-fir.svg?v=2').then(function (r) { return r.text(); }).then(function (t) { firL.innerHTML = t; firR.innerHTML = t; })
   ]).then(function () { WINTER = WINTER && !!sleigh.firstElementChild; }).catch(function () { WINTER = false; }) : Promise.resolve();
 
   // ---------- timeline (ms) ----------
@@ -25,7 +26,7 @@
   var CROWN_IN = 1000, CROWN_HIT = 1420;
   var NAME_IN = 1550, NAME_DUR = 520;
   var END = 2500;
-  var SNOWMAN_IN = 1350, HAT_IN = 1750, HAT_LAND = 2190;
+  var SCENE_IN = 0, HAT_IN = 1750, HAT_LAND = 2190;
   var SLEIGH_IN = 2050, SLEIGH_LAND = 3950, WINTER_END = 5000;
   var WINTER_SFX_AT = 1.45;   // seconds into winter_sfx.mp3 where «Ho-ho-ho» starts (sleigh bells before it)
   var VOLUME = 0.8;           // the file itself is already soft; this keeps a little headroom
@@ -106,7 +107,7 @@
     name.style.top = (lr.bottom - sr.top + 18) + 'px';
 
     if (reduce) {
-      [pL, pR, pC, name].concat(WINTER ? [hat, snowman, drift, sleigh] : []).forEach(function (n) { A(n, [{ opacity: 1 }], { duration: 1 }); });
+      [pL, pR, pC, name].concat(WINTER ? [hat, hills, wtop, firL, firR, sleigh] : []).forEach(function (n) { A(n, [{ opacity: 1 }], { duration: 1 }); });
       setTimeout(finish, 600); return;
     }
     if (WINTER) winter();
@@ -140,19 +141,25 @@
   }
 
   function winter() {
-    var snow = window.RGSnow && snowCanvas ? window.RGSnow.attach(snowCanvas, { count: 70, min: 1, max: 3.2, speed: 42, opacity: 0.85 }) : null;
+    var snow = window.RGSnow && snowCanvas ? window.RGSnow.attach(snowCanvas, { count: 55, min: 1, max: 2.8, speed: 36, opacity: 0.6 }) : null;
     if (snow) window.addEventListener('splash:done', function () { setTimeout(snow.stop, 1200); }, { once: true });
-    // the snow drift and the snowman come up from the bottom
-    A(drift, [{ opacity: 0, transform: 'translateY(60%)' }, { opacity: 1, transform: 'translateY(0)' }],
-      { duration: 700, delay: SNOWMAN_IN - 250, easing: EASE_OUT });
-    snowman.style.transformOrigin = '50% 100%';
-    A(snowman, [
-      { opacity: 0, transform: 'translateY(115%) scale(.9)', easing: 'cubic-bezier(.2,.8,.3,1.25)' },
-      { opacity: 1, transform: 'translateY(0) scale(1.06,.94)', offset: .72, easing: 'ease-out' },
-      { opacity: 1, transform: 'translateY(-6px) scale(.98,1.03)', offset: .86, easing: 'ease-in' },
-      { opacity: 1, transform: 'translateY(0) scale(1)' }
-    ], { duration: 820, delay: SNOWMAN_IN });
-    setTimeout(function () { snowman.classList.add('waving'); }, SNOWMAN_IN + 760);
+    // the winter scene builds up around the logo: hills rise, fir branches slide in from the sides,
+    // the snowy branch with the garland comes down from the top and the lights switch on one by one
+    A(hills, [{ opacity: 0, transform: 'translateY(45%)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 900, delay: SCENE_IN, easing: EASE_OUT });
+    A(firL, [{ opacity: 0, transform: 'translateX(-70%) rotate(-8deg)' }, { opacity: 1, transform: 'translateX(0) rotate(0)' }],
+      { duration: 850, delay: SCENE_IN + 150, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
+    A(firR, [{ opacity: 0, transform: 'scaleX(-1) translateX(-70%) rotate(-8deg)' }, { opacity: 1, transform: 'scaleX(-1) translateX(0) rotate(0)' }],
+      { duration: 850, delay: SCENE_IN + 250, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
+    wtop.style.transformOrigin = '0 0';
+    A(wtop, [
+      { opacity: 0, transform: 'translateY(-60%) rotate(-4deg)' },
+      { opacity: 1, transform: 'translateY(3%) rotate(1.2deg)', offset: .7 },
+      { opacity: 1, transform: 'translateY(-1%) rotate(-.4deg)', offset: .86 },
+      { opacity: 1, transform: 'translateY(0) rotate(0)' }
+    ], { duration: 1100, delay: SCENE_IN + 100, easing: 'ease-out' });
+    setTimeout(function () { wtop.classList.add('lit'); }, SCENE_IN + 1000);
+    [firL, firR].forEach(function (f, i) { setTimeout(function () { f.classList.add('sway'); }, SCENE_IN + 1100 + i * 300); });
     // the Santa hat drops onto the crown, squashes a little and the pompom swings
     hat.style.transformOrigin = '45% 85%';
     A(hat, [

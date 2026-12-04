@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 290">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3f9e"/><stop offset="1" stop-color="#0a2272"/></linearGradient>
+    <linearGradient id="snowTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f8ff"/><stop offset=".55" stop-color="#c3d6ff"/><stop offset="1" stop-color="#7fa2f2"/></linearGradient>
+    <radialGradient id="lamp" cx=".42" cy=".38" r=".7"><stop offset="0" stop-color="#fffef0"/><stop offset=".45" stop-color="#ffe45c"/><stop offset="1" stop-color="#f2b400"/></radialGradient>
+    <radialGradient id="glow" r=".5"><stop offset="0" stop-color="#ffe680" stop-opacity=".75"/><stop offset=".45" stop-color="#ffd23f" stop-opacity=".28"/><stop offset="1" stop-color="#ffd23f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="cap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e7b54a"/><stop offset="1" stop-color="#a86f12"/></linearGradient>
+  </defs>
+  <g class="w-branch">
+    <!-- the main branch from the top left corner across the top -->
+    <path d="M-30 150 C30 120 110 84 190 46 C232 26 282 6 340 -14 L352 2 C296 22 250 40 206 62 C128 100 46 146 -30 178 Z" fill="url(#wood)"/>
+    <path d="M-30 136 C24 108 96 72 164 40 C206 20 256 2 318 -18 L338 -10 C276 14 236 30 196 48 C178 56 160 62 150 72 C134 64 104 78 74 98 C46 116 10 132 -30 150 Z" fill="url(#snowTop)"/>
+    <path d="M70 100 C76 88 98 80 112 84 C104 92 92 98 70 100Z M200 46 C210 36 232 30 244 32 C236 40 222 46 200 46Z" fill="#e9f1ff"/>
+    <!-- a small twig in the corner -->
+    <path d="M-20 60 C20 44 60 20 96 -8 L104 0 C70 28 30 54 -20 76Z" fill="url(#wood)"/>
+    <path d="M-20 52 C18 36 54 14 84 -12 L98 -8 C66 18 34 38 -20 62Z" fill="url(#snowTop)"/>
+    <path d="M150 74 C170 88 190 92 214 90" stroke="url(#wood)" stroke-width="7" stroke-linecap="round" fill="none"/>
+  </g>
+  <g class="w-garland">
+    <path d="M-6 236 Q40 200 88 212 Q132 222 176 176 Q206 140 252 150 Q300 160 338 118 Q372 86 406 58" stroke="#c98a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M-6 236 Q40 200 88 212 Q132 222 176 176 Q206 140 252 150 Q300 160 338 118 Q372 86 406 58" stroke="#ffd36b" stroke-width="1" fill="none" opacity=".7" transform="translate(0 -1)"/>
+  <g class="bulb" style="--i:0">
+    <circle class="bulb-glow" cx="26.4" cy="237.7" r="26" fill="url(#glow)"/>
+    <rect x="22.799999999999997" y="216.7" width="7.2" height="9" rx="1.5" fill="url(#cap)"/>
+    <circle class="bulb-lamp" cx="26.4" cy="236.7" r="10.5" fill="url(#lamp)"/>
+    <ellipse cx="23.0" cy="232.7" rx="3" ry="4" fill="#fff" opacity=".75"/>
+  </g>
+  <g class="bulb" style="--i:1">
+    <circle class="bulb-glow" cx="101.2" cy="234.7" r="26" fill="url(#glow)"/>
+    <rect x="97.60000000000001" y="213.7" width="7.2" height="9" rx="1.5" fill="url(#cap)"/>
+    <circle class="bulb-lamp" cx="101.2" cy="233.7" r="10.5" fill="url(#lamp)"/>
+    <ellipse cx="97.8" cy="229.7" rx="3" ry="4" fill="#fff" opacity=".75"/>
+  </g>
+  <g class="bulb" style="--i:2">
+    <circle class="bulb-glow" cx="162.8" cy="209.5" r="26" fill="url(#glow)"/>
+    <rect x="159.20000000000002" y="188.5" width="7.2" height="9" rx="1.5" fill="url(#cap)"/>
+    <circle class="bulb-lamp" cx="162.8" cy="208.5" r="10.5" fill="url(#lamp)"/>
+    <ellipse cx="159.4" cy="204.5" rx="3" ry="4" fill="#fff" opacity=".75"/>
+  </g>
+  <g class="bulb" style="--i:3">
+    <circle class="bulb-glow" cx="225.8" cy="169.1" r="26" fill="url(#glow)"/>
+    <rect x="222.20000000000002" y="148.1" width="7.2" height="9" rx="1.5" fill="url(#cap)"/>
+    <circle class="bulb-lamp" cx="225.8" cy="168.1" r="10.5" fill="url(#lamp)"/>
+    <ellipse cx="222.4" cy="164.1" rx="3" ry="4" fill="#fff" opacity=".75"/>
+  </g>
+  <g class="bulb" style="--i:4">
+    <circle class="bulb-glow" cx="275.4" cy="172.8" r="26" fill="url(#glow)"/>
+    <rect x="271.79999999999995" y="151.8" width="7.2" height="9" rx="1.5" fill="url(#cap)"/>
+    <circle class="bulb-lamp" cx="275.4" cy="171.8" r="10.5" fill="url(#lamp)"/>
+    <ellipse cx="272.0" cy="167.8" rx="3" ry="4" fill="#fff" opacity=".75"/>
+  </g>
+  <g class="bulb" style="--i:5">
+    <circle class="bulb-glow" cx="334.2" cy="143.1" r="26" fill="url(#glow)"/>
+    <rect x="330.59999999999997" y="122.1" width="7.2" height="9" rx="1.5" fill="url(#cap)"/>
+    <circle class="bulb-lamp" cx="334.2" cy="142.1" r="10.5" fill="url(#lamp)"/>
+    <ellipse cx="330.8" cy="138.1" rx="3" ry="4" fill="#fff" opacity=".75"/>
+  </g>
+  <g class="bulb" style="--i:6">
+    <circle class="bulb-glow" cx="378.8" cy="102.0" r="26" fill="url(#glow)"/>
+    <rect x="375.2" y="81.0" width="7.2" height="9" rx="1.5" fill="url(#cap)"/>
+    <circle class="bulb-lamp" cx="378.8" cy="101.0" r="10.5" fill="url(#lamp)"/>
+    <ellipse cx="375.40000000000003" cy="97.0" rx="3" ry="4" fill="#fff" opacity=".75"/>
+  </g>
+  </g>
+</svg>

@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 420">
+  <defs>
+    <linearGradient id="fir" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9dbcff"/><stop offset="1" stop-color="#4a78e6"/></linearGradient>
+    <linearGradient id="firSnow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c7d9ff"/></linearGradient>
+  </defs>
+  <g class="fir-1">
+    <circle cx="-44.8" cy="59.3" r="29.5" fill="#2448b8"/>
+    <circle cx="-35.0" cy="78.7" r="27.5" fill="#2448b8"/>
+    <circle cx="-29.7" cy="51.4" r="25.8" fill="#2448b8"/>
+    <circle cx="-17.2" cy="65.3" r="24.0" fill="#2448b8"/>
+    <circle cx="-12.4" cy="45.3" r="24.2" fill="#2448b8"/>
+    <circle cx="-3.8" cy="64.2" r="25.6" fill="#2448b8"/>
+    <circle cx="8.3" cy="33.5" r="19.6" fill="#2448b8"/>
+    <circle cx="11.3" cy="51.1" r="19.2" fill="#2448b8"/>
+    <circle cx="21.2" cy="24.9" r="17.3" fill="#2448b8"/>
+    <circle cx="30.8" cy="40.5" r="20.8" fill="#2448b8"/>
+    <circle cx="41.8" cy="18.4" r="17.4" fill="#2448b8"/>
+    <circle cx="48.7" cy="29.7" r="16.6" fill="#2448b8"/>
+    <circle cx="63.3" cy="10.9" r="16.7" fill="#2448b8"/>
+    <circle cx="65.1" cy="19.2" r="14.6" fill="#2448b8"/>
+    <circle cx="73.0" cy="0.2" r="14.4" fill="#2448b8"/>
+    <circle cx="80.8" cy="13.8" r="13.3" fill="#2448b8"/>
+    <circle cx="97.0" cy="-6.7" r="10.4" fill="#2448b8"/>
+    <circle cx="96.1" cy="5.4" r="11.6" fill="#2448b8"/>
+    <circle cx="-44.8" cy="51.1" r="28.7" fill="url(#fir)"/>
+    <circle cx="-35.0" cy="70.9" r="26.7" fill="url(#fir)"/>
+    <circle cx="-29.7" cy="44.2" r="25.0" fill="url(#fir)"/>
+    <circle cx="-17.2" cy="58.6" r="23.3" fill="url(#fir)"/>
+    <circle cx="-12.4" cy="38.6" r="23.4" fill="url(#fir)"/>
+    <circle cx="-3.8" cy="57.0" r="24.8" fill="url(#fir)"/>
+    <circle cx="8.3" cy="28.0" r="19.1" fill="url(#fir)"/>
+    <circle cx="11.3" cy="45.7" r="18.6" fill="url(#fir)"/>
+    <circle cx="21.2" cy="20.1" r="16.8" fill="url(#fir)"/>
+    <circle cx="30.8" cy="34.7" r="20.2" fill="url(#fir)"/>
+    <circle cx="41.8" cy="13.5" r="16.9" fill="url(#fir)"/>
+    <circle cx="48.7" cy="25.1" r="16.1" fill="url(#fir)"/>
+    <circle cx="63.3" cy="6.2" r="16.2" fill="url(#fir)"/>
+    <circle cx="65.1" cy="15.2" r="14.2" fill="url(#fir)"/>
+    <circle cx="73.0" cy="-3.9" r="14.0" fill="url(#fir)"/>
+    <circle cx="80.8" cy="10.1" r="12.9" fill="url(#fir)"/>
+    <circle cx="97.0" cy="-9.6" r="10.1" fill="url(#fir)"/>
+    <circle cx="96.1" cy="2.1" r="11.3" fill="url(#fir)"/>
+    <ellipse cx="-45.8" cy="38.6" rx="25.4" ry="16.2" fill="url(#firSnow)"/>
+    <ellipse cx="-36.0" cy="59.4" rx="23.7" ry="15.1" fill="url(#firSnow)"/>
+    <ellipse cx="-30.7" cy="33.3" rx="22.2" ry="14.2" fill="url(#firSnow)"/>
+    <ellipse cx="-18.2" cy="48.5" rx="20.6" ry="13.2" fill="url(#firSnow)"/>
+    <ellipse cx="-13.4" cy="28.4" rx="20.8" ry="13.3" fill="url(#firSnow)"/>
+    <ellipse cx="-4.8" cy="46.3" rx="22.0" ry="14.1" fill="url(#firSnow)"/>
+    <ellipse cx="7.3" cy="19.7" rx="16.9" ry="10.8" fill="url(#firSnow)"/>
+    <ellipse cx="10.3" cy="37.6" rx="16.5" ry="10.5" fill="url(#firSnow)"/>
+    <ellipse cx="20.2" cy="12.8" rx="14.9" ry="9.5" fill="url(#firSnow)"/>
+    <ellipse cx="29.8" cy="25.9" rx="17.9" ry="11.5" fill="url(#firSnow)"/>
+    <ellipse cx="40.8" cy="6.2" rx="15.0" ry="9.6" fill="url(#firSnow)"/>
+    <ellipse cx="47.7" cy="18.1" rx="14.3" ry="9.1" fill="url(#firSnow)"/>
+    <ellipse cx="62.3" cy="-0.8" rx="14.4" ry="9.2" fill="url(#firSnow)"/>
+    <ellipse cx="64.1" cy="9.0" rx="12.5" ry="8.0" fill="url(#firSnow)"/>
+    <ellipse cx="72.0" cy="-9.9" rx="12.4" ry="7.9" fill="url(#firSnow)"/>
+    <ellipse cx="79.8" cy="4.5" rx="11.4" ry="7.3" fill="url(#firSnow)"/>
+    <ellipse cx="96.0" cy="-13.9" rx="8.9" ry="5.7" fill="url(#firSnow)"/>
+    <ellipse cx="95.1" cy="-2.7" rx="10.0" ry="6.4" fill="url(#firSnow)"/>
+  </g>
+  <g class="fir-2">
+    <circle cx="-41.1" cy="194.7" r="27.4" fill="#2448b8"/>
+    <circle cx="-33.4" cy="221.7" r="28.7" fill="#2448b8"/>
+    <circle cx="-28.4" cy="191.1" r="31.0" fill="#2448b8"/>
+    <circle cx="-15.1" cy="208.4" r="26.5" fill="#2448b8"/>
+    <circle cx="-9.5" cy="181.7" r="27.7" fill="#2448b8"/>
+    <circle cx="0.3" cy="203.7" r="25.7" fill="#2448b8"/>
+    <circle cx="12.1" cy="176.6" r="21.9" fill="#2448b8"/>
+    <circle cx="21.5" cy="190.6" r="23.4" fill="#2448b8"/>
+    <circle cx="30.7" cy="167.6" r="23.9" fill="#2448b8"/>
+    <circle cx="41.9" cy="182.6" r="23.5" fill="#2448b8"/>
+    <circle cx="50.4" cy="160.5" r="21.1" fill="#2448b8"/>
+    <circle cx="59.0" cy="172.8" r="21.7" fill="#2448b8"/>
+    <circle cx="69.5" cy="152.1" r="18.4" fill="#2448b8"/>
+    <circle cx="75.9" cy="164.6" r="15.7" fill="#2448b8"/>
+    <circle cx="88.8" cy="146.1" r="14.4" fill="#2448b8"/>
+    <circle cx="96.9" cy="155.4" r="15.1" fill="#2448b8"/>
+    <circle cx="114.4" cy="135.7" r="13.3" fill="#2448b8"/>
+    <circle cx="117.2" cy="144.1" r="12.1" fill="#2448b8"/>
+    <circle cx="-41.1" cy="187.1" r="26.5" fill="url(#fir)"/>
+    <circle cx="-33.4" cy="213.6" r="27.8" fill="url(#fir)"/>
+    <circle cx="-28.4" cy="182.4" r="30.1" fill="url(#fir)"/>
+    <circle cx="-15.1" cy="201.0" r="25.7" fill="url(#fir)"/>
+    <circle cx="-9.5" cy="173.9" r="26.8" fill="url(#fir)"/>
+    <circle cx="0.3" cy="196.5" r="24.9" fill="url(#fir)"/>
+    <circle cx="12.1" cy="170.5" r="21.2" fill="url(#fir)"/>
+    <circle cx="21.5" cy="184.1" r="22.7" fill="url(#fir)"/>
+    <circle cx="30.7" cy="160.9" r="23.2" fill="url(#fir)"/>
+    <circle cx="41.9" cy="176.0" r="22.8" fill="url(#fir)"/>
+    <circle cx="50.4" cy="154.6" r="20.4" fill="url(#fir)"/>
+    <circle cx="59.0" cy="166.8" r="21.0" fill="url(#fir)"/>
+    <circle cx="69.5" cy="146.9" r="17.9" fill="url(#fir)"/>
+    <circle cx="75.9" cy="160.2" r="15.3" fill="url(#fir)"/>
+    <circle cx="88.8" cy="142.1" r="13.9" fill="url(#fir)"/>
+    <circle cx="96.9" cy="151.2" r="14.6" fill="url(#fir)"/>
+    <circle cx="114.4" cy="132.0" r="12.9" fill="url(#fir)"/>
+    <circle cx="117.2" cy="140.7" r="11.7" fill="url(#fir)"/>
+    <ellipse cx="-42.1" cy="175.6" rx="23.5" ry="15.1" fill="url(#firSnow)"/>
+    <ellipse cx="-34.4" cy="201.6" rx="24.7" ry="15.8" fill="url(#firSnow)"/>
+    <ellipse cx="-29.4" cy="169.4" rx="26.7" ry="17.0" fill="url(#firSnow)"/>
+    <ellipse cx="-16.1" cy="189.8" rx="22.8" ry="14.6" fill="url(#firSnow)"/>
+    <ellipse cx="-10.5" cy="162.3" rx="23.8" ry="15.2" fill="url(#firSnow)"/>
+    <ellipse cx="-0.7" cy="185.8" rx="22.1" ry="14.1" fill="url(#firSnow)"/>
+    <ellipse cx="11.1" cy="161.3" rx="18.8" ry="12.0" fill="url(#firSnow)"/>
+    <ellipse cx="20.5" cy="174.2" rx="20.1" ry="12.9" fill="url(#firSnow)"/>
+    <ellipse cx="29.7" cy="150.8" rx="20.6" ry="13.2" fill="url(#firSnow)"/>
+    <ellipse cx="40.9" cy="166.1" rx="20.2" ry="12.9" fill="url(#firSnow)"/>
+    <ellipse cx="49.4" cy="145.8" rx="18.1" ry="11.6" fill="url(#firSnow)"/>
+    <ellipse cx="58.0" cy="157.7" rx="18.6" ry="11.9" fill="url(#firSnow)"/>
+    <ellipse cx="68.5" cy="139.1" rx="15.9" ry="10.1" fill="url(#firSnow)"/>
+    <ellipse cx="74.9" cy="153.6" rx="13.5" ry="8.7" fill="url(#firSnow)"/>
+    <ellipse cx="87.8" cy="136.1" rx="12.4" ry="7.9" fill="url(#firSnow)"/>
+    <ellipse cx="95.9" cy="144.8" rx="13.0" ry="8.3" fill="url(#firSnow)"/>
+    <ellipse cx="113.4" cy="126.4" rx="11.5" ry="7.3" fill="url(#firSnow)"/>
+    <ellipse cx="116.2" cy="135.6" rx="10.4" ry="6.7" fill="url(#firSnow)"/>
+  </g>
+  <g class="fir-3">
+    <circle cx="-40.3" cy="337.3" r="31.1" fill="#2448b8"/>
+    <circle cx="-37.4" cy="366.2" r="36.2" fill="#2448b8"/>
+    <circle cx="-24.3" cy="334.5" r="33.2" fill="#2448b8"/>
+    <circle cx="-14.3" cy="353.3" r="27.9" fill="#2448b8"/>
+    <circle cx="-4.4" cy="327.3" r="26.6" fill="#2448b8"/>
+    <circle cx="6.6" cy="345.0" r="30.3" fill="#2448b8"/>
+    <circle cx="19.6" cy="315.4" r="24.1" fill="#2448b8"/>
+    <circle cx="26.9" cy="334.5" r="24.4" fill="#2448b8"/>
+    <circle cx="41.5" cy="312.9" r="24.2" fill="#2448b8"/>
+    <circle cx="45.6" cy="332.0" r="22.1" fill="#2448b8"/>
+    <circle cx="57.4" cy="304.1" r="21.0" fill="#2448b8"/>
+    <circle cx="63.0" cy="320.2" r="20.7" fill="#2448b8"/>
+    <circle cx="82.4" cy="295.3" r="18.4" fill="#2448b8"/>
+    <circle cx="91.3" cy="314.7" r="19.6" fill="#2448b8"/>
+    <circle cx="105.2" cy="290.8" r="15.3" fill="#2448b8"/>
+    <circle cx="103.5" cy="303.2" r="18.1" fill="#2448b8"/>
+    <circle cx="127.1" cy="286.4" r="12.8" fill="#2448b8"/>
+    <circle cx="129.4" cy="295.7" r="15.0" fill="#2448b8"/>
+    <circle cx="-40.3" cy="328.6" r="30.2" fill="url(#fir)"/>
+    <circle cx="-37.4" cy="356.1" r="35.1" fill="url(#fir)"/>
+    <circle cx="-24.3" cy="325.2" r="32.2" fill="url(#fir)"/>
+    <circle cx="-14.3" cy="345.5" r="27.1" fill="url(#fir)"/>
+    <circle cx="-4.4" cy="319.8" r="25.8" fill="url(#fir)"/>
+    <circle cx="6.6" cy="336.5" r="29.4" fill="url(#fir)"/>
+    <circle cx="19.6" cy="308.7" r="23.3" fill="url(#fir)"/>
+    <circle cx="26.9" cy="327.7" r="23.6" fill="url(#fir)"/>
+    <circle cx="41.5" cy="306.1" r="23.5" fill="url(#fir)"/>
+    <circle cx="45.6" cy="325.9" r="21.4" fill="url(#fir)"/>
+    <circle cx="57.4" cy="298.2" r="20.4" fill="url(#fir)"/>
+    <circle cx="63.0" cy="314.4" r="20.0" fill="url(#fir)"/>
+    <circle cx="82.4" cy="290.2" r="17.8" fill="url(#fir)"/>
+    <circle cx="91.3" cy="309.2" r="19.0" fill="url(#fir)"/>
+    <circle cx="105.2" cy="286.5" r="14.8" fill="url(#fir)"/>
+    <circle cx="103.5" cy="298.1" r="17.6" fill="url(#fir)"/>
+    <circle cx="127.1" cy="282.8" r="12.4" fill="url(#fir)"/>
+    <circle cx="129.4" cy="291.5" r="14.6" fill="url(#fir)"/>
+    <ellipse cx="-41.3" cy="315.6" rx="26.8" ry="17.1" fill="url(#firSnow)"/>
+    <ellipse cx="-38.4" cy="340.9" rx="31.1" ry="19.9" fill="url(#firSnow)"/>
+    <ellipse cx="-25.3" cy="311.3" rx="28.6" ry="18.3" fill="url(#firSnow)"/>
+    <ellipse cx="-15.3" cy="333.8" rx="24.0" ry="15.4" fill="url(#firSnow)"/>
+    <ellipse cx="-5.4" cy="308.6" rx="22.9" ry="14.6" fill="url(#firSnow)"/>
+    <ellipse cx="5.6" cy="323.8" rx="26.1" ry="16.7" fill="url(#firSnow)"/>
+    <ellipse cx="18.6" cy="298.6" rx="20.7" ry="13.2" fill="url(#firSnow)"/>
+    <ellipse cx="25.9" cy="317.4" rx="21.0" ry="13.4" fill="url(#firSnow)"/>
+    <ellipse cx="40.5" cy="295.9" rx="20.8" ry="13.3" fill="url(#firSnow)"/>
+    <ellipse cx="44.6" cy="316.6" rx="19.0" ry="12.1" fill="url(#firSnow)"/>
+    <ellipse cx="56.4" cy="289.4" rx="18.1" ry="11.6" fill="url(#firSnow)"/>
+    <ellipse cx="62.0" cy="305.8" rx="17.8" ry="11.4" fill="url(#firSnow)"/>
+    <ellipse cx="81.4" cy="282.4" rx="15.8" ry="10.1" fill="url(#firSnow)"/>
+    <ellipse cx="90.3" cy="301.0" rx="16.9" ry="10.8" fill="url(#firSnow)"/>
+    <ellipse cx="104.2" cy="280.1" rx="13.1" ry="8.4" fill="url(#firSnow)"/>
+    <ellipse cx="102.5" cy="290.5" rx="15.6" ry="10.0" fill="url(#firSnow)"/>
+    <ellipse cx="126.1" cy="277.4" rx="11.0" ry="7.0" fill="url(#firSnow)"/>
+    <ellipse cx="128.4" cy="285.2" rx="12.9" ry="8.3" fill="url(#firSnow)"/>
+  </g>
+</svg>
