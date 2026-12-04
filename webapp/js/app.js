@@ -165,7 +165,8 @@ function renderTopbar() {
        <div class="bal-pill"><button class="bal-plus" id="tb-plus" aria-label="top up">${icons.plus}</button>
        <button class="bal-sum" id="tb-bal">${esc(Number(user.balance_uzs || 0).toLocaleString('ru-RU').replace(/,/g, ' '))}<span class="sum-ico">${esc(t('common.sum'))}</span></button></div>`
     : `<button class="icon-btn" id="tb-lang" aria-label="language">${icons.globe}</button>`;
-  bar.innerHTML = `<div class="hdr">${left}</div><div class="hdr">${right}</div>`;
+  // «RENT GIFTS» over the header picture (shown only with the winter theme, css/winter.css)
+  bar.innerHTML = `<div class="w-brand" aria-hidden="true">RENT GIFTS</div><div class="hdr">${left}</div><div class="hdr">${right}</div>`;
   const title = $('#page-title');
   if (title) {
     const sub = pageSub();

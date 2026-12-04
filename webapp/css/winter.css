@@ -32,7 +32,7 @@ html[data-season="winter"] body {
 /* ---------- header: a winter scene (mountains, fir trees, a cabin with warm windows) behind the top bar ---------- */
 html[data-season="winter"] .topbar {
   position: sticky; isolation: isolate;
-  padding-top: calc(38px + var(--tg-top)); padding-bottom: 12px;
+  padding-top: calc(50px + var(--tg-top)); padding-bottom: 12px;
   background: linear-gradient(180deg, #0b1d4a 0%, #0a1a42 60%, #0b1c45 100%);
   backdrop-filter: none; -webkit-backdrop-filter: none;
   border-radius: 0 0 24px 24px;
@@ -44,10 +44,10 @@ html[data-season="winter"] .topbar::before {   /* the scene */
   background:
     url(/static/img/winter/tree.webp) left -14px bottom 34px / auto 74px no-repeat,
     url(/static/img/winter/tree.webp) right -10px bottom 30px / auto 86px no-repeat,
-    url(/static/img/winter/cabin.webp) right 52px bottom 36px / auto 50px no-repeat,
-    url(/static/img/winter/tree.webp) right 150px bottom 40px / auto 40px no-repeat,
-    url(/static/img/winter/mountains.webp) left 22% bottom 38px / auto 40px no-repeat,
-    url(/static/img/winter/pile.webp) left -30px bottom 24px / 62% 30px no-repeat,
+    url(/static/img/winter/cabin.webp) right 44px bottom 40px / auto 46px no-repeat,
+    url(/static/img/winter/tree.webp) right 138px bottom 44px / auto 34px no-repeat,
+    url(/static/img/winter/mountains.webp) left 30% bottom 30px / auto 34px no-repeat,
+    url(/static/img/winter/pile.webp) left -30px bottom 26px / 66% 30px no-repeat,
     url(/static/img/winter/pile.webp) right -40px bottom 22px / 70% 32px no-repeat,
     radial-gradient(1.3px 1.3px at 18% 22%, #fff, transparent 70%),
     radial-gradient(1px 1px at 46% 12%, #fff, transparent 70%),
@@ -170,3 +170,17 @@ html[data-season="winter"] .view { padding-bottom: calc(var(--nav-h) + 40px + va
 html[data-season="winter"] .sheet { background: #0a1736; box-shadow: 0 -1px 0 var(--w-edge), 0 -12px 40px -16px var(--w-glow); }
 html[data-season="winter"] .toast { background: #12285a; }
 html[data-season="winter"] .ref-card { background: linear-gradient(180deg, #11265a, #0c1b40); box-shadow: inset 0 0 0 1px rgba(110, 160, 255, .18); }
+
+/* «RENT GIFTS» with a Santa hat on the R, over the header picture */
+.w-brand { display: none; }
+html[data-season="winter"] .w-brand {
+  display: block; position: absolute; left: 41%; top: calc(var(--tg-top) + 9px); transform: translateX(-50%); z-index: 1;
+  pointer-events: none; white-space: nowrap;
+  font: italic 700 25px/1 Georgia, "Times New Roman", serif; letter-spacing: .01em; color: #fff;
+  text-shadow: 0 0 10px rgba(120, 190, 255, .75), 0 2px 0 rgba(10, 30, 80, .6);
+}
+html[data-season="winter"] .w-brand::before {
+  content: ""; position: absolute; left: -15px; top: -17px; width: 38px; height: 26px;
+  background: url(/static/img/winter/hat.webp) center / contain no-repeat; transform: rotate(-16deg);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35));
+}
