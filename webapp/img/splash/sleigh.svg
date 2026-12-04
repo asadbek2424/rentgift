@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 160">
+  <defs>
+    <linearGradient id="fur1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9a6638"/><stop offset=".55" stop-color="#7a4b25"/><stop offset="1" stop-color="#d8b48a"/>
+    </linearGradient>
+    <linearGradient id="fur2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7d5130"/><stop offset=".55" stop-color="#5e3a1d"/><stop offset="1" stop-color="#b8946b"/>
+    </linearGradient>
+    <linearGradient id="antler" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#8a6a46"/><stop offset="1" stop-color="#e9d6b4"/>
+    </linearGradient>
+    <linearGradient id="sled" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ff4a55"/><stop offset=".45" stop-color="#d0142a"/><stop offset="1" stop-color="#7c0818"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1b0"/><stop offset=".45" stop-color="#f4c443"/><stop offset="1" stop-color="#a8701a"/>
+    </linearGradient>
+    <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ff4b4b"/><stop offset=".6" stop-color="#c81428"/><stop offset="1" stop-color="#7d0a17"/>
+    </linearGradient>
+    <radialGradient id="skin" cx=".45" cy=".4" r=".7">
+      <stop offset="0" stop-color="#ffd9bf"/><stop offset="1" stop-color="#e9a582"/>
+    </radialGradient>
+    <linearGradient id="beard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3dce8"/>
+    </linearGradient>
+    <linearGradient id="sack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c79a62"/><stop offset="1" stop-color="#7a5530"/>
+    </linearGradient>
+    <radialGradient id="nose" cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#ff9a9a"/><stop offset=".5" stop-color="#ff2a2a"/><stop offset="1" stop-color="#a10010"/>
+    </radialGradient>
+    <radialGradient id="noseGlow" r=".5">
+      <stop offset="0" stop-color="#ff4040" stop-opacity=".65"/><stop offset="1" stop-color="#ff4040" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="fluffy" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="drop" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#06101f" flood-opacity=".45"/></filter>
+
+  </defs>
+
+  <!-- reindeer: the far one first (darker), the lead one with a glowing red nose in front -->
+  <g class="rd rd-2" transform="translate(52 -6) scale(.96)" fill="url(#fur2)">
+      <!-- far legs -->
+      <g class="rd-legf rd-far"><path d="M40 100 C39 112 37 124 35 136 L33 148" stroke="#4a2c14" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M29 147 h8 v4 h-9z" fill="#2a1a0c"/></g>
+      <g class="rd-legh rd-far"><path d="M84 98 C90 108 88 122 86 136 L86 148" stroke="#4a2c14" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M82 147 h8 v4 h-9z" fill="#2a1a0c"/></g>
+      <!-- body -->
+      <path class="rd-body" d="M30 84 C34 70 62 66 82 70 C96 73 100 90 92 100 C78 108 46 108 34 100 C27 95 27 89 30 84 Z"/>
+      <path d="M36 98 C50 106 76 106 90 98 C86 104 70 108 56 108 C46 108 40 104 36 98 Z" fill="#e7cfae" opacity=".75"/>
+      <path d="M96 76 C101 72 104 76 101 81 C99 83 97 81 96 78Z" fill="#f4ead8"/>
+      <!-- harness with a little gold bell -->
+      <path d="M58 69 C56 80 57 94 60 106" stroke="#b3121f" stroke-width="5" fill="none"/>
+      <path d="M58 69 C56 80 57 94 60 106" stroke="#ffd166" stroke-width="1" stroke-dasharray="2 4" fill="none"/>
+      <circle cx="59" cy="108" r="3.4" fill="url(#gold)"/>
+      <!-- neck and head -->
+      <path class="rd-body" d="M28 88 C23 77 20 66 19 58 L32 55 C33 66 38 76 44 82 Z"/>
+      <path d="M22 70 C24 78 27 84 31 90 C26 88 22 80 21 72Z" fill="#efe0c8" opacity=".85"/>
+      <path class="rd-body" d="M13 51 C18 44 30 44 34 51 L32 60 C25 62 18 63 10 65 C4 66 1 62 4 58 C7 55 10 53 13 51 Z"/>
+      <path d="M30 47 C36 42 40 43 38 48 C36 51 33 51 30 50Z" fill="#6b4122"/>
+      <circle cx="20" cy="53.5" r="1.7" fill="#140b05"/><circle cx="20.6" cy="52.9" r=".5" fill="#fff"/>
+      <!-- antlers -->
+      <g stroke="url(#antler)" stroke-linecap="round" fill="none">
+        <path d="M24 47 C25 37 21 29 27 19" stroke-width="2.8"/><path d="M25 37 L17 31" stroke-width="2"/><path d="M26 28 L34 22" stroke-width="2"/><path d="M27 20 L24 13" stroke-width="1.8"/><path d="M27 20 L32 14" stroke-width="1.6"/>
+        <path d="M30 47 C33 38 31 30 37 23" stroke-width="2.4" opacity=".8"/><path d="M32 36 L40 31" stroke-width="1.8" opacity=".8"/><path d="M36 24 L41 18" stroke-width="1.6" opacity=".8"/>
+      </g>
+      <!-- near legs -->
+      <g class="rd-legf"><path d="M46 100 C45 112 44 124 43 136 L42 148" stroke="#5d3a1c" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M38 147 h9 v4 h-10z" fill="#2a1a0c"/></g>
+      <g class="rd-legh"><path d="M80 96 C88 106 86 120 82 136 L81 148" stroke="#5d3a1c" stroke-width="7.5" stroke-linecap="round" fill="none"/><path d="M77 147 h9 v4 h-10z" fill="#2a1a0c"/></g>
+  </g>
+  <path d="M70 66 C110 60 150 70 196 82" stroke="#5a1010" stroke-width="1.6" fill="none" opacity=".8"/>
+  <g class="rd rd-1" fill="url(#fur1)" filter="url(#drop)">
+      <!-- far legs -->
+      <g class="rd-legf rd-far"><path d="M40 100 C39 112 37 124 35 136 L33 148" stroke="#4a2c14" stroke-width="6.5" stroke-linecap="round" fill="none"/><path d="M29 147 h8 v4 h-9z" fill="#2a1a0c"/></g>
+      <g class="rd-legh rd-far"><path d="M84 98 C90 108 88 122 86 136 L86 148" stroke="#4a2c14" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M82 147 h8 v4 h-9z" fill="#2a1a0c"/></g>
+      <!-- body -->
+      <path class="rd-body" d="M30 84 C34 70 62 66 82 70 C96 73 100 90 92 100 C78 108 46 108 34 100 C27 95 27 89 30 84 Z"/>
+      <path d="M36 98 C50 106 76 106 90 98 C86 104 70 108 56 108 C46 108 40 104 36 98 Z" fill="#e7cfae" opacity=".75"/>
+      <path d="M96 76 C101 72 104 76 101 81 C99 83 97 81 96 78Z" fill="#f4ead8"/>
+      <!-- harness with a little gold bell -->
+      <path d="M58 69 C56 80 57 94 60 106" stroke="#b3121f" stroke-width="5" fill="none"/>
+      <path d="M58 69 C56 80 57 94 60 106" stroke="#ffd166" stroke-width="1" stroke-dasharray="2 4" fill="none"/>
+      <circle cx="59" cy="108" r="3.4" fill="url(#gold)"/>
+      <!-- neck and head -->
+      <path class="rd-body" d="M28 88 C23 77 20 66 19 58 L32 55 C33 66 38 76 44 82 Z"/>
+      <path d="M22 70 C24 78 27 84 31 90 C26 88 22 80 21 72Z" fill="#efe0c8" opacity=".85"/>
+      <path class="rd-body" d="M13 51 C18 44 30 44 34 51 L32 60 C25 62 18 63 10 65 C4 66 1 62 4 58 C7 55 10 53 13 51 Z"/>
+      <path d="M30 47 C36 42 40 43 38 48 C36 51 33 51 30 50Z" fill="#6b4122"/>
+      <circle cx="20" cy="53.5" r="1.7" fill="#140b05"/><circle cx="20.6" cy="52.9" r=".5" fill="#fff"/>
+      <!-- antlers -->
+      <g stroke="url(#antler)" stroke-linecap="round" fill="none">
+        <path d="M24 47 C25 37 21 29 27 19" stroke-width="2.8"/><path d="M25 37 L17 31" stroke-width="2"/><path d="M26 28 L34 22" stroke-width="2"/><path d="M27 20 L24 13" stroke-width="1.8"/><path d="M27 20 L32 14" stroke-width="1.6"/>
+        <path d="M30 47 C33 38 31 30 37 23" stroke-width="2.4" opacity=".8"/><path d="M32 36 L40 31" stroke-width="1.8" opacity=".8"/><path d="M36 24 L41 18" stroke-width="1.6" opacity=".8"/>
+      </g>
+      <!-- near legs -->
+      <g class="rd-legf"><path d="M46 100 C45 112 44 124 43 136 L42 148" stroke="#5d3a1c" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M38 147 h9 v4 h-10z" fill="#2a1a0c"/></g>
+      <g class="rd-legh"><path d="M80 96 C88 106 86 120 82 136 L81 148" stroke="#5d3a1c" stroke-width="7.5" stroke-linecap="round" fill="none"/><path d="M77 147 h9 v4 h-10z" fill="#2a1a0c"/></g>
+  </g>
+  <circle class="rd-glow" cx="4" cy="60" r="11" fill="url(#noseGlow)"/>
+  <circle cx="4" cy="60" r="3.6" fill="url(#nose)"/>
+  <!-- reins to Santa's hand -->
+  <path d="M30 58 C80 50 140 62 190 84" stroke="#3b1d0d" stroke-width="1.6" fill="none"/>
+  <path d="M92 84 C130 80 160 84 190 86" stroke="#b3121f" stroke-width="2.4" fill="none"/>
+
+  <!-- sleigh, Santa sitting in it -->
+  <g filter="url(#drop)">
+    <!-- the sack of presents behind Santa -->
+    <path d="M262 62 C258 44 270 30 286 32 C300 34 306 50 300 66 Z" fill="url(#sack)"/>
+    <rect x="268" y="22" width="16" height="16" rx="2" fill="#2f7dff" transform="rotate(-12 276 30)"/>
+    <path d="M276 20 v18 M268 29 h16" stroke="#ffd166" stroke-width="2.4" transform="rotate(-12 276 30)"/>
+    <rect x="284" y="25" width="13" height="13" rx="2" fill="#2fbf71" transform="rotate(10 290 31)"/>
+    <path d="M290 24 v15 M284 31 h13" stroke="#fff" stroke-width="2" transform="rotate(10 290 31)"/>
+    <path d="M266 44 C272 40 286 40 296 44" stroke="#5a3a1a" stroke-width="2" fill="none"/>
+
+    <!-- Santa -->
+    <g class="santa">
+      <g class="santa-body">
+        <path d="M206 96 C204 74 214 56 234 54 C254 52 266 66 266 92 Z" fill="url(#coat)"/>
+        <path d="M232 56 C228 72 228 86 230 96" stroke="#fff" stroke-width="6" opacity=".9"/>
+        <!-- head -->
+        <circle cx="232" cy="40" r="13" fill="url(#skin)"/>
+        <circle cx="224" cy="42" r="3.4" fill="#ff8f8f" opacity=".55"/>
+        <path d="M222 38 C223 36 226 36 227 38" stroke="#2a1608" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <circle cx="220" cy="41" r="3" fill="#f0a283"/>
+        <!-- beard and moustache -->
+        <g filter="url(#fluffy)">
+          <path d="M218 42 C214 54 216 68 228 74 C240 78 248 66 246 48 C240 54 228 54 218 42 Z" fill="url(#beard)"/>
+          <path d="M214 45 C218 42 224 43 228 46 C226 50 218 50 214 45 Z" fill="#fff"/>
+          <path d="M243 32 C248 36 248 44 245 50 C242 44 240 38 243 32Z" fill="#eef2f7"/>
+        </g>
+        <!-- hat, flopping back -->
+        <path d="M219 32 C222 16 240 10 252 18 C262 24 266 36 270 44 C262 38 256 34 248 32 Z" fill="url(#coat)"/>
+        <g filter="url(#fluffy)">
+          <rect x="216" y="27" width="34" height="9" rx="4.5" fill="#f4f8fc"/>
+          <circle cx="271" cy="45" r="5.5" fill="#f4f8fc"/>
+        </g>
+      </g>
+      <!-- arm holding the reins -->
+      <path d="M222 66 C210 72 200 80 192 86" stroke="url(#coat)" stroke-width="9" stroke-linecap="round" fill="none"/>
+      <circle cx="190" cy="86" r="5" fill="#1d1d24"/>
+      <!-- free arm, waves at the landing -->
+      <g class="santa-arm">
+        <path d="M252 66 C262 58 268 50 272 42" stroke="url(#coat)" stroke-width="8.5" stroke-linecap="round" fill="none"/>
+        <circle cx="273" cy="39" r="5" fill="#1d1d24"/>
+      </g>
+    </g>
+
+    <!-- sleigh body -->
+    <path d="M176 96 C176 86 184 82 194 82 L272 80 C282 60 304 54 312 66 C318 76 308 86 298 84 L296 122 C296 130 290 134 282 134 L192 134 C182 134 176 128 176 118 Z" fill="url(#sled)"/>
+    <path d="M184 92 C190 88 200 88 206 88 L272 86 C278 76 292 66 304 70" stroke="url(#gold)" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M196 104 C220 98 244 98 268 106 C256 112 228 112 196 104 Z" fill="none" stroke="url(#gold)" stroke-width="2"/>
+    <circle cx="232" cy="104" r="4" fill="url(#gold)"/>
+    <path d="M186 96 C190 112 200 124 214 128" stroke="#ffffff" stroke-opacity=".28" stroke-width="3" fill="none"/>
+    <!-- runners -->
+    <path d="M200 134 L198 148 M280 134 L282 148" stroke="url(#gold)" stroke-width="4"/>
+    <path d="M160 150 L292 150 C306 150 312 140 306 132" stroke="url(#gold)" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M160 150 C148 150 144 138 154 134 C160 132 164 138 158 142" stroke="url(#gold)" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>

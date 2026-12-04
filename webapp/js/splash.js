@@ -1,29 +1,33 @@
 // RentaGift intro (v5): the shield halves slam together, the crown drops on top, and the logo stays in the middle
 // of the screen while «RentaGift» fades in under it. About 2.5 s; splash_sfx_soft.mp3 follows it.
 // Winter (js/snow.js → window.__season): snow falls, a snow drift and a waving snowman rise from the bottom, and a
-// Santa hat drops onto the crown at the end (about 3.3 s in all).
+// Santa hat drops onto the crown, and Santa's sleigh with two reindeer flies out from behind the logo, leaving a
+// trail of sparkles, lands on the snow with a puff and laughs «Ho-ho-ho» (winter_sfx.mp3: sleigh bells + the voice).
 // When it finishes it sets window.__splashDone and fires `splash:done`; app.js then fades the splash out.
 // Sound may be blocked by the browser until the user taps — then the intro simply plays silently.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var screen = $('sp2-screen'), stage = $('sp2-stage'), logo = $('sp2-logo'), glow = $('sp2-glow'), ring = $('sp2-ring');
   var pL = $('sp2-L'), pR = $('sp2-R'), pC = $('sp2-C'), name = $('sp2-name');
-  var hat = $('sp2-hat'), snowman = $('sp2-snowman'), drift = $('sp2-drift'), snowCanvas = $('sp2-snow');
+  var hat = $('sp2-hat'), snowman = $('sp2-snowman'), drift = $('sp2-drift'), snowCanvas = $('sp2-snow'), sleigh = $('sp2-sleigh');
   if (!screen || !logo || !logo.animate) { finish(); return; }
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var WINTER = window.__season === 'winter' && !!hat && !!snowman;
+  var WINTER = window.__season === 'winter' && !!hat && !!snowman && !!sleigh;
   // the winter pictures are inlined so their parts (pompom, waving arm) can move on their own
   var loadArt = WINTER && window.fetch ? Promise.all([
-    fetch('/static/img/splash/santa-hat.svg?v=1').then(function (r) { return r.text(); }).then(function (t) { hat.innerHTML = t; }),
-    fetch('/static/img/splash/snowman.svg?v=1').then(function (r) { return r.text(); }).then(function (t) { snowman.innerHTML = t; })
-  ]).catch(function () { WINTER = false; }) : Promise.resolve();
+    fetch('/static/img/splash/santa-hat.svg?v=2').then(function (r) { return r.text(); }).then(function (t) { hat.innerHTML = t; }),
+    fetch('/static/img/splash/snowman.svg?v=1').then(function (r) { return r.text(); }).then(function (t) { snowman.innerHTML = t; }),
+    fetch('/static/img/splash/sleigh.svg?v=1').then(function (r) { return r.text(); }).then(function (t) { sleigh.innerHTML = t; })
+  ]).then(function () { WINTER = WINTER && !!sleigh.firstElementChild; }).catch(function () { WINTER = false; }) : Promise.resolve();
 
   // ---------- timeline (ms) ----------
   var SIDE_IN = 350, SIDE_HIT = 800;
   var CROWN_IN = 1000, CROWN_HIT = 1420;
   var NAME_IN = 1550, NAME_DUR = 520;
   var END = 2500;
-  var SNOWMAN_IN = 1350, HAT_IN = 2080, HAT_LAND = 2520, WINTER_END = 3350;
+  var SNOWMAN_IN = 1350, HAT_IN = 1750, HAT_LAND = 2190;
+  var SLEIGH_IN = 2050, SLEIGH_LAND = 3950, WINTER_END = 5000;
+  var WINTER_SFX_AT = 1.45;   // seconds into winter_sfx.mp3 where «Ho-ho-ho» starts (sleigh bells before it)
   var VOLUME = 0.8;           // the file itself is already soft; this keeps a little headroom
 
   // ---------- sound ----------
@@ -31,9 +35,27 @@
   var AC = window.AudioContext || window.webkitAudioContext;
   var actx = null, sfx = null, src = null, audioEl = null;
   try { actx = AC ? new AC() : null; } catch (e) { actx = null; }
-  var loadSfx = actx && window.fetch ? fetch(SFX).then(function (r) { return r.arrayBuffer(); })
-    .then(function (b) { return new Promise(function (ok, no) { actx.decodeAudioData(b, ok, no); }); })
-    .then(function (buf) { sfx = buf; }).catch(function () {}) : Promise.resolve();
+  var WSFX = '/static/img/splash/winter_sfx.mp3?v=1', wsfx = null, wAudio = null;
+  function decodeUrl(url) {
+    return fetch(url).then(function (r) { return r.arrayBuffer(); })
+      .then(function (b) { return new Promise(function (ok, no) { actx.decodeAudioData(b, ok, no); }); });
+  }
+  var loadSfx = actx && window.fetch ? Promise.all([
+    decodeUrl(SFX).then(function (buf) { sfx = buf; }).catch(function () {}),
+    WINTER ? decodeUrl(WSFX).then(function (buf) { wsfx = buf; }).catch(function () {}) : null
+  ]) : Promise.resolve();
+  // the winter sound (bells while the sleigh flies, then «Ho-ho-ho» at the landing); it is let to finish on its own
+  function playWinterSound() {
+    if (reduce) return;
+    if (actx && wsfx && actx.state === 'running') {
+      try {
+        var g = actx.createGain(); g.gain.value = VOLUME; g.connect(actx.destination);
+        var s2 = actx.createBufferSource(); s2.buffer = wsfx; s2.connect(g); s2.start(actx.currentTime + 0.02);
+        return;
+      } catch (e) { /* fall back to <audio> */ }
+    }
+    try { wAudio = new Audio(WSFX); wAudio.volume = VOLUME; var p = wAudio.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* no sound */ }
+  }
   var unlock = function () { if (actx && actx.state !== 'running') actx.resume().catch(function () {}); };
   ['pointerdown', 'touchstart', 'keydown'].forEach(function (e) { addEventListener(e, unlock, { once: true, passive: true }); });
 
@@ -84,7 +106,7 @@
     name.style.top = (lr.bottom - sr.top + 18) + 'px';
 
     if (reduce) {
-      [pL, pR, pC, name].concat(WINTER ? [hat, snowman, drift] : []).forEach(function (n) { A(n, [{ opacity: 1 }], { duration: 1 }); });
+      [pL, pR, pC, name].concat(WINTER ? [hat, snowman, drift, sleigh] : []).forEach(function (n) { A(n, [{ opacity: 1 }], { duration: 1 }); });
       setTimeout(finish, 600); return;
     }
     if (WINTER) winter();
@@ -135,13 +157,69 @@
     hat.style.transformOrigin = '45% 85%';
     A(hat, [
       { opacity: 0, transform: 'translate(-18px,-240px) rotate(-38deg) scale(1.15)', easing: 'cubic-bezier(.45,0,.9,.5)' },
-      { opacity: 1, transform: 'translate(0,0) rotate(-6deg) scale(1)', offset: .74, easing: 'ease-out' },
-      { opacity: 1, transform: 'translate(0,3px) rotate(-10deg) scale(1.06,.9)', offset: .84, easing: 'ease-in-out' },
-      { opacity: 1, transform: 'translate(0,-4px) rotate(-5deg) scale(.98,1.04)', offset: .93, easing: 'ease-in' },
-      { opacity: 1, transform: 'translate(0,0) rotate(-7deg) scale(1)' }
+      { opacity: 1, transform: 'translate(0,0) rotate(1deg) scale(1)', offset: .74, easing: 'ease-out' },
+      { opacity: 1, transform: 'translate(0,3px) rotate(-2deg) scale(1.05,.9)', offset: .84, easing: 'ease-in-out' },
+      { opacity: 1, transform: 'translate(0,-4px) rotate(1deg) scale(.98,1.04)', offset: .93, easing: 'ease-in' },
+      { opacity: 1, transform: 'translate(0,0) rotate(0) scale(1)' }
     ], { duration: (HAT_LAND - HAT_IN) / 0.74, delay: HAT_IN });
     setTimeout(function () { hat.classList.add('landed'); }, HAT_LAND);
     impact(HAT_LAND, 0.45);
+    setTimeout(flySleigh, SLEIGH_IN);
+  }
+
+  // Santa's sleigh: comes out from behind the logo small and far away, swings out to the left, grows as it comes
+  // closer and lands on the snow drift with a puff of snow; then Santa laughs and waves.
+  function flySleigh() {
+    var scr = screen.getBoundingClientRect(), lr = logo.getBoundingClientRect(), fr = sleigh.getBoundingClientRect();
+    var dx = (lr.left + lr.width / 2) - (fr.left + fr.width / 2), dy = (lr.top + lr.height * .4) - (fr.top + fr.height / 2);
+    var DUR = SLEIGH_LAND - SLEIGH_IN, TOUCH = .86;
+    // the bells start while it flies so that «Ho-ho-ho» comes right as the runners touch the snow
+    setTimeout(playWinterSound, Math.max(0, DUR * TOUCH - WINTER_SFX_AT * 1000));
+    sleigh.classList.add('flying');
+    sleigh.style.zIndex = '2';                 // behind the logo at first…
+    setTimeout(function () { sleigh.style.zIndex = '6'; }, DUR * .22);   // …in front of everything once it is out
+    A(sleigh, [
+      { opacity: 0, transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.12) rotate(4deg)' },
+      { opacity: 1, transform: 'translate(' + (dx - 50) + 'px,' + (dy - 70) + 'px) scale(.24) rotate(6deg)', offset: .18 },
+      { opacity: 1, transform: 'translate(' + (dx * .2 - 70) + 'px,' + (dy * .62 - 60) + 'px) scale(.55) rotate(-4deg)', offset: .45 },
+      { opacity: 1, transform: 'translate(' + (fr.width * .35) + 'px,' + (dy * .2) + 'px) scale(.85) rotate(-9deg)', offset: .7 },
+      { opacity: 1, transform: 'translate(14px,-4px) scale(1) rotate(-2deg)', offset: TOUCH, easing: 'ease-out' },
+      { opacity: 1, transform: 'translate(3px,1px) scale(1.03,.95) rotate(0)', offset: .93, easing: 'ease-in-out' },
+      { opacity: 1, transform: 'translate(0,0) scale(1) rotate(0)' }
+    ], { duration: DUR, easing: 'cubic-bezier(.4,.05,.45,1)' });
+    // a trail of golden sparkles behind the runners while it flies
+    var trail = setInterval(function () {
+      var r = sleigh.getBoundingClientRect();
+      spark(r.left + r.width * .9 - scr.left, r.top + r.height * .9 - scr.top, r.width / 230);
+    }, 40);
+    setTimeout(function () { clearInterval(trail); }, DUR * TOUCH);
+    setTimeout(function () {
+      var r = sleigh.getBoundingClientRect();
+      puff(r.left + r.width * .55 - scr.left, r.bottom - scr.top - r.height * .04, r.width);
+      shake(0, .35);
+    }, DUR * TOUCH);
+    setTimeout(function () { sleigh.classList.remove('flying'); sleigh.classList.add('landed'); }, DUR);
+  }
+  function spark(x, y, k) {
+    var s = document.createElement('i'), size = (3 + Math.random() * 4) * Math.max(.4, k);
+    s.className = 'sp2-spark';
+    s.style.cssText = 'left:' + x + 'px;top:' + y + 'px;width:' + size + 'px;height:' + size + 'px';
+    screen.appendChild(s);
+    A(s, [{ opacity: 1, transform: 'translate(-50%,-50%) scale(1)' },
+      { opacity: 0, transform: 'translate(' + (8 + Math.random() * 18) + 'px,' + (10 + Math.random() * 22) + 'px) scale(.2)' }],
+      { duration: 650 + Math.random() * 350, easing: 'ease-out' }).onfinish = function () { s.remove(); };
+  }
+  function puff(x, y, w) {
+    for (var i = 0; i < 18; i++) {
+      var p = document.createElement('i'), size = 4 + Math.random() * 9, ang = Math.PI * (1.05 + Math.random() * .9);
+      var dist = w * (.12 + Math.random() * .3);
+      p.className = 'sp2-puff';
+      p.style.cssText = 'left:' + (x + (Math.random() - .5) * w * .7) + 'px;top:' + y + 'px;width:' + size + 'px;height:' + size + 'px';
+      screen.appendChild(p);
+      A(p, [{ opacity: .95, transform: 'translate(-50%,-50%) scale(.6)' },
+        { opacity: 0, transform: 'translate(' + Math.cos(ang) * dist + 'px,' + (Math.sin(ang) * dist * .55) + 'px) scale(1.4)' }],
+        { duration: 700 + Math.random() * 400, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = function () { this.effect.target.remove(); };
+    }
   }
 
   function finish() {
@@ -149,7 +227,7 @@
     window.__splashDone = true;
     window.dispatchEvent(new Event('splash:done'));
   }
-  window.addEventListener('splash:done', function () { setTimeout(stopSound, 900); });
+  window.addEventListener('splash:done', function () { setTimeout(stopSound, 900); });   // the winter «Ho-ho-ho» is let to finish
 
   var started = false;
   var start = function () { if (started) return; started = true; requestAnimationFrame(play); };
@@ -160,5 +238,5 @@
   // the intro must never be held back by sound or slow images for long
   Promise.all([images, resumed, Promise.race([loadSfx, new Promise(function (r) { setTimeout(r, 700); })])])
     .then(function () { return document.fonts ? document.fonts.ready : null; }).then(start, start);
-  setTimeout(finish, 6000);   // safety: never hold the app longer than this
+  setTimeout(finish, 7500);   // safety: never hold the app longer than this
 })();

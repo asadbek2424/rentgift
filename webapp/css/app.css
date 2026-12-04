@@ -1323,8 +1323,8 @@ details.alt-way summary:focus { outline: none; }
 .tgg-comment textarea { width: 100%; resize: none; font: inherit; padding-bottom: 22px; }
 .tgg-comment em { position: absolute; right: 12px; bottom: 8px; font-style: normal; font-size: 11.5px; color: var(--hint, #8b95a5); }
 /* ---------------------------------------------------------------- winter (js/snow.js sets html[data-season="winter"]) */
-.sp2-hat, .sp2-snow, .sp2-drift, .sp2-snowman { display: none; }
-html[data-season="winter"] .sp2-hat { display: block; position: absolute; left: -3%; top: -35%; width: 114%; z-index: 4; opacity: 0;
+.sp2-hat, .sp2-snow, .sp2-drift, .sp2-snowman, .sp2-sleigh { display: none; }
+html[data-season="winter"] .sp2-hat { display: block; position: absolute; left: .5%; top: -41%; width: 99%; z-index: 4; opacity: 0;
   pointer-events: none; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)); }
 .sp2-hat svg, .sp2-snowman svg { display: block; width: 100%; height: auto; overflow: visible; }
 .sp2-hat .hat-pom { transform-box: fill-box; transform-origin: 20% 0%; }
@@ -1335,7 +1335,7 @@ html[data-season="winter"] .sp2-drift { display: block; position: absolute; left
   pointer-events: none; border-radius: 55% 45% 0 0 / 38% 30% 0 0;
   background: radial-gradient(120% 90% at 50% 0%, #ffffff 0%, #e8f1fb 45%, #c4d6ea 100%);
   box-shadow: 0 -10px 40px rgba(170, 210, 255, .25); }
-html[data-season="winter"] .sp2-snowman { display: block; position: absolute; right: 9%; bottom: calc(10% + var(--safe-bottom, 0px)); width: 112px;
+html[data-season="winter"] .sp2-snowman { display: block; position: absolute; right: 4%; bottom: calc(10% + var(--safe-bottom, 0px)); width: 96px;
   z-index: 4; opacity: 0; pointer-events: none; }
 @media (max-height: 640px) { html[data-season="winter"] .sp2-snowman { width: 84px; bottom: 9%; } }
 .sp2-snowman .sm-arm { transform-box: fill-box; transform-origin: 0% 90%; }
@@ -1343,6 +1343,28 @@ html[data-season="winter"] .sp2-snowman { display: block; position: absolute; ri
 @keyframes rg-wave { from { transform: rotate(10deg); } to { transform: rotate(-22deg); } }
 .sp2-snowman .sm-eyes { transform-box: fill-box; transform-origin: 50% 50%; animation: rg-blink 3.2s infinite; }
 @keyframes rg-blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+/* Santa's sleigh: flies out from behind the logo and lands on the snow on the left */
+html[data-season="winter"] .sp2-sleigh { display: block; position: absolute; left: 3%; bottom: calc(9.5% + var(--safe-bottom, 0px));
+  width: min(54%, 220px); z-index: 2; opacity: 0; pointer-events: none; transform-origin: 50% 80%; }
+@media (max-height: 640px) { html[data-season="winter"] .sp2-sleigh { width: min(50%, 190px); bottom: 8%; } }
+.sp2-sleigh svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .35)); }
+.sp2-sleigh .rd-legf, .sp2-sleigh .rd-legh { transform-box: fill-box; transform-origin: 50% 0%; }
+.sp2-sleigh.flying .rd-legf { animation: rg-gallop-f .34s ease-in-out infinite alternate; }
+.sp2-sleigh.flying .rd-legh { animation: rg-gallop-h .34s ease-in-out infinite alternate; }
+.sp2-sleigh.flying .rd-far { animation-delay: -.17s; }
+@keyframes rg-gallop-f { from { transform: rotate(-38deg); } to { transform: rotate(12deg); } }
+@keyframes rg-gallop-h { from { transform: rotate(-14deg); } to { transform: rotate(40deg); } }
+.sp2-sleigh .rd-glow { transform-box: fill-box; transform-origin: 50% 50%; animation: rg-nose 1.2s ease-in-out infinite alternate; }
+@keyframes rg-nose { from { opacity: .45; transform: scale(.8); } to { opacity: 1; transform: scale(1.25); } }
+.sp2-sleigh .santa-body { transform-box: fill-box; transform-origin: 50% 100%; }
+.sp2-sleigh .santa-arm { transform-box: fill-box; transform-origin: 0% 100%; }
+.sp2-sleigh.landed .santa-body { animation: rg-laugh .8s ease-in-out 3; }
+.sp2-sleigh.landed .santa-arm { animation: rg-santa-wave .45s ease-in-out 6 alternate; }
+@keyframes rg-laugh { 0%, 100% { transform: scale(1); } 20% { transform: scale(1.03, .95); } 40% { transform: scale(.98, 1.04); } 60% { transform: scale(1.02, .97); } }
+@keyframes rg-santa-wave { from { transform: rotate(8deg); } to { transform: rotate(-20deg); } }
+.sp2-spark { position: absolute; border-radius: 50%; pointer-events: none; z-index: 5;
+  background: radial-gradient(circle, #fff 0 30%, #ffe08a 45%, rgba(255, 200, 80, 0) 72%); box-shadow: 0 0 8px rgba(255, 214, 120, .9); }
+.sp2-puff { position: absolute; border-radius: 50%; pointer-events: none; z-index: 7; background: radial-gradient(circle, #fff 0 45%, rgba(230, 240, 252, .0) 72%); }
 /* light snow over the whole Mini App: above the content, never in the way of a tap */
 #app-snow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 25; pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { #app-snow { display: none; } .sp2-hat .hat-pom, .sp2-snowman .sm-arm, .sp2-snowman .sm-eyes { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #app-snow { display: none; } .sp2-hat .hat-pom, .sp2-snowman .sm-arm, .sp2-snowman .sm-eyes, .sp2-sleigh * { animation: none !important; } }
