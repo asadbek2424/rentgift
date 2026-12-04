@@ -1,6 +1,6 @@
-import { useState, createContext, useContext, useCallback, useRef } from 'react';
+import { useState, useEffect, createContext, useContext, useCallback, useRef } from 'react';
 import { NavLink, useLocation, useNavigate, Outlet, Navigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   LayoutDashboard, Wallet, Users, Megaphone, ScrollText, Settings, Search, Bot, Menu, X, LogOut, RefreshCw,
   ShoppingBag, Star, Calculator, ExternalLink, SlidersHorizontal, Radio, Link2Off, TicketPercent, PieChart, ShieldCheck,
@@ -59,7 +59,7 @@ export function useAction() {
   }, [toast, counts]);
 }
 
-function Sidebar({ counts, onNavigate }) {
+function Sidebar({ counts, onNavigate, mobile = false }) {
   const userbotOn = counts.userbot === 'on';
   return (
     <div className="flex h-full flex-col">
@@ -88,7 +88,9 @@ function Sidebar({ counts, onNavigate }) {
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-xl bg-white/80 shadow-sm" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+                        {isActive && (mobile
+                          ? <span className="absolute inset-0 rounded-xl bg-white/80 shadow-sm" />
+                          : <motion.span layoutId="nav-active" className="absolute inset-0 rounded-xl bg-white/80 shadow-sm" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />)}
                         <Icon size={17} className="relative" />
                         <span className="relative flex-1">{label}</span>
                         {badge > 0 && <span className="relative rounded-full bg-sky-500 px-1.5 text-[11px] font-semibold text-white">{badge}</span>}
@@ -134,6 +136,7 @@ export default function Layout() {
   const [toast, setToast] = useState(null);
   const [q, setQ] = useState('');
   const toastTimer = useRef();
+  useEffect(() => { setMobileOpen(false); }, [location.pathname, location.search]);
   const dash = useApi(getSession() ? '/dashboard' : null, { refreshMs: 60000 });
   const showToast = useCallback((msg) => {
     setToast(msg);
@@ -159,16 +162,15 @@ export default function Layout() {
             <Sidebar counts={counts} />
           </aside>
 
-          <AnimatePresence>
-            {mobileOpen && (
-              <motion.div className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMobileOpen(false)}>
-                <motion.aside className="glass-strong h-full w-72 rounded-r-2xl p-4" initial={{ x: -300 }} animate={{ x: 0 }} exit={{ x: -300 }} onClick={(e) => e.stopPropagation()}>
-                  <button className="absolute right-3 top-3 rounded-lg p-1 text-slate-500" onClick={() => setMobileOpen(false)}><X size={18} /></button>
-                  <Sidebar counts={counts} onNavigate={() => setMobileOpen(false)} />
-                </motion.aside>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {/* phone menu: always in the page and only slid in/out with CSS. (With an exit animation it could get stuck
+              half-closed after picking a page — an invisible layer then stayed over the screen and nothing was tappable.) */}
+          <div className={`fixed inset-0 z-40 lg:hidden ${mobileOpen ? '' : 'pointer-events-none'}`} aria-hidden={!mobileOpen}>
+            <div className={`absolute inset-0 bg-slate-900/40 transition-opacity duration-200 ${mobileOpen ? 'opacity-100' : 'opacity-0'}`} onClick={() => setMobileOpen(false)} />
+            <aside className={`glass-strong absolute inset-y-0 left-0 w-72 rounded-r-2xl p-4 transition-transform duration-200 ease-out ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+              <button className="absolute right-3 top-3 rounded-lg p-1 text-slate-500" onClick={() => setMobileOpen(false)}><X size={18} /></button>
+              <Sidebar counts={counts} onNavigate={() => setMobileOpen(false)} mobile />
+            </aside>
+          </div>
 
           <div className="min-w-0 flex-1">
             <header className="glass mb-6 flex items-center gap-3 rounded-2xl px-3 py-2.5 sm:px-4">
