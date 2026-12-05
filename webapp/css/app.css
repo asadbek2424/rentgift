@@ -1442,4 +1442,3 @@ button, a, .tab, [role="button"], .gift-card { touch-action: manipulation; }
 .guide-video:active { transform: scale(.98); }
 
 /* Stars / Premium: not enough on the balance — the button leads to the top-up page */
-.sp-cta .btn.topup { background: linear-gradient(180deg, #ffb340, #f08a12) !important; color: #2a1600; box-shadow: 0 10px 26px -10px rgba(255, 160, 40, .9) !important; }
