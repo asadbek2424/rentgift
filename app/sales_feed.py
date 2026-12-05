@@ -1,16 +1,19 @@
-"""«✅ Yangi savdo» posts in the sales channel (SALES_CHANNEL, e.g. @lord_otziflar).
+"""Sale posts in the sales channel (SALES_CHANNEL, e.g. @lord_otziflar).
 
 Every paid gift / username / number rental and every Stars / Premium purchase is announced there:
 
-    ✅ Yangi savdo
+    💎 RentaGift 🎁
+    ⏳ Ijara xaridi #74
 
-    🎁 Xizmat: Gift ijarasi — Ice Cream #174741
-    📦 Muddat: 7 kun
-    💰 Narx: 5 237 so'm
-    👤 Xaridor: @username
-    🕐 03.12.2026 15:06
+    ┃ 🆔 Foydalanuvchi ID: 6850166021
+    ┃ 🔗 Username: @username
 
-    🤖 Buyurtma: @arenda_giftbot
+    ┃ 🎁 Ijara: Heart Locket #139          (links to t.me/nft/HeartLocket-139)
+    ┃ 📅 Muddat: 2 kun
+    ┃ 💰 To'lagani: 37 100 so'm
+    ┃ 📦 Holati: ✅ Ijara tasdiqlandi
+
+    [ Ijaraga olish ]                       (URL button that opens the bot / Mini App)
 
 The bot must be an admin of the channel with the right to post. A failure is only logged: a sale is never held
 back because the channel post did not go through.
@@ -20,14 +23,14 @@ from __future__ import annotations
 
 import html
 import logging
-from datetime import datetime, timezone
-from zoneinfo import ZoneInfo
+import re
+
+from aiogram.types import InlineKeyboardButton, InlineKeyboardMarkup
 
 from .context import AppContext
 from .db import Session, User
 
 log = logging.getLogger(__name__)
-TZ = ZoneInfo("Asia/Tashkent")
 
 
 def _money(amount: int) -> str:
@@ -43,6 +46,21 @@ async def _buyer(user_id: int) -> str:
     return html.escape(name[:1] + "***")          # no username: don't print the full name
 
 
+def _nft_link(name: str) -> str:
+    """«Heart Locket #139» → t.me/nft/HeartLocket-139 (empty when the name has no number)."""
+    collection, _, number = (name or "").rpartition(" #")
+    key = re.sub(r"[^A-Za-z0-9]", "", collection)
+    return f"https://t.me/nft/{key}-{number}" if key and number.isdigit() else ""
+
+
+def _button(ctx: AppContext, text: str) -> InlineKeyboardMarkup | None:
+    if not ctx.bot_username:
+        return None
+    # channels can't carry web_app buttons: a t.me link opens the Mini App (Main Mini App) or the bot chat
+    url = f"https://t.me/{ctx.bot_username}?" + ("startapp" if ctx.bot_main_app else "start=channel")
+    return InlineKeyboardMarkup(inline_keyboard=[[InlineKeyboardButton(text=text, url=url)]])
+
+
 def _chat(ctx: AppContext) -> str | None:
     raw = (getattr(ctx.settings, "sales_channel", "") or "").strip()
     if not raw or ctx.bot is None:
@@ -52,38 +70,38 @@ def _chat(ctx: AppContext) -> str | None:
     return "@" + raw.lstrip("@").split("/")[-1]
 
 
-async def post(ctx: AppContext, *, icon: str, service: str, line2: str, price: int, user_id: int,
-               when: datetime | None = None, anonymous: bool = False) -> None:
+async def post(ctx: AppContext, *, title: str, item: str, lines: list[str], price: int, user_id: int,
+               status: str, button: str, anonymous: bool = False) -> None:
+    """`item` and `lines` are ready HTML (escaped by the caller)."""
     chat = _chat(ctx)
     if chat is None:
         return
-    when = (when or datetime.now(timezone.utc)).astimezone(TZ)
-    bot = f"@{ctx.bot_username}" if ctx.bot_username else ""
-    text = (f"✅ <b>Yangi savdo</b>\n\n"
-            f"{icon} Xizmat: {html.escape(service)}\n"
-            f"📦 {html.escape(line2)}\n"
-            f"💰 Narx: {_money(price)}\n"
-            f"👤 Xaridor: {'anonim' if anonymous else await _buyer(user_id)}\n"
-            f"🕐 {when:%d.%m.%Y %H:%M}"
-            + (f"\n\n🤖 Buyurtma: {bot}" if bot else ""))
+    brand = html.escape(getattr(ctx.settings, "app_name", "") or "RentaGift")
+    who = (f"🆔 <b>Foydalanuvchi ID:</b> anonim" if anonymous
+           else f"🆔 <b>Foydalanuvchi ID:</b> <code>{user_id}</code>\n🔗 <b>Username:</b> {await _buyer(user_id)}")
+    body = "\n".join([item, *lines, f"💰 <b>To'lagani:</b> {_money(price)}", f"📦 <b>Holati:</b> {status}"])
+    text = (f"💎 <b>{brand}</b> 🎁\n{title}\n\n"
+            f"<blockquote>{who}</blockquote>\n\n<blockquote>{body}</blockquote>")
     try:
-        await ctx.bot.send_message(chat, text, disable_web_page_preview=True)
+        await ctx.bot.send_message(chat, text, disable_web_page_preview=True, reply_markup=_button(ctx, button))
     except Exception as exc:  # noqa: BLE001 — the sale itself is already done
         log.warning("Sales channel post to %s failed: %s", chat, exc)
 
 
 async def order_paid(ctx: AppContext, order) -> None:
     category = order.category or "gift"
+    name = html.escape(order.nft_name or "")
     if category == "username":
-        icon, service = "👤", f"Username ijarasi — {order.nft_name}"
+        item = f"👤 <b>Ijara:</b> {name}"
     elif category == "number":
-        icon, service = "📞", "Anonim raqam ijarasi"
+        item = f"📞 <b>Ijara:</b> Anonim raqam {name}".rstrip()
     else:
-        icon, service = "🎁", f"Gift ijarasi — {order.nft_name}"
-    if (order.kind or "rent") == "extend":
-        service += " (uzaytirish)"
-    await post(ctx, icon=icon, service=service, line2=f"Muddat: {order.days} kun", price=int(order.amount_uzs),
-               user_id=order.user_id)
+        link = _nft_link(order.nft_name)
+        item = f"🎁 <b>Ijara:</b> " + (f'<a href="{link}">{name}</a>' if link else name)
+    extend = (order.kind or "rent") == "extend"
+    await post(ctx, title=f"⏳ <b>{'Ijara uzaytirildi' if extend else 'Ijara xaridi'} #{order.id}</b>", item=item,
+               lines=[f"📅 <b>Muddat:</b> {order.days} kun"], price=int(order.amount_uzs), user_id=order.user_id,
+               status="✅ " + ("Ijara uzaytirildi" if extend else "Ijara tasdiqlandi"), button="Ijaraga olish")
 
 
 async def purchase_done(ctx: AppContext, purchase) -> None:
@@ -92,11 +110,13 @@ async def purchase_done(ctx: AppContext, purchase) -> None:
         import json as _json
         meta = (_json.loads(purchase.tx_json or "{}") or {}) if getattr(purchase, "tx_json", "") else {}
         emoji, anonymous = meta.get("emoji", "🎁"), bool(meta.get("anonymous", False))
-        icon, service, line2 = "🎁", f"Telegram gift {emoji}", f"Narxi: {int(purchase.quantity)} ⭐"
+        title, item = "🎁 <b>Gift xaridi", f"🎁 <b>Gift:</b> Telegram gift {html.escape(emoji)}"
+        lines = [f"⭐ <b>Narxi:</b> {int(purchase.quantity)} Stars"]
     elif purchase.kind == "stars":
-        icon, service = "⭐", "Telegram Stars"
-        line2 = f"Miqdor: {int(purchase.quantity):,} ta".replace(",", " ")
+        title, item = "⭐ <b>Stars xaridi", "⭐ <b>Xizmat:</b> Telegram Stars"
+        lines = [f"🔢 <b>Miqdor:</b> " + f"{int(purchase.quantity):,} ta".replace(",", " ")]
     else:
-        icon, service, line2 = "💎", "Telegram Premium", f"Muddat: {purchase.quantity} oy"
-    await post(ctx, icon=icon, service=service, line2=line2, price=int(purchase.price_uzs), user_id=purchase.user_id,
-               anonymous=anonymous)
+        title, item = "💎 <b>Premium xaridi", "💎 <b>Xizmat:</b> Telegram Premium"
+        lines = [f"📅 <b>Muddat:</b> {purchase.quantity} oy"]
+    await post(ctx, title=f"{title} #{purchase.id}</b>", item=item, lines=lines, price=int(purchase.price_uzs),
+               user_id=purchase.user_id, status="✅ Yetkazildi", button="Xarid qilish", anonymous=anonymous)

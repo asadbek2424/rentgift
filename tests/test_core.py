@@ -1030,8 +1030,8 @@ def test_sales_channel_post():
     class Bot:
         def __init__(self):
             self.sent = []
-        async def send_message(self, chat, text, **_):
-            self.sent.append((chat, text))
+        async def send_message(self, chat, text, reply_markup=None, **_):
+            self.sent.append((chat, text, reply_markup))
 
     async def scenario():
         await init_db()
@@ -1039,15 +1039,17 @@ def test_sales_channel_post():
         ctx = AppContext(settings=get_settings().model_copy(update={"sales_channel": "lord_otziflar"}),
                          market=DemoMarketapp(), rates=RateProvider(), notifier=NullNotifier())
         ctx.bot, ctx.bot_username = Bot(), "arenda_giftbot"
-        order = type("O", (), {"category": "gift", "kind": "rent", "nft_name": "Ice Cream #174741", "days": 7,
+        order = type("O", (), {"id": 74, "category": "gift", "kind": "rent", "nft_name": "Ice Cream #174741", "days": 7,
                                "amount_uzs": 5237, "user_id": 951})()
         await sales_feed.order_paid(ctx, order)
-        chat, text = ctx.bot.sent[-1]
+        chat, text, kb = ctx.bot.sent[-1]
         assert chat == "@lord_otziflar"
-        for part in ("✅ <b>Yangi savdo</b>", "Gift ijarasi — Ice Cream #174741", "Muddat: 7 kun", "5 237 so'm",
-                     "@ali_uz", "🤖 Buyurtma: @arenda_giftbot"):
+        for part in ("Ijara xaridi #74", "<code>951</code>", '<a href="https://t.me/nft/IceCream-174741">Ice Cream #174741</a>',
+                     "Muddat:</b> 7 kun", "5 237 so'm", "@ali_uz", "✅ Ijara tasdiqlandi", "<blockquote>"):
             assert part in text, part
-        purchase = type("P", (), {"kind": "stars", "quantity": 1000, "price_uzs": 199000, "user_id": 951})()
+        button = kb.inline_keyboard[0][0]
+        assert button.text == "Ijaraga olish" and button.url == "https://t.me/arenda_giftbot?start=channel"
+        purchase = type("P", (), {"id": 5, "kind": "stars", "quantity": 1000, "price_uzs": 199000, "user_id": 951})()
         await sales_feed.purchase_done(ctx, purchase)
         assert "Telegram Stars" in ctx.bot.sent[-1][1] and "1 000 ta" in ctx.bot.sent[-1][1]
         ctx.settings = ctx.settings.model_copy(update={"sales_channel": ""})
