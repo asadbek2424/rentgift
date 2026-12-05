@@ -384,9 +384,9 @@ export async function starsView(view, h) {
   }
   const feeNote = info.fee_uzs ? `<p class="sp-fee">${h.esc(t('stars.fee_note', { amount: money(info.fee_uzs) }))}</p>` : '';
   view.innerHTML = `<div class="sp-wrap">${body}${feeNote}
+    <div class="sp-cta"><button class="btn" id="buy" disabled>${h.esc(t('stars.choose'))}</button></div>
     <p class="sp-bal">${h.esc(t('stars.balance_line', { amount: money(balance) }))} · <button class="link-btn" id="topup">${h.esc(t('stars.topup_link'))}</button></p>
-    <button class="link-btn sp-hist" id="hist">${h.esc(t('stars.history'))}</button><div id="plist" hidden></div></div>
-    <div class="sp-cta"><button class="btn" id="buy" disabled>${h.esc(t('stars.choose'))}</button></div>`;
+    <button class="link-btn sp-hist" id="hist">${h.esc(t('stars.history'))}</button><div id="plist" hidden></div></div>`;
 
   let qty = 0, price = 0, quoteSeq = 0, recipient = null;
   const buy = $('#buy', view);
