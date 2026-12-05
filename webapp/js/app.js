@@ -822,6 +822,21 @@ async function animateHero(hero, image, colors) {
 }
 
 // ------------------------------------------------------------------ gift sheet
+// «Instruksiya»: the channel post with the how-to video for renting a gift / a username (set in the admin panel)
+function guideBtn(category) {
+  const v = state.me?.app?.guide_video || {};
+  const url = category === 'username' ? v.username : (!category || category === 'gift') ? v.gift : '';
+  if (!url) return '';
+  return `<button class="guide-video" data-guide="${esc(url)}">${icons.play}<span><b>${esc(t('gift.guide_btn'))}</b><small>${esc(t('gift.guide_hint'))}</small></span>${icons.chevronRight}</button>`;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-guide]');
+  if (!b) return;
+  haptic();
+  const url = b.dataset.guide;
+  if (tg?.openTelegramLink && url.startsWith('https://t.me/')) tg.openTelegramLink(url); else openLink(url);
+});
+
 function giftSheet(g) {
   let days = Math.max(g.min_days, Math.min(g.max_days, 1));
   const attrs = [['model', g.model], ['symbol', g.symbol], ['backdrop', g.backdrop]].filter(([, v]) => v);
@@ -852,6 +867,7 @@ function giftSheet(g) {
     <div class="promo-box mt" id="promo-box"><button class="promo-open" id="promo-open">${icons.tag}<span>${esc(t('x.promo'))}</span></button></div>
     <div class="mt" id="bd"></div><p class="note center" id="ton" style="margin-top:6px"></p>
     ${g.sellable ? `<p class="note center sellable-note">${esc(t('gift.sellable'))}</p>` : ''}
+    ${guideBtn(g.category || 'gift')}
     <p class="note center">${esc(other ? t('catalog.other_hint') : t('gift.how'))}</p>
     <div class="sticky-cta"><button class="btn" id="rent">${esc(t('gift.rent'))}</button></div>`;
   api.track('view');                      // conversion funnel: a gift was opened
@@ -1330,6 +1346,8 @@ async function orderView(view, id) {
         ${o.kind !== 'extend' && ['expired', 'cancelled', 'refunded', 'failed'].includes(o.status) ? `<button class="btn mt" id="rerent">${icons.repeat.replace('<svg', '<svg width="18" height="18"')} ${esc(t('x.rerent'))}</button>` : ''}
         <button class="btn secondary mt" id="browse">${esc(t('rentals.browse'))}</button></div>`;
   }
+  // the how-to video while the customer still has something to do (pay, connect)
+  if (['awaiting_payment', 'awaiting_link'].includes(o.status)) body += guideBtn(o.category || 'gift');
   view.innerHTML = head + `<div class="mt">${body}</div>`;
   bindOrder(view, o);
   // countdowns

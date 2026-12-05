@@ -92,6 +92,8 @@
     "limits": "Muddat: {min}–{max} kun",
     "sellable": "ℹ️ Bu giftni egasi ijara paytida sotishi mumkin. Shunday bo'lsa, ijara erta tugaydi va to'lagan pulingiz to'liq balansingizga qaytadi.",
     "how": "To'lovdan keyin gift bir necha daqiqada Telegram profilingizga qo'yiladi.",
+    "guide_btn": "Instruksiya",
+    "guide_hint": "Qanday ijaraga olinadi — videoda ko'ring",
     "discount": "Chegirma",
     "discount_val": "kuniga {pct}% (2-kundan)"
   },

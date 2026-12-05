@@ -92,6 +92,8 @@
     "limits": "Period: {min}–{max} days",
     "sellable": "ℹ️ The owner may sell this gift during your rental. If so, the rental ends early and your full payment returns to your balance.",
     "how": "After payment the gift appears on your Telegram profile within a few minutes.",
+    "guide_btn": "Instructions",
+    "guide_hint": "How to rent — watch the video",
     "discount": "Discount",
     "discount_val": "{pct}% per day (from day 2)"
   },

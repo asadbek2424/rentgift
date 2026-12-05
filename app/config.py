@@ -28,6 +28,9 @@ class Settings(BaseSettings):
     channel_username: str = ""   # without @
     channel_popup: bool = True   # Mini App: invite popup for CHANNEL_USERNAME after the intro animation
     offer_url: str = ""          # public offer / terms page
+    # «Instruksiya» buttons in the Mini App: the channel posts with the how-to videos (renting a gift / a username)
+    guide_video_gift: str = "https://t.me/renta_giftuz/68"
+    guide_video_username: str = "https://t.me/renta_giftuz/70"
     init_data_max_age: int = 86400
     timezone: str = "Asia/Tashkent"
 

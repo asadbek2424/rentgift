@@ -35,6 +35,10 @@ FIELDS: list[dict] = [
     {"key": "channel_popup", "type": "bool", "group": "bot", "label": "Kanalga taklif oynasi (CHANNEL_POPUP)",
      "help": "Mini App ochilganda, kirish animatsiyasidan keyin «Kanalimizga qo'shiling» oynasi chiqadi (yuqoridagi kanal uchun). "
      "Mijoz yopsa, 24 soatgacha qayta chiqmaydi; kanalga a'zo bo'lganlarga umuman chiqmaydi (bot kanalda admin bo'lsa)."},
+    {"key": "guide_video_gift", "type": "url", "group": "bot", "label": "Gift ijarasi video-instruksiyasi (GUIDE_VIDEO_GIFT)",
+     "help": "Mini App'da gift oynasidagi «Instruksiya» tugmasi shu kanal postini ochadi (video). Masalan https://t.me/renta_giftuz/68. Bo'sh bo'lsa tugma ko'rinmaydi."},
+    {"key": "guide_video_username", "type": "url", "group": "bot", "label": "Username ijarasi video-instruksiyasi (GUIDE_VIDEO_USERNAME)",
+     "help": "Mini App'da username oynasidagi «Instruksiya» tugmasi shu kanal postini ochadi (video). Masalan https://t.me/renta_giftuz/70. Bo'sh bo'lsa tugma ko'rinmaydi."},
     {"key": "offer_url", "type": "url", "group": "bot", "label": "Ommaviy oferta havolasi (OFFER_URL)",
      "help": "Foydalanish shartlari sahifasi. https:// bilan boshlanishi kerak. Profil sahifasida «Ommaviy oferta» bo'lib chiqadi."},
     {"key": "default_lang", "type": "choice", "group": "bot", "label": "Standart til (DEFAULT_LANG)", "choices": ["uz", "ru", "en"],
