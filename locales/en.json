@@ -651,6 +651,7 @@
     "all_packs": "All packs",
     "custom": "Custom amount",
     "cta": "{n} Stars — {amount}",
+    "cta_topup": "Top up balance — {amount} more needed",
     "cta_gift": "Gift Premium — {amount}",
     "cta_self": "Get Premium — {amount}",
     "history": "Purchase history",

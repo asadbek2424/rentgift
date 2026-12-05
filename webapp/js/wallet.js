@@ -396,6 +396,10 @@ export async function starsView(view, h) {
     buy.textContent = seg === 'stars' ? t('stars.cta', { n: fmtN(qty), amount: money(price) })
       : t(self ? 'stars.cta_self' : 'stars.cta_gift', { amount: money(price) });
     buy.disabled = !recipient;
+    // not enough on the balance: say so on the button itself; pressing it opens the top-up page
+    const short = price - (h.state.me.user.balance_uzs || 0);
+    buy.classList.toggle('topup', short > 0);
+    if (short > 0) { buy.textContent = t('stars.cta_topup', { amount: money(short) }); buy.disabled = false; }
   };
   bindWho(view, h, seg, r => { recipient = r; paint(); });
   const select = (attr, value) => view.querySelectorAll(`[data-${attr}]`).forEach(b => b.classList.toggle('active', Number(b.dataset[attr]) === value));
@@ -432,8 +436,9 @@ export async function starsView(view, h) {
   };
   buy.onclick = async () => {
     const r = recipient;
-    if (!r || !qty) return;
-    if ((h.state.me.user.balance_uzs || 0) < price) { h.toast(t('stars.low'), true); h.openView('balance'); return; }
+    if (!qty) return;
+    if ((h.state.me.user.balance_uzs || 0) < price) { h.haptic(); h.openView('balance'); return; }
+    if (!r) return;
     const what = seg === 'stars' ? `${fmtN(qty)} ⭐` : `Premium ${t('stars.months', { n: qty })}`;
     if (!await askConfirm(t('stars.confirm', { what, to: r.username, amount: money(price) }))) return;
     buy.disabled = true;

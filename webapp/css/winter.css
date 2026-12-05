@@ -13,6 +13,7 @@ html[data-season="winter"] {
   --w-glow: rgba(47, 140, 255, .55);
   --w-edge: rgba(96, 165, 255, .42);
   --w-ground: 58px;               /* the snowy strip under the bottom bar */
+  --season-ground: var(--w-ground);       /* fixed buttons and toasts stay above the raised bottom bar */
 }
 /* night sky with faint stars (fixed, behind everything) */
 html[data-season="winter"] body {
