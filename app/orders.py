@@ -31,6 +31,7 @@ from .context import AppContext
 from .db import (Order, OrderEvent, OrderStatus as S, Session, User, aware, count_open_orders, get_setting,
                  set_setting, utcnow)
 from .marketapp import MarketappAuthError, MarketappError
+from .config import is_root_owner
 from .pricing import DAY, RateUnavailable, attr, duration_days, image_url, make_quote, pricing_config, rentable_days
 from .ton import canonical_address, same_address, ton_text, transaction_total_nano, validate_tonconnect_url
 
@@ -206,12 +207,14 @@ async def _listing(ctx: AppContext, nft_address: str) -> dict:
 
 
 # ---------------------------------------------------------------------------- user actions
-async def quote_for(ctx: AppContext, nft_address: str, days: int, raw: bool = False):
+async def quote_for(ctx: AppContext, nft_address: str, days: int, raw: bool = False, waived: bool = False):
     listing = await _listing(ctx, nft_address)
     try:
         config = (await pricing_config(ctx.rates)).for_category(listing.get("category"))
     except RateUnavailable:
         raise ServiceError("rate_unavailable", 503) from None
+    if waived:
+        config = config.waived()
     low, high = rentable_days(listing["min_duration"], listing["max_duration"], config)
     if not low <= days <= high:
         raise ServiceError("days_out_of_range")
@@ -248,6 +251,8 @@ async def create_order(ctx: AppContext, user_id: int, nft_address: str, days: in
         config = (await pricing_config(ctx.rates)).for_category(listing.get("category"))
     except RateUnavailable:
         raise ServiceError("rate_unavailable", 503) from None
+    if is_root_owner(user_id):
+        config = config.waived()
     low, high = rentable_days(listing["min_duration"], listing["max_duration"], config)
     if not low <= days <= high:
         raise ServiceError("days_out_of_range")
@@ -391,6 +396,8 @@ async def extension_quote(ctx: AppContext, user_id: int, parent_id: int, days: i
         config = (await pricing_config(ctx.rates)).for_category(parent.category)
     except RateUnavailable:
         raise ServiceError("rate_unavailable", 503) from None
+    if is_root_owner(user_id):
+        config = config.waived()
     result = {"max_days": max_days, "per_day_uzs": make_quote(ppd, 1, config).per_day_uzs}
     if days is not None:
         if not 1 <= days <= max_days:
@@ -417,6 +424,8 @@ async def create_extension(ctx: AppContext, user_id: int, parent_id: int, days: 
         config = (await pricing_config(ctx.rates)).for_category(parent.category)
     except RateUnavailable:
         raise ServiceError("rate_unavailable", 503) from None
+    if is_root_owner(user_id):
+        config = config.waived()
     quote = make_quote(ppd, days, config)
     prev_end = datetime.fromtimestamp(end, timezone.utc) if end else aware(parent.end_time)
     order = Order(

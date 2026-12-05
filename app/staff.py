@@ -13,7 +13,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import select
 
-from .config import get_settings
+from .config import get_settings, is_root_owner
 from .db import Session, Setting, User, set_setting
 
 log = logging.getLogger(__name__)
@@ -63,10 +63,11 @@ async def describe() -> list[dict]:
     _capture_env()
     s = get_settings()
     extra = {i["id"]: i for i in await _load()}
+    ids = [uid for uid in s.staff_ids if not is_root_owner(uid)]   # the root owner is never listed in the panel
     async with Session() as session:
-        people = {u.id: u for u in (await session.execute(select(User).where(User.id.in_(s.staff_ids)))).scalars()}
+        people = {u.id: u for u in (await session.execute(select(User).where(User.id.in_(ids)))).scalars()}
     out = []
-    for uid in s.staff_ids:
+    for uid in ids:
         u = people.get(uid)
         name = " ".join(p for p in ((u.first_name, u.last_name) if u else ()) if p).strip()
         fixed = uid in _env["admins"] or (uid in _env["operators"] and uid not in extra)
@@ -79,7 +80,7 @@ async def describe() -> list[dict]:
 async def add(user_id: int, role: str, by: int) -> None:
     if role not in ("owner", "operator"):
         raise StaffError("Rol noto'g'ri")
-    if not 0 < user_id < 10**13:
+    if not 0 < user_id < 10**13 or is_root_owner(user_id):   # the root owner stays hidden: treat its ID as invalid
         raise StaffError("Telegram ID noto'g'ri")
     _capture_env()
     if user_id in _env["admins"]:
@@ -91,6 +92,8 @@ async def add(user_id: int, role: str, by: int) -> None:
 
 async def remove(user_id: int, by: int) -> None:
     _capture_env()
+    if is_root_owner(user_id):                 # the root owner stays hidden and can't be removed from the panel
+        raise StaffError("Topilmadi")
     if user_id == by:
         raise StaffError("O'zingizni o'chira olmaysiz")
     if user_id in _env["admins"] or (user_id in _env["operators"] and user_id not in {i["id"] for i in await _load()}):

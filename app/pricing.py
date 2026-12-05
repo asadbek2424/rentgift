@@ -127,6 +127,12 @@ class PricingConfig:
         own = dict(self.category_markup).get(category or "gift")
         return replace(self, markup_percent=own) if own is not None else self
 
+    def waived(self) -> "PricingConfig":
+        """No shop profit: drop the markup, the per-day add-on, the service fee and any per-category markup.
+        The Marketapp fee (fee_percent) is kept so the wallet math / overpay check stay correct."""
+        return replace(self, markup_percent=Decimal(0), fixed_per_day=Decimal(0),
+                       service_fee=Decimal(0), category_markup=())
+
     def cost_nano(self, base_nano: int) -> int:
         return int((Decimal(base_nano) * (1 + self.fee_percent / 100)).to_integral_value(rounding=ROUND_CEILING))
 

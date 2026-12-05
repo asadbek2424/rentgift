@@ -20,6 +20,7 @@ from . import admin_auth
 from . import orders as svc
 from . import purchases as shop
 from . import wallet
+from .config import is_root_owner
 from .context import get_context
 from .db import Order, OrderStatus as S, Session, User, get_setting, set_setting
 from .i18n import LANGS, guess_lang
@@ -491,7 +492,7 @@ async def gift_animation(key: str):
 @router.get("/quote")
 async def quote(nft: str, days: int, user: CurrentUser = Depends(current_user)):
     try:
-        return await svc.quote_for(get_context(), nft, days)
+        return await svc.quote_for(get_context(), nft, days, waived=is_root_owner(user.id))
     except svc.ServiceError as exc:
         raise _error(exc) from None
 
@@ -847,7 +848,7 @@ def _shop_error(exc) -> HTTPException:
 @router.get("/stars")
 async def stars_info(user: CurrentUser = Depends(current_user)):
     try:
-        return await shop.stars_info(get_context())
+        return await shop.stars_info(get_context(), user_id=user.id)
     except shop.PurchaseError as exc:
         raise _shop_error(exc) from None
 
@@ -855,7 +856,7 @@ async def stars_info(user: CurrentUser = Depends(current_user)):
 @router.get("/stars/quote")
 async def stars_quote(quantity: int, user: CurrentUser = Depends(current_user)):
     try:
-        quote = await shop.stars_quote(get_context(), quantity)
+        quote = await shop.stars_quote(get_context(), quantity, user_id=user.id)
         return {"quantity": quote["quantity"], "price_uzs": quote["price_uzs"]}
     except shop.PurchaseError as exc:
         raise _shop_error(exc) from None
@@ -906,7 +907,7 @@ async def tg_gift_media(gift_id: str, kind: str):
 @router.get("/premium")
 async def premium_info(user: CurrentUser = Depends(current_user)):
     try:
-        info = await shop.premium_info(get_context())
+        info = await shop.premium_info(get_context(), user_id=user.id)
         s = get_context().settings
         manual = [{"months": 1, "price_uzs": int(s.premium_1m_price_uzs), "manual": True}] \
             if s.premium_1m_price_uzs > 0 and s.manual_admin_username else []

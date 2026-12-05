@@ -95,6 +95,12 @@ def _uzs(gram: Decimal, config, markup: Decimal) -> int:
     return round_up(gram * config.rate_uzs_per_ton * (1 + markup / 100), config.round_to)
 
 
+async def _prices_for(ctx: AppContext, kind: str, user_id: int | None) -> "Prices":
+    """Prices for a buyer: the root owner pays the bare cost (no markup / commission)."""
+    from .config import is_root_owner
+    return await _prices(ctx, kind, waived=is_root_owner(user_id) if user_id is not None else False)
+
+
 class Prices:
     """So'm price = (Fragment's USD price × CBU dollar rate + network fee) × (1 + markup %).
 
@@ -126,13 +132,14 @@ async def _num(ctx: AppContext, key: str) -> Decimal:
         return Decimal(str(default))
 
 
-async def _prices(ctx: AppContext, kind: str) -> Prices:
+async def _prices(ctx: AppContext, kind: str, waived: bool = False) -> Prices:
     config = await _rate(ctx)
-    return Prices(config, await _markup(ctx, kind), await ctx.rates.usd_rate(), await _num(ctx, "fragment_fee_ton"))
+    markup = Decimal(0) if waived else await _markup(ctx, kind)
+    return Prices(config, markup, await ctx.rates.usd_rate(), await _num(ctx, "fragment_fee_ton"))
 
 
 # ---------------------------------------------------------------------------- prices
-async def stars_quote(ctx: AppContext, quantity: int) -> dict:
+async def stars_quote(ctx: AppContext, quantity: int, user_id: int | None = None) -> dict:
     quantity = int(quantity)
     if not STARS_MIN <= quantity <= STARS_MAX:
         raise PurchaseError("bad_quantity")
@@ -142,13 +149,13 @@ async def stars_quote(ctx: AppContext, quantity: int) -> dict:
             gram = _store(f"stars:{quantity}", _gram(await ctx.market.stars_price(quantity)))
         except MarketappError:
             raise PurchaseError("marketapp", 503) from None
-    prices = await _prices(ctx, "stars")
+    prices = await _prices_for(ctx, "stars", user_id)
     price = prices.price(gram, await _num(ctx, "stars_usd_per_1000") * quantity / 1000)
     return {"quantity": quantity, "price_uzs": price, "cost_nano": int((gram * NANO).to_integral_value(ROUND_CEILING)),
             "gram": str(gram.normalize()), "rate": str(prices.config.rate_uzs_per_ton), **prices.as_dict()}
 
 
-async def stars_info(ctx: AppContext) -> dict:
+async def stars_info(ctx: AppContext, user_id: int | None = None) -> dict:
     """Packages with prices (one Marketapp call for the per-star price, cached)."""
     per_star = _cached("stars:per", 600)
     if per_star is None:
@@ -156,20 +163,20 @@ async def stars_info(ctx: AppContext) -> dict:
             per_star = _store("stars:per", _gram(await ctx.market.stars_price(1000)) / 1000)
         except MarketappError:
             raise PurchaseError("marketapp", 503) from None
-    prices = await _prices(ctx, "stars")
+    prices = await _prices_for(ctx, "stars", user_id)
     usd_1000 = await _num(ctx, "stars_usd_per_1000")
     return {"min": STARS_MIN, "max": STARS_MAX, **prices.as_dict(),
             "packs": [{"quantity": q, "price_uzs": prices.price(per_star * q, usd_1000 * q / 1000)} for q in STARS_PACKS]}
 
 
-async def premium_info(ctx: AppContext) -> dict:
+async def premium_info(ctx: AppContext, user_id: int | None = None) -> dict:
     raw = _cached("premium", 600)
     if raw is None:
         try:
             raw = _store("premium", await ctx.market.premium_price())
         except MarketappError:
             raise PurchaseError("marketapp", 503) from None
-    prices = await _prices(ctx, "premium")
+    prices = await _prices_for(ctx, "premium", user_id)
     plans = []
     for months in PREMIUM_MONTHS:
         gram = _gram((raw or {}).get(f"months{months}"))
@@ -257,10 +264,10 @@ async def buy(ctx: AppContext, user_id: int, kind: str, username: str, quantity:
         raise PurchaseError("bad_quantity")
     who = await recipient(ctx, kind, username)
     if kind == "stars":
-        quote = await stars_quote(ctx, quantity)
+        quote = await stars_quote(ctx, quantity, user_id=user_id)
         price, cost = quote["price_uzs"], quote["cost_nano"]
     else:
-        plan = next(p for p in (await premium_info(ctx))["plans"] if p["months"] == int(quantity))
+        plan = next(p for p in (await premium_info(ctx, user_id=user_id))["plans"] if p["months"] == int(quantity))
         price, cost = plan["price_uzs"], plan["cost_nano"]
     config = await _rate(ctx)
     await _check_wallet(ctx, kind, quantity, int(cost))   # before the customer's money is touched

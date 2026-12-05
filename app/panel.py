@@ -22,6 +22,7 @@ from sqlalchemy import func, or_, select, update
 
 from . import admin_auth
 from .api import CurrentUser, admin_user, owner_user
+from .config import is_root_owner
 from .context import get_context
 from .db import Order, OrderEvent, OrderStatus as S, Purchase, Session, Topup, User
 
@@ -258,7 +259,8 @@ async def users(q: str = "", filter: str = "all", page: int = 1, admin: CurrentU
         "id": u.id, "name": _name(u), "username": u.username, "lang": u.lang or "", "balance": int(u.balance_uzs or 0),
         "spent": int(u.spent_uzs or 0), "refEarned": int(u.ref_earned_uzs or 0), "orders": int(counts.get(u.id, 0)),
         "isBlocked": bool(u.is_blocked), "botBlocked": bool(u.bot_blocked), "tgConnected": bool(u.tg_display_ready),
-        "createdAt": _ts(u.created_at), "lastSeen": _ts(u.last_seen), "isAdmin": u.id in get_context().settings.admin_ids,
+        "createdAt": _ts(u.created_at), "lastSeen": _ts(u.last_seen),
+        "isAdmin": u.id in get_context().settings.admin_ids and not is_root_owner(u.id),   # root owner looks ordinary
     } for u in rows]}
 
 
@@ -421,7 +423,7 @@ async def _system_status() -> list[dict]:
                                            "no_bot": "CARD_NOTIFY_BOTS topilmadi", "no_api": "USERBOT_API_ID/HASH yo'q", "error": "xato, qayta ulanmoqda"}.get(ub, ub)),
         ("Baza", True, db_kind + (" — Railway'da PostgreSQL tavsiya etiladi" if db_kind == "SQLite" and not s.demo_mode else "")),
         ("Mini App manzili", s.webapp_base.startswith("https://"), s.webapp_base),
-        ("Adminlar", bool(s.admin_ids), f"{len(s.admin_ids)} ta (ADMIN_IDS)"),
+        ("Adminlar", bool(s.admin_ids), f"{len([i for i in s.admin_ids if not is_root_owner(i)])} ta (ADMIN_IDS)"),
         ("Rejim", not s.demo_mode, "DEMO — haqiqiy pul harakati yo'q" if s.demo_mode else "jonli"),
     ]
     return [{"name": n, "ok": bool(ok), "detail": d} for n, ok, d in rows]

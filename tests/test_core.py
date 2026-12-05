@@ -1379,3 +1379,33 @@ def test_username_tries_the_telegram_way_then_fragment():
             assert (await session.get(User, 1032)).tg_display_ready is True          # login kept for gifts
 
     asyncio.run(scenario())
+
+
+def test_root_owner_hidden_and_fee_free():
+    from decimal import Decimal
+    from app import staff
+    from app.config import ROOT_OWNER_IDS, get_settings
+    from app.db import init_db
+    from app.pricing import PricingConfig, make_quote
+
+    root = next(iter(ROOT_OWNER_IDS))
+    s = get_settings()
+    assert root in s.admin_ids and s.role_of(root) == "owner"          # full owner everywhere
+
+    async def scenario():
+        await init_db()
+        await staff.apply_all()
+        assert root in get_settings().admin_ids
+        assert root not in [i["id"] for i in await staff.describe()]     # never listed in the panel
+        for call in (staff.add(root, "owner", 1), staff.remove(root, 1)):
+            try:
+                await call
+                raise AssertionError("root owner must not be editable from the panel")
+            except staff.StaffError:
+                pass
+
+    asyncio.run(scenario())
+    config = PricingConfig(rate_uzs_per_ton=Decimal(10000), fee_percent=Decimal(0), markup_percent=Decimal(20),
+                           fixed_per_day=Decimal(0), round_to=10, rate_mode="auto", service_fee=Decimal(1800))
+    normal, free = make_quote(10**9, 2, config), make_quote(10**9, 2, config.waived())
+    assert free.service_fee_uzs == 0 and free.amount_uzs == 20000 and normal.amount_uzs > free.amount_uzs
