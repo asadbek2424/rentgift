@@ -16,13 +16,14 @@ export default function Promos() {
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorBox error={error} onRetry={reload} />;
 
-  const set = (k) => (e) => setForm({ ...form, [k]: e?.target ? (e.target.type === 'number' ? Number(e.target.value) : e.target.value) : e });
+  const set = (k) => (e) => setForm({ ...form, [k]: e?.target ? (e.target.type === 'number' ? (e.target.value === '' ? '' : Number(e.target.value)) : e.target.value) : e });
   const edit = (p) => { setErr(''); setForm({ ...EMPTY, ...p, type: p.percent ? 'percent' : 'amount', percent: p.percent || 10, amount: p.amount || 5000,
     expiresAt: p.expiresAt ? p.expiresAt.slice(0, 10) : '' }); };
   const save = async () => {
     setErr('');
-    const body = { code: form.code, percent: form.type === 'percent' ? form.percent : 0, amount: form.type === 'amount' ? form.amount : 0,
-      maxUses: form.maxUses || 0, perUser: form.perUser ?? 1, category: form.category, active: form.active, note: form.note,
+    const n = (v) => Number(v) || 0;          // an emptied field is saved as 0
+    const body = { code: form.code, percent: form.type === 'percent' ? n(form.percent) : 0, amount: form.type === 'amount' ? n(form.amount) : 0,
+      maxUses: n(form.maxUses), perUser: form.perUser === '' ? 0 : n(form.perUser ?? 1), category: form.category, active: form.active, note: form.note,
       expiresAt: form.expiresAt ? `${form.expiresAt}T23:59:59+05:00` : null };
     try { await api('/promos', { method: 'POST', body }); setForm(null); reload(); } catch (e) { setErr(e.message); }
   };

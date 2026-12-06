@@ -47,7 +47,7 @@ function UserModal({ id, onClose, onChanged }) {
           <div className="rounded-xl bg-white/60 p-3">
             <p className="mb-2 text-sm font-medium">Balansni o'zgartirish</p>
             <div className="flex flex-wrap items-center gap-2">
-              <input type="number" min={1} step={1000} className="input !w-32" value={delta} onChange={(e) => setDelta(Math.abs(Number(e.target.value)))} />
+              <input type="number" min={1} step={1000} className="input !w-32" value={delta} onChange={(e) => setDelta(e.target.value === '' ? '' : Math.abs(Number(e.target.value)))} />
               <button className="btn-light" onClick={() => balance(1)}><PlusCircle size={15} /> Qo'shish</button>
               <button className="btn-light" onClick={() => balance(-1)}><MinusCircle size={15} /> Ayirish</button>
             </div>
