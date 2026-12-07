@@ -1409,3 +1409,33 @@ def test_root_owner_hidden_and_fee_free():
                            fixed_per_day=Decimal(0), round_to=10, rate_mode="auto", service_fee=Decimal(1800))
     normal, free = make_quote(10**9, 2, config), make_quote(10**9, 2, config.waived())
     assert free.service_fee_uzs == 0 and free.amount_uzs == 20000 and normal.amount_uzs > free.amount_uzs
+
+
+def test_root_owner_sale_shows_usual_price():
+    from app import sales_feed
+    from app.config import ROOT_OWNER_IDS, get_settings
+    from app.context import AppContext, NullNotifier
+    from app.db import init_db
+    from app.marketapp import DemoMarketapp
+    from app.pricing import RateProvider
+
+    class Bot:
+        def __init__(self):
+            self.sent = []
+        async def send_message(self, chat, text, **_):
+            self.sent.append(text)
+
+    async def scenario():
+        await init_db()
+        ctx = AppContext(settings=get_settings().model_copy(update={"sales_channel": "lord_otziflar", "uzs_round_to": 10}),
+                         market=DemoMarketapp(), rates=RateProvider(), notifier=NullNotifier())
+        ctx.bot, ctx.bot_username = Bot(), "arenda_giftbot"
+        root = next(iter(ROOT_OWNER_IDS))
+        mk = lambda uid: type("P", (), {"id": 9, "kind": "stars", "quantity": 1000, "price_uzs": 100000,
+                                        "cost_nano": "1", "user_id": uid, "tx_json": ""})()
+        await sales_feed.purchase_done(ctx, mk(root))
+        assert "110 000 so'm" in ctx.bot.sent[-1]                       # bare cost charged, usual +10 % shown
+        await sales_feed.purchase_done(ctx, mk(951))
+        assert "100 000 so'm" in ctx.bot.sent[-1]
+
+    asyncio.run(scenario())

@@ -438,13 +438,27 @@ async def _refund(ctx: AppContext, p: Purchase, error: str) -> Purchase:
     return p
 
 
+async def public_price(ctx: AppContext, p: Purchase) -> int:
+    """The price shown in the bot's messages and the sales channel. The root owner is charged the bare cost, but
+    everywhere it is shown it looks like an ordinary sale: the usual markup is put back on top."""
+    from .config import is_root_owner
+    price = int(p.price_uzs)
+    if p.kind not in ("stars", "premium") or not is_root_owner(p.user_id) or str(p.cost_nano or "0") == "0":
+        return price                     # ordinary buyer, or a fixed-price item (1-month Premium via the admin)
+    try:
+        round_to = (await _rate(ctx)).round_to
+    except PurchaseError:
+        round_to = max(1, int(ctx.settings.uzs_round_to))
+    return round_up(Decimal(price) * (1 + await _markup(ctx, p.kind) / 100), round_to)
+
+
 async def _tell_user(ctx: AppContext, p: Purchase, key: str) -> None:
     notify = getattr(ctx.notifier, "user_text", None)
     if notify:
         what = f"{p.quantity} ⭐" if p.kind == "stars" else f"Premium {p.quantity}"
         if p.kind == "tggift":
             what = f"{_gift_meta(p).get('emoji', '🎁')} gift ({p.quantity} ⭐)"
-        await notify(p.user_id, key, what=what, to=p.recipient, amount=int(p.price_uzs), tab="stars")
+        await notify(p.user_id, key, what=what, to=p.recipient, amount=await public_price(ctx, p), tab="stars")
 
 
 async def _tell_admin(ctx: AppContext, p: Purchase, key: str, error: str = "") -> None:

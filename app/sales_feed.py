@@ -88,6 +88,21 @@ async def post(ctx: AppContext, *, title: str, item: str, lines: list[str], pric
         log.warning("Sales channel post to %s failed: %s", chat, exc)
 
 
+async def _order_price(ctx: AppContext, order) -> int:
+    """Shown price: the root owner rents without markup and service fee, the channel shows the usual price."""
+    from decimal import Decimal
+    from .config import is_root_owner
+    from .pricing import pricing_config, round_up
+    amount = int(order.amount_uzs)
+    if not is_root_owner(order.user_id):
+        return amount
+    try:
+        config = (await pricing_config(ctx.rates)).for_category(getattr(order, "category", None))
+    except Exception:  # noqa: BLE001 — no rate: show what was paid
+        return amount
+    return round_up(Decimal(amount) * (1 + config.markup_percent / 100), config.round_to) + int(config.service_fee)
+
+
 async def order_paid(ctx: AppContext, order) -> None:
     category = order.category or "gift"
     name = html.escape(order.nft_name or "")
@@ -100,7 +115,7 @@ async def order_paid(ctx: AppContext, order) -> None:
         item = f"🎁 <b>Ijara:</b> " + (f'<a href="{link}">{name}</a>' if link else name)
     extend = (order.kind or "rent") == "extend"
     await post(ctx, title=f"⏳ <b>{'Ijara uzaytirildi' if extend else 'Ijara xaridi'} #{order.id}</b>", item=item,
-               lines=[f"📅 <b>Muddat:</b> {order.days} kun"], price=int(order.amount_uzs), user_id=order.user_id,
+               lines=[f"📅 <b>Muddat:</b> {order.days} kun"], price=await _order_price(ctx, order), user_id=order.user_id,
                status="✅ " + ("Ijara uzaytirildi" if extend else "Ijara tasdiqlandi"), button="Ijaraga olish")
 
 
@@ -118,5 +133,6 @@ async def purchase_done(ctx: AppContext, purchase) -> None:
     else:
         title, item = "💎 <b>Premium xaridi", "💎 <b>Xizmat:</b> Telegram Premium"
         lines = [f"📅 <b>Muddat:</b> {purchase.quantity} oy"]
-    await post(ctx, title=f"{title} #{purchase.id}</b>", item=item, lines=lines, price=int(purchase.price_uzs),
+    from .purchases import public_price
+    await post(ctx, title=f"{title} #{purchase.id}</b>", item=item, lines=lines, price=await public_price(ctx, purchase),
                user_id=purchase.user_id, status="✅ Yetkazildi", button="Xarid qilish", anonymous=anonymous)
