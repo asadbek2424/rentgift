@@ -743,7 +743,10 @@
     "rank_t": "Top reyting",
     "rank_d": "Eng faol xaridorlar reytingi — o'rningiz: {rank}",
     "rank_none": "birinchi xariddan keyin",
-    "settings": "Sozlamalar"
+    "settings": "Sozlamalar",
+    "dev_title": "Sizga ham shunday bot kerakmi?",
+    "dev_sub": "Telegram bot va Mini App yaratib beraman",
+    "dev_btn": "Yozish"
   },
   "sub": {
     "title": "Kanalga obuna bo'ling",

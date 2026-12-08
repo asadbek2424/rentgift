@@ -1712,6 +1712,9 @@ function guideView(view) {
 
 
 // ------------------------------------------------------------------ profile
+// The bot's developer: a small card at the bottom of the profile for people who want a bot like this one
+const DEVELOPER = 'asyusufbe';
+
 function profileView(view) {
   const { user, app, rentals } = state.me;
   const name = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.username || 'User';
@@ -1759,6 +1762,9 @@ function profileView(view) {
       ${user.is_admin ? row('admin', 'key', 'red', t('nav.admin')) : ''}
     </div>
     <p class="center muted" style="font-size:12px;line-height:1.5;padding:0 10px;margin-top:16px">${esc(t('profile.safe_note'))}</p>
+    <button class="dev-card" data-row="developer">${glow('chat', 'violet', 30)}
+      <div><b>${esc(t('pf.dev_title'))}</b><small>${esc(t('pf.dev_sub'))}</small></div>
+      <span class="dev-go">${esc(t('pf.dev_btn'))} ${icons.chevronRight}</span></button>
     ${SEASON_ART ? `<div class="w-pf-logo"><img src="${SEASON_ART.logo}" alt="RENT GIFTS"></div>` : ''}`;
   const actions = {
     lang: langSheet, support: () => openTg(app.support), channel: () => openTg(app.channel),
@@ -1768,6 +1774,7 @@ function profileView(view) {
     referral: () => openView('referral'), top: () => openView('top'), guide: () => openView('guide'),
     premium: () => { state.starsSeg = 'premium'; state.category = 'stars'; switchTab('catalog'); },
     admin: () => (app.admin_panel_url ? openLink(app.admin_panel_url) : switchTab('admin')),
+    developer: () => openTg(DEVELOPER),
   };
   view.querySelectorAll('[data-row]').forEach(b => b.onclick = () => actions[b.dataset.row]?.());
   const fill = (id, text) => { const el = $(`#${id}`, view); if (el) el.textContent = text; };

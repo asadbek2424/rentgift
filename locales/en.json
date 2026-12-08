@@ -743,7 +743,10 @@
     "rank_t": "Top rating",
     "rank_d": "Most active buyers — your place: {rank}",
     "rank_none": "after your first purchase",
-    "settings": "Settings"
+    "settings": "Settings",
+    "dev_title": "Want a bot like this?",
+    "dev_sub": "I build Telegram bots and Mini Apps",
+    "dev_btn": "Message"
   },
   "sub": {
     "title": "Subscribe to continue",
