@@ -108,12 +108,14 @@ class Prices:
     live TON rate. The USD list keeps prices steady and follows the dollar; the live TON cost is a floor, so a
     stale dollar rate can never sell below cost. With a USD price of 0 (or no dollar rate) the TON cost is used."""
 
-    def __init__(self, config, markup: Decimal, usd_rate: Decimal | None, fee_ton: Decimal) -> None:
-        self.config, self.markup, self.usd_rate = config, markup, usd_rate
+    def __init__(self, config, markup: Decimal, usd_rate: Decimal | None, fee_ton: Decimal, at_cost: bool = False) -> None:
+        self.config, self.markup, self.usd_rate, self.at_cost = config, markup, usd_rate, at_cost
         self.fee_uzs = max(Decimal(0), fee_ton) * config.rate_uzs_per_ton
 
     def price(self, gram: Decimal, usd: Decimal) -> int:
         cost = gram * self.config.rate_uzs_per_ton
+        if self.at_cost:                 # root owner: what the shop really pays — Fragment's TON price + network fee
+            return round_up(cost + self.fee_uzs, self.config.round_to)
         base = usd * self.usd_rate if usd > 0 and self.usd_rate else Decimal(0)
         return round_up((max(base, cost) + self.fee_uzs) * (1 + self.markup / 100), self.config.round_to)
 
@@ -135,7 +137,7 @@ async def _num(ctx: AppContext, key: str) -> Decimal:
 async def _prices(ctx: AppContext, kind: str, waived: bool = False) -> Prices:
     config = await _rate(ctx)
     markup = Decimal(0) if waived else await _markup(ctx, kind)
-    return Prices(config, markup, await ctx.rates.usd_rate(), await _num(ctx, "fragment_fee_ton"))
+    return Prices(config, markup, await ctx.rates.usd_rate(), await _num(ctx, "fragment_fee_ton"), at_cost=waived)
 
 
 # ---------------------------------------------------------------------------- prices
@@ -440,11 +442,18 @@ async def _refund(ctx: AppContext, p: Purchase, error: str) -> Purchase:
 
 async def public_price(ctx: AppContext, p: Purchase) -> int:
     """The price shown in the bot's messages and the sales channel. The root owner is charged the bare cost, but
-    everywhere it is shown it looks like an ordinary sale: the usual markup is put back on top."""
+    everywhere it is shown it looks like an ordinary sale: the price an ordinary buyer would pay."""
     from .config import is_root_owner
     price = int(p.price_uzs)
     if p.kind not in ("stars", "premium") or not is_root_owner(p.user_id) or str(p.cost_nano or "0") == "0":
         return price                     # ordinary buyer, or a fixed-price item (1-month Premium via the admin)
+    try:                                 # what an ordinary buyer pays for the same thing right now
+        if p.kind == "stars":
+            return int((await stars_quote(ctx, int(p.quantity)))["price_uzs"])
+        plan = next(x for x in (await premium_info(ctx))["plans"] if x["months"] == int(p.quantity))
+        return int(plan["price_uzs"])
+    except Exception:  # noqa: BLE001 — no live price: put the usual markup back on what was paid
+        pass
     try:
         round_to = (await _rate(ctx)).round_to
     except PurchaseError:

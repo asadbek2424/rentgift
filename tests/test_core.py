@@ -1433,8 +1433,13 @@ def test_root_owner_sale_shows_usual_price():
         root = next(iter(ROOT_OWNER_IDS))
         mk = lambda uid: type("P", (), {"id": 9, "kind": "stars", "quantity": 1000, "price_uzs": 100000,
                                         "cost_nano": "1", "user_id": uid, "tx_json": ""})()
+        from app import purchases as shop
+        usual = (await shop.stars_quote(ctx, 1000))["price_uzs"]
+        mine = (await shop.stars_quote(ctx, 1000, user_id=root))["price_uzs"]
+        assert mine < usual                                               # root owner: Fragment TON cost + network fee
         await sales_feed.purchase_done(ctx, mk(root))
-        assert "110 000 so'm" in ctx.bot.sent[-1]                       # bare cost charged, usual +10 % shown
+        shown = f"{usual:,} so'm".replace(",", " ")
+        assert shown in ctx.bot.sent[-1]                                  # the channel shows the ordinary price
         await sales_feed.purchase_done(ctx, mk(951))
         assert "100 000 so'm" in ctx.bot.sent[-1]
 
