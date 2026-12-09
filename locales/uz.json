@@ -274,7 +274,7 @@
     "promo_used_up": "Promo-kod limiti tugagan",
     "promo_already_used": "Siz bu promo-koddan allaqachon foydalangansiz",
     "favorites_full": "Sevimlilar ro'yxati to'la (100 ta)",
-    "tg_busy": "Telegram hozir tasdiqlash havolasini bermadi. 1–2 daqiqadan keyin «Telegramni ulash» ni qayta bosing.",
+    "tg_busy": "Telegram yangi tasdiqlash xabarini bermadi. Telegramdagi ko'k belgili rasmiy «Telegram» chatini oching: u yerda «Login attempt · Fragment» xabari bo'lsa, Confirm ni bosing va ilovaga qayting. Xabar bo'lmasa, tugmani qayta-qayta bosmang — 5 daqiqa kutib, bir marta bosing.",
     "bad_link": "Havola noto'g'ri.",
     "wallet_low": "Hozirda mablag' bo'yicha xatolik. Iltimos, adminga murojaat qiling — u buyurtmangizni qo'lda bajaradi.",
     "gift_taken_now": "Bu giftni hozirgina boshqa mijoz olib qo'ydi. Pulingiz yechilmadi — boshqa giftni tanlang.",
@@ -504,7 +504,8 @@
     "method2": "2-usul: Fragment orqali",
     "sent_to_chat": "Bot chatiga «✅ Tasdiqlash» tugmasi yuborildi — chatda uni bosing va «Log In» ni tasdiqlang.",
     "to_chat": "Tugmani bot chatiga yuborish",
-    "android2": "Brauzer ochiladi — u yerda Telegram kirishini tasdiqlang va ilovaga qayting. Ishlamasa: Telegram'ni Play Market'dan yangilang yoki pastdagi 2-usuldan (Fragment) foydalaning."
+    "android2": "Brauzer ochiladi — u yerda Telegram kirishini tasdiqlang va ilovaga qayting. Ishlamasa: Telegram'ni Play Market'dan yangilang yoki pastdagi 2-usuldan (Fragment) foydalaning.",
+    "wait": "Biroz kuting… {s}"
   },
   "ext": {
     "label": "uzaytirish",

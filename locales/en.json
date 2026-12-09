@@ -274,7 +274,7 @@
     "promo_used_up": "Promo code limit reached",
     "promo_already_used": "You have already used this promo code",
     "favorites_full": "Favorites list is full (100)",
-    "tg_busy": "Telegram didn't give a login link right now. Tap «Connect Telegram» again in 1–2 minutes.",
+    "tg_busy": "Telegram didn't send a new login message. Open the official «Telegram» chat with the blue tick: if there is a «Login attempt · Fragment» message, tap Confirm and come back to the app. If there is none, don't tap the button again and again — wait 5 minutes and tap it once.",
     "bad_link": "Invalid link.",
     "wallet_low": "There's a funds problem on our side right now. Please contact the admin — they will complete your order manually.",
     "gift_taken_now": "Someone else just took this gift. Nothing was charged — please pick another one.",
@@ -504,7 +504,8 @@
     "method2": "Method 2: via Fragment",
     "sent_to_chat": "A «✅ Confirm» button was sent to the bot chat — tap it and confirm «Log In».",
     "to_chat": "Send the button to the bot chat",
-    "android2": "Your browser opens — confirm the Telegram login there and come back. Not working: update Telegram from Play Market or use way 2 (Fragment) below."
+    "android2": "Your browser opens — confirm the Telegram login there and come back. Not working: update Telegram from Play Market or use way 2 (Fragment) below.",
+    "wait": "Please wait… {s}"
   },
   "ext": {
     "label": "extension",

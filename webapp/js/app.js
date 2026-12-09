@@ -37,7 +37,7 @@ export function toast(text, error = false) {
   el.textContent = text;
   el.className = 'toast show' + (error ? ' error' : '');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => { el.className = 'toast' + (error ? ' error' : ''); }, 2600);
+  toast._t = setTimeout(() => { el.className = 'toast' + (error ? ' error' : ''); }, Math.min(8000, Math.max(2600, text.length * 55)));
   if (error) { try { tg?.HapticFeedback?.notificationOccurred('error'); } catch { /* noop */ } }
 }
 
@@ -1305,11 +1305,35 @@ function bindTg(view, o) {
       if (res.status === 'displayed' || res.status === 'wrong_account') return;
       if (link) openLogin();
       poll();
-    } catch (err) { toast(errText(err), true); e.target.disabled = false; }
+    } catch (err) {
+      if (err?.code === 'tg_busy') { tgBusyUi(e.currentTarget || $('#tg-start', box)); return; }
+      toast(errText(err), true); e.target.disabled = false;
+    }
   };
   // reopened after confirming elsewhere (or app was closed): resume watching instead of asking to tap again
   if (o.tg_waiting && o.status === 'awaiting_link') { waitingUi('consumed'); poll(); check(); }
   if (o.tg_error === 'wrong_account') wrongUi(state.me?.user?.tg_display_name || '');
+}
+
+// Telegram gave no new login link: usually an earlier «Login attempt · Fragment» is still waiting, or the button was
+// tapped too often. Say so next to the button (a toast is gone too fast) and lock the button for a minute.
+function tgBusyUi(btn) {
+  if (!btn) return;
+  let note = btn.parentElement.querySelector('.tg-busy');
+  if (!note) { note = document.createElement('p'); note.className = 'note tg-busy'; btn.after(note); }
+  note.textContent = t('error.tg_busy');
+  haptic();
+  const label = btn.innerHTML;
+  let left = 60;
+  btn.disabled = true;
+  const tick = () => {
+    if (!btn.isConnected) return clearInterval(timer);
+    if (left <= 0) { clearInterval(timer); btn.innerHTML = label; btn.disabled = false; return; }
+    btn.textContent = t('tgc.wait', { s: left-- });
+  };
+  const timer = setInterval(tick, 1000);
+  state.timers.push(timer);
+  tick();
 }
 
 async function orderView(view, id) {

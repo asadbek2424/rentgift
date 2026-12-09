@@ -1451,3 +1451,6 @@ button, a, .tab, [role="button"], .gift-card { touch-action: manipulation; }
 .dev-card small { font-size: 12px; color: var(--text-2); line-height: 1.35; }
 .dev-card .dev-go { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 600; color: #b48cf0; white-space: nowrap; }
 .dev-card .dev-go svg { width: 16px; height: 16px; }
+
+/* «Telegram gave no login link» note under the connect button */
+.tg-busy { color: #ffc66b; }
