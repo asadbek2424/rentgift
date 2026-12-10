@@ -1502,3 +1502,6 @@ button, a, .tab, [role="button"], .gift-card { touch-action: manipulation; }
 .ext-bal.low { background: rgba(255, 176, 32, .07); border-color: rgba(255, 176, 32, .3); }
 .ext-bal .chip { margin: 0; }
 .ext-bal small { color: var(--muted); font-size: 12.5px; }
+.rv-rate { margin-bottom: 4px; }
+.rv-word { text-align: center; margin: 0 0 12px; font-size: 14px; color: var(--muted); min-height: 20px; }
+.rv-word.on { color: #ffc43d; font-weight: 700; }

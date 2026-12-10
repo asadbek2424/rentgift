@@ -864,6 +864,12 @@
     "pop_title": "Tayyor! Xizmatimiz yoqdimi?",
     "pop_sub": "Yulduzcha bilan baholang — bu boshqa mijozlarga yordam beradi",
     "later": "Keyinroq",
-    "see_all": "Barcha sharhlarni ko'rish"
+    "see_all": "Barcha sharhlarni ko'rish",
+    "tap_star": "Yulduzchani bosib baholang",
+    "r1": "Juda yomon 😞",
+    "r2": "Yomon 😕",
+    "r3": "O'rtacha 😐",
+    "r4": "Yaxshi 🙂",
+    "r5": "A'lo! 🤩"
   }
 }

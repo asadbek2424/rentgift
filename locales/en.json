@@ -864,6 +864,12 @@
     "pop_title": "Done! Did you like our service?",
     "pop_sub": "Rate us with stars — it helps other customers",
     "later": "Later",
-    "see_all": "See all reviews"
+    "see_all": "See all reviews",
+    "tap_star": "Tap a star to rate",
+    "r1": "Very bad 😞",
+    "r2": "Bad 😕",
+    "r3": "Okay 😐",
+    "r4": "Good 🙂",
+    "r5": "Excellent! 🤩"
   }
 }

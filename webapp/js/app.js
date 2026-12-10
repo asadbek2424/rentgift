@@ -350,14 +350,15 @@ export async function askReview() {
 export function askReviewSoon() { [8, 25, 60, 120].forEach(s => setTimeout(askReview, s * 1000)); }
 
 function reviewForm(can, ref = '', popup = false) {
-  let chosen = ref || can[0]?.ref, rating = 5;
+  let chosen = ref || can[0]?.ref, rating = 0;   // the customer picks the stars themselves
   openSheet(`<div class="rv-form">${popup ? `<div class="rv-pop">🎉</div><h3>${esc(t('rv.pop_title'))}</h3><p class="muted" style="margin:0 0 2px">${esc(t('rv.pop_sub'))}</p>` : `<h3>${esc(t('rv.form_title'))}</h3>`}
       ${can.length > 1 ? `<p class="muted">${esc(t('rv.which'))}</p><div class="chips rv-pick">${can.map(c =>
         `<button class="chip ${c.ref === chosen ? 'active' : ''}" data-ref="${esc(c.ref)}">${esc(c.item)}</button>`).join('')}</div>`
         : `<p class="muted">${esc(can[0]?.item || '')}</p>`}
-      <div class="rv-rate">${[1, 2, 3, 4, 5].map(i => `<button data-r="${i}" class="on">★</button>`).join('')}</div>
+      <div class="rv-rate">${[1, 2, 3, 4, 5].map(i => `<button data-r="${i}">★</button>`).join('')}</div>
+      <p class="rv-word" id="rv-word">${esc(t('rv.tap_star'))}</p>
       <textarea class="input" id="rv-text" rows="3" maxlength="300" placeholder="${esc(t('rv.placeholder'))}"></textarea>
-      <button class="btn mt" id="rv-send">${esc(t('rv.send'))}</button>
+      <button class="btn mt" id="rv-send" disabled>${esc(t('rv.send'))}</button>
       ${popup ? `<button class="btn secondary mt" id="rv-later">${esc(t('rv.later'))}</button>` : ''}</div>`, (sheet, close) => {
     $('#rv-later', sheet)?.addEventListener('click', close);
     sheet.querySelectorAll('.rv-pick .chip').forEach(b => b.onclick = () => {
@@ -367,6 +368,9 @@ function reviewForm(can, ref = '', popup = false) {
     sheet.querySelectorAll('.rv-rate button').forEach(b => b.onclick = () => {
       rating = Number(b.dataset.r); haptic();
       sheet.querySelectorAll('.rv-rate button').forEach(x => x.classList.toggle('on', Number(x.dataset.r) <= rating));
+      $('#rv-word', sheet).textContent = t(`rv.r${rating}`);
+      $('#rv-word', sheet).classList.add('on');
+      $('#rv-send', sheet).disabled = false;
     });
     $('#rv-send', sheet).onclick = async e => {
       e.target.disabled = true;
