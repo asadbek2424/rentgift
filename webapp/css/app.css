@@ -1502,4 +1502,4 @@ button, a, .tab, [role="button"], .gift-card { touch-action: manipulation; }
 .ext-bal.low { background: rgba(255, 176, 32, .07); border-color: rgba(255, 176, 32, .3); }
 .ext-bal .chip { margin: 0; }
 .ext-bal small { color: var(--muted); font-size: 12.5px; }
-.w-dozer { display: none; }      /* only the winter theme shows it */
+.w-dozer, .w-plow { display: none; }      /* only the winter theme shows them */

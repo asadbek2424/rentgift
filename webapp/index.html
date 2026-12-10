@@ -18,8 +18,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/static/css/app.css?v=20261210f">
-  <link rel="stylesheet" href="/static/css/winter.css?v=13">
+  <link rel="stylesheet" href="/static/css/app.css?v=20261210g">
+  <link rel="stylesheet" href="/static/css/winter.css?v=14">
   <link rel="stylesheet" href="/static/css/spring.css?v=5">
   <link rel="stylesheet" href="/static/css/summer.css?v=5">
 </head>
@@ -69,12 +69,15 @@
     <h1 class="page-title" id="page-title"></h1>
     <main id="view" class="view"></main>
     <nav class="tabbar" id="tabbar"></nav>
-    <!-- winter: a little bulldozer drives back and forth on the snow over the bottom bar (css/winter.css) -->
+    <!-- winter: a little bulldozer clears the fresh snow on the bottom bar: pushes it into a pile, backs up, snow falls
+         again (css/winter.css) -->
+    <div class="w-plow" aria-hidden="true"><i class="wp-snow"></i><i class="wp-left"></i></div>
     <div class="w-dozer" aria-hidden="true"><div class="wd-body"><img src="/static/img/winter/dozer.webp" alt="" draggable="false">
-      <i class="wd-beacon"></i><i class="wd-smoke"></i><i class="wd-smoke"></i><i class="wd-smoke"></i><i class="wd-smoke"></i></div></div>
+      <i class="wd-beacon"></i><i class="wd-smoke"></i><i class="wd-smoke"></i><i class="wd-smoke"></i><i class="wd-smoke"></i></div>
+      <i class="wd-pile"></i><span class="wd-spray"><i></i><i></i><i></i><i></i><i></i></span></div>
   </div>
   <div id="sheet-root"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="/static/js/app.js?v=20261210e"></script>
+  <script type="module" src="/static/js/app.js?v=20261210g"></script>
 </body>
 </html>

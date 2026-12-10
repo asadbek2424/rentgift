@@ -275,7 +275,7 @@ const SEASON_ART = {
 function banner() {
   const r = state.rvSummary;
   if (!r) loadReviewSummary();
-  const latest = r?.latest ? `«${r.latest.text}» — ${r.latest.name}` : t('rv.first');
+  const latest = r?.latest ? `«${r.latest.text}» — ${r.latest.name}` : t(r?.count ? 'rv.see_all' : 'rv.first');
   return `<button class="rv-card" id="banner">
     <span class="rv-score">${icons.star}<b>${r && r.count ? r.avg.toFixed(1) : '5.0'}</b></span>
     <span class="rv-txt"><b>${esc(t('rv.count', { n: rvNum(r?.count || 0) }))}</b><small>${esc(latest)}</small></span>
