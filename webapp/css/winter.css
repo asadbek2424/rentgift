@@ -12,7 +12,7 @@ html[data-season="winter"] {
   --line: rgba(110, 160, 255, .16);
   --w-glow: rgba(47, 140, 255, .55);
   --w-edge: rgba(96, 165, 255, .42);
-  --w-ground: 58px;               /* the snowy strip under the bottom bar */
+  --w-ground: 44px;               /* the snowy strip under the bottom bar */
   --season-ground: var(--w-ground);       /* fixed buttons and toasts stay above the raised bottom bar */
 }
 /* night sky with faint stars (fixed, behind everything) */
@@ -66,11 +66,13 @@ html[data-season="winter"] .stars-pill,
 html[data-season="winter"] .round-btn,
 html[data-season="winter"] .icon-btn { background: rgba(10, 24, 60, .82); box-shadow: inset 0 0 0 1px rgba(120, 170, 255, .22); }
 html[data-season="winter"] .bal-pill { box-shadow: 0 0 0 1px rgba(150, 200, 255, .35), 0 6px 18px -6px rgba(31, 140, 245, .9); }
-/* a little Santa hat on the avatar, centred on top of the head */
-html[data-season="winter"] .avatar-btn { position: relative; }
+/* a little Santa hat worn on the avatar: the brim sits on the top of the circle, tilted a little like a real hat.
+   The button is exactly the size of the circle (no padding), so the hat is placed against the circle itself. */
+html[data-season="winter"] .avatar-btn { position: relative; display: inline-flex; padding: 0; line-height: 0; }
 html[data-season="winter"] .avatar-btn::after {
-  content: ""; position: absolute; left: 50%; top: -11px; width: 30px; height: 20px; z-index: 1; pointer-events: none;
-  background: url(/static/img/winter/hat.webp) center bottom / contain no-repeat; transform: translateX(-50%) rotate(-6deg);
+  content: ""; position: absolute; left: 50%; top: -10px; width: 34px; height: 22px; z-index: 1; pointer-events: none;
+  background: url(/static/img/winter/hat.webp) center bottom / contain no-repeat;
+  transform: translateX(-50%) rotate(-10deg); transform-origin: 50% 100%;
 }
 
 /* ---------- search, filters, category bar: night-blue ---------- */
@@ -127,7 +129,7 @@ html[data-season="winter"] body::after {
   content: ""; position: fixed; left: 0; right: 0; bottom: 0; z-index: 29; pointer-events: none;
   height: calc(var(--w-ground) + 30px + var(--safe-bottom));
   background:
-    url(/static/img/winter/snowman.webp) left 8px bottom calc(2px + var(--safe-bottom)) / auto 70px no-repeat,
+    url(/static/img/winter/snowman.webp) left 8px bottom calc(2px + var(--safe-bottom)) / auto 58px no-repeat,
     url(/static/img/winter/lantern.webp) left 70px bottom calc(6px + var(--safe-bottom)) / auto 36px no-repeat,
     url(/static/img/winter/tree.webp) right 34px bottom calc(6px + var(--safe-bottom)) / auto 44px no-repeat,
     url(/static/img/winter/tree.webp) right -10px bottom calc(2px + var(--safe-bottom)) / auto 62px no-repeat,

@@ -19,7 +19,7 @@ html[data-season="summer"] {
   --accent-grad: linear-gradient(90deg, #5ee35a, #22ad36);
   --u-glow: rgba(70, 225, 120, .55);
   --u-edge: rgba(90, 230, 150, .42);
-  --u-ground: 62px;               /* the beach under the bottom bar */
+  --u-ground: 48px;               /* the beach under the bottom bar */
   --season-ground: var(--u-ground);       /* fixed buttons and toasts stay above the raised bottom bar */
 }
 html[data-season="summer"] body {

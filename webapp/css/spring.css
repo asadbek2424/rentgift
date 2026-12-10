@@ -18,7 +18,7 @@ html[data-season="spring"] {
   --accent-grad: linear-gradient(90deg, #62e04c, #26a81b);
   --s-glow: rgba(90, 225, 60, .55);
   --s-edge: rgba(120, 235, 90, .42);
-  --s-ground: 62px;               /* the meadow under the bottom bar */
+  --s-ground: 48px;               /* the meadow under the bottom bar */
   --season-ground: var(--s-ground);       /* fixed buttons and toasts stay above the raised bottom bar */
 }
 html[data-season="spring"] body {
