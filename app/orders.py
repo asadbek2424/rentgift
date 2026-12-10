@@ -1285,6 +1285,12 @@ async def worker_tick(ctx: AppContext) -> None:
     except Exception:
         log.exception("Top-up / purchase tick failed")
 
+    # 0a. keep the first page of the market warm, so opening the Mini App never waits for Marketapp
+    try:
+        await ctx.market.rent_gifts()
+    except Exception as exc:
+        log.info("Listing warm-up failed: %s", exc)
+
     # 0b. Telegram logins confirmed while the Mini App was closed (Android) + connect reminders
     try:
         await watch_tg_logins(ctx, now)

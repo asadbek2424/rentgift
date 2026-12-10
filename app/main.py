@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -122,8 +123,12 @@ def create_app() -> FastAPI:
     async def revalidate_static(request, call_next):
         # Telegram's WebView caches /static aggressively; force revalidation (ETag → cheap 304)
         # so a redeploy is picked up immediately instead of mixing new HTML with old CSS/JS.
+        started = time.monotonic()
         response = await call_next(request)
         path = request.url.path
+        took = time.monotonic() - started
+        if path.startswith("/api/") and took > 1.5:      # find out what makes the app slow to open
+            logging.getLogger("rentgift.slow").warning("slow %s %s: %.1fs", request.method, path, took)
         if path.startswith(("/static/", "/locales/")) or path in ("/admin/", "/admin/index.html"):
             response.headers["Cache-Control"] = "no-cache"
         if path.startswith("/admin"):
