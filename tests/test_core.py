@@ -714,6 +714,67 @@ def test_server_finishes_tg_login_when_app_is_closed():
     _a.run(run())
 
 
+def test_tg_busy_pause_and_server_retry():
+    """«No login link» from Telegram: the customer rests 10 min (no new Telegram request however often they tap),
+    then the worker asks again itself and sends the «✅ Tasdiqlash» button. «Display limit» is retried the same way."""
+    import asyncio as _a
+    from datetime import timedelta as _td
+    from sqlalchemy import update as _update
+    from app import orders as svc
+    from app.config import get_settings
+    from app.context import AppContext, NullNotifier
+    from app.db import Order, Session, User, init_db, utcnow
+    from app.marketapp import DemoMarketapp, MarketappError
+
+    from app.pricing import RateProvider
+
+    class Recorder(NullNotifier):
+        def __init__(self):
+            self.sent = []
+
+        async def user(self, order, key, **params):
+            self.sent.append((order.id, key))
+
+    async def run():
+        await init_db()
+        market = DemoMarketapp()
+        rec = Recorder()
+        ctx = AppContext(settings=get_settings(), market=market, rates=RateProvider(), notifier=rec)
+        real_connect = market.tg_connect
+        calls = {"n": 0}
+
+        async def busy(customer_id):
+            calls["n"] += 1
+            raise MarketappError("Marketapp HTTP 400", 400, {"detail": "Telegram did not return a confirmation link"})
+        market.tg_connect = busy
+        await svc.upsert_user(631, "Busy")
+        order = await svc.create_order(ctx, 631, market.items[9]["nft_address"], 3)
+        await svc.attach_receipt(ctx, 631, order.id, file_id="f")
+        await svc.confirm_payment(ctx, order.id, 1)
+        await svc.prepare_tx(ctx, order.id)
+        await svc.tx_sent(ctx, order.id, "admin:1", "boc", None)
+        await svc.worker_tick(ctx)                                  # server's own first try is refused
+        assert (order.id, "tg_busy_later") in rec.sent and calls["n"] == 1
+        for _ in range(3):                                          # customer keeps tapping: Telegram isn't asked
+            with pytest.raises(svc.ServiceError) as err:
+                await svc.tg_connect(ctx, 631, order.id)
+            assert err.value.code == "tg_busy" and 0 < int(err.value.detail) <= 600
+        assert calls["n"] == 1
+        view = svc.order_view(await svc.get_order(order.id))
+        assert view["tg_error"] == "tg_busy" and 0 < view["tg_retry_in"] <= 600
+
+        market.tg_connect = real_connect                            # 10 minutes later Telegram works again
+        async with Session() as session:
+            past = utcnow() - _td(seconds=1)
+            await session.execute(_update(Order).where(Order.id == order.id).values(tg_retry_at=past, tg_wait_started=None))
+            await session.execute(_update(User).where(User.id == 631).values(tg_busy_until=past))
+            await session.commit()
+        await svc.worker_tick(ctx)
+        assert rec.sent.count((order.id, "tg_confirm")) == 1        # the button comes by itself
+        assert (await svc.get_order(order.id)).tg_retry_at is None
+    _a.run(run())
+
+
 def test_monitor_low_balance_and_marketapp_alerts():
     from types import SimpleNamespace
     from app import monitor

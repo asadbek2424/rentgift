@@ -32,6 +32,8 @@ class User(Base):
     is_blocked: Mapped[bool] = mapped_column(Boolean, default=False)
     tg_display_ready: Mapped[bool] = mapped_column(Boolean, default=False)   # connected via /v1/rent/tg/connect/
     tg_display_name: Mapped[str] = mapped_column(String(128), default="")
+    # Telegram gave no login link: no new login request for this account before this time (each one makes it worse)
+    tg_busy_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     bot_blocked: Mapped[bool] = mapped_column(Boolean, default=False)   # user blocked the bot (broadcast skips)
     balance_uzs: Mapped[int] = mapped_column(BigInteger, default=0)      # prepaid so'm (top-ups, refunds, referral)
     spent_uzs: Mapped[int] = mapped_column(BigInteger, default=0)        # paid rentals + purchases (top rating)
@@ -122,6 +124,8 @@ class Order(Base):
     tg_reminded: Mapped[bool] = mapped_column(Boolean, default=False)
     tg_allow_other: Mapped[bool] = mapped_column(Boolean, default=False)   # customer chose to show on another account
     tg_error: Mapped[str] = mapped_column(String(32), default="")
+    tg_retry_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # server retries then
+    tg_retries: Mapped[int] = mapped_column(Integer, default=0)            # automatic retries made so far
     tg_link_sent: Mapped[str] = mapped_column(String(512), default="")     # last «✅ Tasdiqlash» link sent in the chat          # last connect problem (shown to admins)
     promo_code: Mapped[str] = mapped_column(String(24), default="", index=True)
     discount_uzs: Mapped[int] = mapped_column(BigInteger, default=0)

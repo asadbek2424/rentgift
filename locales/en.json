@@ -253,7 +253,7 @@
     "price_changed": "The gift price has changed.",
     "wallet": "Wallet error.",
     "listing_stale": "Price data is outdated. Refresh the catalogue and open the gift again.",
-    "display_limit": "Fragment limit: one gift can't be shown more than 3 times an hour. Try again in about 20 minutes.",
+    "display_limit": "Fragment limit: a gift can be shown at most 3 times an hour. In about 20 minutes we'll show it again ourselves and tell you in the bot.",
     "display_failed": "Telegram or Fragment refused the request. Connect Telegram again or use the Fragment link method.",
     "extend_unavailable": "This rental can't be extended right now.",
     "extend_pending": "An extension order for this rental already exists.",
@@ -274,7 +274,7 @@
     "promo_used_up": "Promo code limit reached",
     "promo_already_used": "You have already used this promo code",
     "favorites_full": "Favorites list is full (100)",
-    "tg_busy": "Telegram didn't send a new login message. Open the official «Telegram» chat with the blue tick: if there is a «Login attempt · Fragment» message, tap Confirm and come back to the app. If there is none, don't tap the button again and again — wait 5 minutes and tap it once.",
+    "tg_busy": "Telegram didn't send a new login message right now. Don't tap the button again — every tap makes the wait longer. In 10 minutes the bot will send you a «✅ Confirm» button by itself. If the official «Telegram» chat has a «Login attempt · Fragment» message, you can tap Confirm now.",
     "bad_link": "Invalid link.",
     "wallet_low": "There's a funds problem on our side right now. Please contact the admin — they will complete your order manually.",
     "gift_taken_now": "Someone else just took this gift. Nothing was charged — please pick another one.",
@@ -317,14 +317,16 @@
     "open_app": "Open the app",
     "tg_reminder": "🎁 Your «{name}» rental is ready but not shown on your profile yet.\n\nOpen the app → «Connect Telegram» → tap «Confirm» in Telegram. You only do this once.",
     "tg_wrong_account": "⚠️ For «{name}» the login was confirmed from another account ({account}). Open the app and choose the account.",
-    "tg_limit": "⏳ «{name}»: Fragment limit (3 times an hour). Tap «Connect Telegram» again in 20 minutes.",
+    "tg_limit": "⏳ «{name}»: Fragment limit (3 times an hour). In about 20 minutes we'll show the gift again ourselves and let you know.",
     "tg_confirm": "🔐 <b>Confirmation needed</b>\n\n<b>{name}</b> is rented! To put it on your profile, Telegram needs your confirmation.\n\n1. Tap «✅ Confirm» below\n2. In the window that opens, tap «Log In» (or «Confirm»)\n\nThe gift then appears on your profile by itself. It's one time only — next rentals need no confirmation.\nOrder #{id} · the link works for about 15 minutes.\n\n📱 Android: if the button doesn't open, update Telegram from Play Market or tap «🌐 via browser».",
     "tg_reminder_link": "⏰ <b>{name}</b> isn't on your profile yet.\n\n1. Tap «✅ Confirm» below\n2. In the window that opens, tap «Log In» (or «Confirm»)\n\nOrder #{id} · the new link works for about 15 minutes.\n\n📱 Android: if the button doesn't open, update Telegram from Play Market or tap «🌐 via browser».",
     "tg_confirm_btn": "✅ Confirm",
     "tg_back_btn": "🔑 Back to the rental",
     "tg_browser_btn": "🌐 Doesn't open — via browser",
     "gone_refunded": "😔 Someone else rented <b>{name}</b> while you were paying (or the owner took it off rent).\n\n💸 Your payment — <b>{amount}</b> — is back on your balance. Pick another gift in the app; paying from the balance takes one tap.",
-    "username_fallback": "ℹ️ <b>{name}</b> couldn't be set automatically. Open the order in the app and connect it with the Fragment guide — 2 minutes."
+    "username_fallback": "ℹ️ <b>{name}</b> couldn't be set automatically. Open the order in the app and connect it with the Fragment guide — 2 minutes.",
+    "tg_busy_later": "⏳ <b>{name}</b> is rented!\n\nTelegram didn't give a confirmation message right now (a temporary Telegram limit). In about 10 minutes we'll send a «✅ Confirm» button to this chat ourselves.\n\nDon't tap «Connect Telegram» again and again — it makes the wait longer.",
+    "tg_retry_giveup": "ℹ️ We couldn't connect <b>{name}</b> automatically — the Telegram limit is still on.\n\nOpen the order in the app and use «Method 2: through Fragment» (from a computer or a browser, 2 minutes). Or tap «Connect Telegram» once in 30 minutes."
   },
   "admin": {
     "only": "This command is for admins only.",
@@ -505,7 +507,8 @@
     "sent_to_chat": "A «✅ Confirm» button was sent to the bot chat — tap it and confirm «Log In».",
     "to_chat": "Send the button to the bot chat",
     "android2": "Your browser opens — confirm the Telegram login there and come back. Not working: update Telegram from Play Market or use way 2 (Fragment) below.",
-    "wait": "Please wait… {s}"
+    "wait": "Please wait… {s}",
+    "retry_in": "Retry in {t}"
   },
   "ext": {
     "label": "extension",

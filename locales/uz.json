@@ -253,7 +253,7 @@
     "price_changed": "Gift narxi o'zgargan.",
     "wallet": "Hamyon xatosi.",
     "listing_stale": "Narx ma'lumoti eskirgan. Katalogni yangilab, giftni qayta oching.",
-    "display_limit": "Fragment cheklovi: bitta giftni soatiga 3 martadan ko'p ko'chirib bo'lmaydi. Taxminan 20 daqiqadan keyin qayta urinib ko'ring.",
+    "display_limit": "Fragment cheklovi: bitta giftni soatiga 3 martadan ko'p qo'yib bo'lmaydi. Taxminan 20 daqiqadan keyin biz uni o'zimiz qayta qo'yamiz va botda xabar beramiz.",
     "display_failed": "Telegram yoki Fragment so'rovni rad etdi. Telegramni qayta ulang yoki Fragment havolasi usulidan foydalaning.",
     "extend_unavailable": "Bu ijarani hozir uzaytirib bo'lmaydi.",
     "extend_pending": "Bu ijara uchun uzaytirish buyurtmasi allaqachon bor.",
@@ -274,7 +274,7 @@
     "promo_used_up": "Promo-kod limiti tugagan",
     "promo_already_used": "Siz bu promo-koddan allaqachon foydalangansiz",
     "favorites_full": "Sevimlilar ro'yxati to'la (100 ta)",
-    "tg_busy": "Telegram yangi tasdiqlash xabarini bermadi. Telegramdagi ko'k belgili rasmiy «Telegram» chatini oching: u yerda «Login attempt · Fragment» xabari bo'lsa, Confirm ni bosing va ilovaga qayting. Xabar bo'lmasa, tugmani qayta-qayta bosmang — 5 daqiqa kutib, bir marta bosing.",
+    "tg_busy": "Telegram hozir yangi tasdiqlash xabarini bermadi. Tugmani qayta bosmang — har bir bosish kutishni uzaytiradi. 10 daqiqadan keyin bot sizga «✅ Tasdiqlash» tugmasini o'zi yuboradi. Agar Telegramdagi rasmiy «Telegram» chatida «Login attempt · Fragment» xabari bo'lsa, hozir Confirm ni bosishingiz mumkin.",
     "bad_link": "Havola noto'g'ri.",
     "wallet_low": "Hozirda mablag' bo'yicha xatolik. Iltimos, adminga murojaat qiling — u buyurtmangizni qo'lda bajaradi.",
     "gift_taken_now": "Bu giftni hozirgina boshqa mijoz olib qo'ydi. Pulingiz yechilmadi — boshqa giftni tanlang.",
@@ -317,14 +317,16 @@
     "open_app": "Ilovani ochish",
     "tg_reminder": "🎁 «{name}» ijarangiz tayyor, lekin hali Telegram profilingizga chiqarilmadi.\n\nIlovani oching → «Telegramni ulash» → Telegram'da «Tasdiqlash» ni bosing. Bu bir martalik qadam.",
     "tg_wrong_account": "⚠️ «{name}» uchun kirish boshqa akkauntdan ({account}) tasdiqlandi. Ilovani ochib, qaysi akkauntga qo'yishni tanlang.",
-    "tg_limit": "⏳ «{name}»: Fragment cheklovi (soatiga 3 marta). 20 daqiqadan keyin ilovada «Telegramni ulash» ni qayta bosing.",
+    "tg_limit": "⏳ «{name}»: Fragment cheklovi (soatiga 3 marta). Taxminan 20 daqiqadan keyin giftni o'zimiz qayta qo'yamiz va sizga xabar beramiz.",
     "tg_confirm": "🔐 <b>Tasdiqlash kerak</b>\n\n<b>{name}</b> ijaraga olindi! U profilingizga qo'yilishi uchun Telegram tasdig'i kerak.\n\n1. Pastdagi «✅ Tasdiqlash» tugmasini bosing\n2. Ochilgan oynada «Log In» (yoki «Confirm») ni bosing\n\nShundan keyin gift o'zi profilingizga chiqadi. Bu bir martalik — keyingi ijaralarda tasdiqlash kerak bo'lmaydi.\nBuyurtma #{id} · havola taxminan 15 daqiqa amal qiladi.\n\n📱 Android: tugma ochilmasa, Telegram'ni Play Market'dan yangilang yoki «🌐 brauzer orqali» ni bosing.",
     "tg_reminder_link": "⏰ <b>{name}</b> hali profilingizga chiqmadi.\n\n1. Pastdagi «✅ Tasdiqlash» tugmasini bosing\n2. Ochilgan oynada «Log In» (yoki «Confirm») ni bosing\n\nBuyurtma #{id} · yangi havola taxminan 15 daqiqa amal qiladi.\n\n📱 Android: tugma ochilmasa, Telegram'ni Play Market'dan yangilang yoki «🌐 brauzer orqali» ni bosing.",
     "tg_confirm_btn": "✅ Tasdiqlash",
     "tg_back_btn": "🔑 Ijaraga qaytish",
     "tg_browser_btn": "🌐 Ochilmasa — brauzer orqali",
     "gone_refunded": "😔 <b>{name}</b> ni siz to'lov qilayotgan paytda boshqa mijoz ijaraga olib qo'ydi (yoki egasi uni ijaradan olib tashladi).\n\n💸 To'lagan pulingiz — <b>{amount}</b> — balansingizga qaytarildi. Ilovada boshqa giftni tanlang, balansdan bir bosishda to'lanadi.",
-    "username_fallback": "ℹ️ <b>{name}</b> ni avtomatik qo'yib bo'lmadi. Ilovada buyurtmani oching va Fragment ko'rsatmasi bo'yicha ulang — 2 daqiqa."
+    "username_fallback": "ℹ️ <b>{name}</b> ni avtomatik qo'yib bo'lmadi. Ilovada buyurtmani oching va Fragment ko'rsatmasi bo'yicha ulang — 2 daqiqa.",
+    "tg_busy_later": "⏳ <b>{name}</b> ijaraga olindi!\n\nTelegram hozir tasdiqlash xabarini bermadi (bu Telegramning vaqtinchalik cheklovi). Taxminan 10 daqiqadan keyin shu chatga «✅ Tasdiqlash» tugmasini o'zimiz yuboramiz.\n\nIlovada «Telegramni ulash» ni qayta-qayta bosmang — bu kutishni uzaytiradi.",
+    "tg_retry_giveup": "ℹ️ <b>{name}</b> ni avtomatik ulab bo'lmadi — Telegram cheklovi hali tugamadi.\n\nIlovada buyurtmani oching va «2-usul: Fragment orqali» bo'yicha ulang (kompyuter yoki brauzerdan, 2 daqiqa). Yoki 30 daqiqadan keyin «Telegramni ulash» ni bir marta bosing."
   },
   "admin": {
     "only": "Bu buyruq faqat admin uchun.",
@@ -505,7 +507,8 @@
     "sent_to_chat": "Bot chatiga «✅ Tasdiqlash» tugmasi yuborildi — chatda uni bosing va «Log In» ni tasdiqlang.",
     "to_chat": "Tugmani bot chatiga yuborish",
     "android2": "Brauzer ochiladi — u yerda Telegram kirishini tasdiqlang va ilovaga qayting. Ishlamasa: Telegram'ni Play Market'dan yangilang yoki pastdagi 2-usuldan (Fragment) foydalaning.",
-    "wait": "Biroz kuting… {s}"
+    "wait": "Biroz kuting… {s}",
+    "retry_in": "Qayta urinish: {t}"
   },
   "ext": {
     "label": "uzaytirish",

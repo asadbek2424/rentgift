@@ -1306,32 +1306,41 @@ function bindTg(view, o) {
       if (link) openLogin();
       poll();
     } catch (err) {
-      if (err?.code === 'tg_busy') { tgBusyUi(e.currentTarget || $('#tg-start', box)); return; }
+      if (err?.code === 'tg_busy') { tgBusyUi($('#tg-start', box), Number(err.detail) || 600, true); return; }
       toast(errText(err), true); e.target.disabled = false;
     }
   };
   // reopened after confirming elsewhere (or app was closed): resume watching instead of asking to tap again
   if (o.tg_waiting && o.status === 'awaiting_link') { waitingUi('consumed'); poll(); check(); }
   if (o.tg_error === 'wrong_account') wrongUi(state.me?.user?.tg_display_name || '');
+  // the server is resting this Telegram account and will retry by itself: show the countdown, keep the button locked
+  else if (o.tg_error === 'tg_busy' && o.tg_retry_in > 0) tgBusyUi($('#tg-start', box), o.tg_retry_in, false);
 }
 
-// Telegram gave no new login link: usually an earlier «Login attempt · Fragment» is still waiting, or the button was
-// tapped too often. Say so next to the button (a toast is gone too fast) and lock the button for a minute.
-function tgBusyUi(btn) {
+// Telegram gave no new login link: the server rests this account (asking again only extends Telegram's block) and
+// sends the «✅ Confirm» button itself once the pause is over. Lock the button and show «Retry in 9:41».
+function tgBusyUi(btn, seconds = 600, withNote = true) {
   if (!btn) return;
-  let note = btn.parentElement.querySelector('.tg-busy');
-  if (!note) { note = document.createElement('p'); note.className = 'note tg-busy'; btn.after(note); }
-  note.textContent = t('error.tg_busy');
-  haptic();
-  const label = btn.innerHTML;
-  let left = 60;
+  if (withNote) {
+    let note = btn.parentElement.querySelector('.tg-busy');
+    if (!note) { note = document.createElement('p'); note.className = 'note tg-busy'; btn.after(note); }
+    note.textContent = t('error.tg_busy');
+    haptic();
+  }
+  if (btn._busyTimer) clearInterval(btn._busyTimer);
+  const label = btn._busyLabel ?? btn.innerHTML;
+  btn._busyLabel = label;
+  const end = Date.now() + seconds * 1000;
   btn.disabled = true;
   const tick = () => {
     if (!btn.isConnected) return clearInterval(timer);
-    if (left <= 0) { clearInterval(timer); btn.innerHTML = label; btn.disabled = false; return; }
-    btn.textContent = t('tgc.wait', { s: left-- });
+    const left = Math.ceil((end - Date.now()) / 1000);
+    if (left <= 0) { clearInterval(timer); btn._busyTimer = null; btn.innerHTML = label; btn.disabled = false; return; }
+    const mm = Math.floor(left / 60), ss = String(left % 60).padStart(2, '0');
+    btn.textContent = t('tgc.retry_in', { t: `${mm}:${ss}` });
   };
   const timer = setInterval(tick, 1000);
+  btn._busyTimer = timer;
   state.timers.push(timer);
   tick();
 }

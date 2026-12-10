@@ -137,6 +137,7 @@ def order_view(order: Order, *, admin: bool = False, settings=None) -> dict:
         "has_receipt": bool(order.receipt_file_id), "error": order.error,
         "tg_waiting": bool(order.tg_wait_started and utcnow() - aware(order.tg_wait_started) < TG_WAIT),
         "tg_error": order.tg_error or "",
+        "tg_retry_in": max(0, int((aware(order.tg_retry_at) - utcnow()).total_seconds())) if order.tg_retry_at else 0,
         "kind": order.kind or "rent", "parent_id": order.parent_id,
         "category": order.category or "gift", "paid_by": order.paid_by or "card",
         "service_fee_uzs": order.service_fee_uzs or 0,
@@ -499,6 +500,11 @@ async def _set_tg_ready(user_id: int, ready: bool, name: str = "") -> None:
 
 TG_WAIT = timedelta(minutes=20)          # how long the server keeps checking a started Telegram login
 TG_REMIND_AFTER = timedelta(minutes=15)  # reminder to customers who rented but never connected
+# «Telegram did not return a confirmation link»: Telegram throttles login requests for that account, and every new
+# request keeps it throttled. Logs show customers who waited 10+ minutes got in, those who kept tapping never did.
+TG_BUSY_PAUSE = timedelta(minutes=10)
+TG_LIMIT_PAUSE = timedelta(minutes=20)   # Fragment: a gift can be shown at most 3 times an hour
+TG_AUTO_RETRIES = 3                      # the server retries by itself this many times, then hands over to the customer
 _LOGIN_WORDS = ("login", "log in", "auth", "session", "not connected", "connect first", "unauthor", "expired", "revoked")
 
 
@@ -562,11 +568,13 @@ async def display_gift(ctx: AppContext, order_id: int, actor: str) -> Order:
             if code == "login_expired" or (code == "display_failed" and order.tg_error == "display_failed"):
                 await _forget_tg_login(ctx, order.user_id)
             await _set_tg_error(order_id, code)
+            if code == "display_limit":
+                await _schedule_tg_retry(order_id, "display_limit", TG_LIMIT_PAUSE)
             raise ServiceError(code, 400 if code != "marketapp" else 503, code) from None
         shown = str(response.get("displayed") or "") if isinstance(response, dict) else ""
         order = await _transition(order_id, {S.CONNECTING}, S.ACTIVE, actor, connected_at=utcnow(),
                                   connect_response=json.dumps(response, ensure_ascii=False)[:2000],
-                                  tg_wait_started=None, tg_error="")
+                                  tg_wait_started=None, tg_error="", tg_retry_at=None, tg_retries=0)
     log.info("Order %s displayed on Telegram account %r", order_id, shown)
     if shown:
         await _set_tg_ready(order.user_id, True, shown)
@@ -584,15 +592,48 @@ def _tg_service_error(exc: MarketappError, where: str, user_id: int) -> ServiceE
     return ServiceError("display_failed", 400)
 
 
+async def _schedule_tg_retry(order_id: int, code: str, pause: timedelta) -> datetime:
+    until = utcnow() + pause
+    async with Session() as session:
+        await session.execute(update(Order).where(Order.id == order_id).values(tg_error=code, tg_retry_at=until))
+        await session.commit()
+    return until
+
+
+async def _tg_busy_left(user_id: int) -> int:
+    """Seconds this customer's Telegram must still rest before a new login request (0 = may ask now)."""
+    async with Session() as session:
+        until = (await session.execute(select(User.tg_busy_until).where(User.id == user_id))).scalar_one_or_none()
+    left = (aware(until) - utcnow()).total_seconds() if until else 0
+    return max(0, int(left))
+
+
+async def _tg_busy(user_id: int, order_id: int) -> ServiceError:
+    """Telegram gave no login link: rest this account for TG_BUSY_PAUSE; the worker asks again for the customer."""
+    until = await _schedule_tg_retry(order_id, "tg_busy", TG_BUSY_PAUSE)
+    async with Session() as session:
+        await session.execute(update(User).where(User.id == user_id).values(tg_busy_until=until))
+        await session.commit()
+    return ServiceError("tg_busy", 409, int(TG_BUSY_PAUSE.total_seconds()))
+
+
 async def tg_connect(ctx: AppContext, user_id: int, order_id: int) -> dict:
     """Step 1: start (or reuse) the customer's Telegram login. Returns {status, link?, order?}."""
     order = await get_order(order_id, user_id)
     if order.status not in (S.AWAITING_LINK, S.ACTIVE) or (order.category or "gift") not in ("gift", "username"):
         raise ServiceError("bad_state", 409, order.status)
+    left = await _tg_busy_left(user_id)
+    if left:                                    # still resting: don't ask Telegram, that would only extend the block
+        if order.status == S.AWAITING_LINK and not order.tg_retry_at:
+            await _schedule_tg_retry(order_id, "tg_busy", timedelta(seconds=left))
+        raise ServiceError("tg_busy", 409, left)
     try:
         response = await ctx.market.tg_connect(customer_id(user_id))
     except MarketappError as exc:
-        raise _tg_service_error(exc, "connect", user_id) from None
+        error = _tg_service_error(exc, "connect", user_id)
+        if error.code == "tg_busy":
+            error = await _tg_busy(user_id, order_id)
+        raise error from None
     status = str(response.get("status") or "")
     log.info("tg connect for user %s / order %s: %s", user_id, order_id, status)
     if status in ("ready", "confirmed"):
@@ -652,7 +693,10 @@ async def tg_poll(ctx: AppContext, user_id: int, order_id: int) -> dict:
     except MarketappError as exc:
         if exc.status in (None, 503):
             return {"status": "consumed"}           # Telegram did not answer: keep polling
-        raise _tg_service_error(exc, "status", user_id) from None
+        error = _tg_service_error(exc, "status", user_id)
+        if error.code == "tg_busy":
+            error = await _tg_busy(user_id, order_id)
+        raise error from None
     status = str(response.get("status") or "")
     if status in ("ready", "confirmed"):
         log.info("tg login confirmed for user %s / order %s", user_id, order_id)
@@ -692,7 +736,8 @@ async def watch_tg_logins(ctx: AppContext, now) -> None:
                 await session.execute(update(Order).where(Order.id == order.id).values(tg_wait_started=None))
                 await session.commit()
         rented = aware(order.rented_at) or aware(order.updated_at)
-        if not order.tg_reminded and rented and now - rented > TG_REMIND_AFTER and not (started and now - started < TG_WAIT):
+        if not order.tg_reminded and rented and now - rented > TG_REMIND_AFTER and not (started and now - started < TG_WAIT) \
+                and not order.tg_retry_at:
             async with Session() as session:
                 await session.execute(update(Order).where(Order.id == order.id).values(tg_reminded=True))
                 await session.commit()
@@ -740,7 +785,8 @@ async def send_tg_confirm(ctx: AppContext, order: Order, reminder: bool = False)
         result = await tg_connect(ctx, order.user_id, order.id)
     except ServiceError as exc:
         log.info("Server-side Telegram connect for order %s failed: %s", order.id, exc.code)
-        await ctx.notifier.user(order, "tg_reminder" if reminder else "awaiting_link")
+        await ctx.notifier.user(order, "tg_busy_later" if exc.code == "tg_busy"
+                                else "tg_reminder" if reminder else "awaiting_link")
         return
     status = result.get("status")
     if status == "displayed":
@@ -752,6 +798,44 @@ async def send_tg_confirm(ctx: AppContext, order: Order, reminder: bool = False)
         await _send_tg_link(ctx, order, str(result["link"]), reminder)
     else:
         await ctx.notifier.user(order, "tg_reminder" if reminder else "awaiting_link")
+
+
+async def retry_tg(ctx: AppContext, now) -> None:
+    """The server's own retries after a Telegram pause, so the customer doesn't have to keep tapping:
+    «no login link» → ask Telegram again and send the «✅ Tasdiqlash» button to the chat;
+    «display limit» → show the gift again. After TG_AUTO_RETRIES the customer is told to use the Fragment way."""
+    seen: set[int] = set()
+    for order in await _orders({S.AWAITING_LINK}):
+        due = aware(order.tg_retry_at)
+        if not due or due > now or (order.category or "gift") != "gift" or order.user_id in seen:
+            continue
+        seen.add(order.user_id)                  # one Telegram request per customer per round
+        started = aware(order.tg_wait_started)
+        if started and now - started < TG_WAIT:
+            continue                             # a login is being confirmed right now: watch_tg_logins finishes it
+        tries = int(order.tg_retries or 0) + 1
+        async with Session() as session:
+            await session.execute(update(Order).where(Order.id == order.id).values(tg_retry_at=None, tg_retries=tries))
+            await session.commit()
+        log.info("tg retry %s for order %s (%s)", tries, order.id, order.tg_error)
+        try:
+            if order.tg_error == "display_limit":
+                await display_gift(ctx, order.id, "system:retry")     # tells the customer itself
+                continue
+            result = await tg_connect(ctx, order.user_id, order.id)
+        except ServiceError as exc:
+            log.info("tg retry for order %s failed: %s", order.id, exc.code)
+            if exc.code in ("tg_busy", "display_limit") and tries >= TG_AUTO_RETRIES:
+                async with Session() as session:
+                    await session.execute(update(Order).where(Order.id == order.id).values(tg_retry_at=None))
+                    await session.commit()
+                await ctx.notifier.user(order, "tg_retry_giveup")
+            continue
+        status = result.get("status")
+        if status == "wrong_account":
+            await ctx.notifier.user(order, "tg_wrong_account", account=result.get("account") or "")
+        elif result.get("link"):
+            await _send_tg_link(ctx, order, str(result["link"]))
 
 
 async def login_code(ctx: AppContext, user_id: int, order_id: int) -> dict:
@@ -1193,6 +1277,7 @@ async def worker_tick(ctx: AppContext) -> None:
     # 0b. Telegram logins confirmed while the Mini App was closed (Android) + connect reminders
     try:
         await watch_tg_logins(ctx, now)
+        await retry_tg(ctx, now)
     except Exception:
         log.exception("Telegram login watcher failed")
 
