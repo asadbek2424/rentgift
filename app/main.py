@@ -49,6 +49,11 @@ async def lifespan(app: FastAPI):
     setup_logging()
     settings = get_settings()
     await init_db()
+    from . import leaderboard
+    try:
+        await leaderboard.backfill()      # first start with the weekly leaderboard: count this week's payments
+    except Exception as exc:  # noqa: BLE001
+        logging.getLogger(__name__).warning("Leaderboard backfill failed: %s", exc)
     from . import runtime_config
     await runtime_config.apply_all()      # admin-panel overrides on top of Railway/.env values
     from . import staff

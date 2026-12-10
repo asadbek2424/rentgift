@@ -297,6 +297,30 @@ class Review(Base):
     text: Mapped[str] = mapped_column(String(400), default="")
     hidden: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    reply: Mapped[str] = mapped_column(Text, default="")                # the shop's public answer (admin panel)
+    reply_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Spend(Base):
+    """One paid rental/extension/purchase: the points of the weekly leaderboard (1 so'm = 1 point)."""
+    __tablename__ = "spends"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    amount_uzs: Mapped[int] = mapped_column(BigInteger)
+    kind: Mapped[str] = mapped_column(String(10))                       # order | purchase
+    ref_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
+class LbWeek(Base):
+    """A finished leaderboard week: its winners and whether the admin already paid their prizes."""
+    __tablename__ = "lb_weeks"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    week_start: Mapped[datetime] = mapped_column(DateTime(timezone=True), unique=True)
+    winners: Mapped[str] = mapped_column(Text, default="[]")             # JSON [{rank,user_id,name,points,prize,paid_at}]
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
 class FunnelEvent(Base):

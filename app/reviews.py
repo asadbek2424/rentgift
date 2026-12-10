@@ -13,6 +13,7 @@ from sqlalchemy import func, select, update
 from .db import Order, OrderStatus as S, Purchase, PurchaseStatus as P, Review, Session, User, aware, utcnow
 
 TEXT_MAX = 300
+REPLY_MAX = 600
 DONE_ORDERS = (S.ACTIVE, S.EXPIRED)          # the gift reached the customer
 ASK_WITHIN = timedelta(minutes=15)           # the pop-up asks only about what was finished just now
 
@@ -89,7 +90,8 @@ async def add(user_id: int, ref: str, rating: int, text: str) -> dict:
 
 def view(r: Review, admin: bool = False) -> dict:
     data = {"id": r.id, "name": r.name, "rating": r.rating, "text": r.text, "item": r.item,
-            "created_at": aware(r.created_at).isoformat() if r.created_at else None}
+            "created_at": aware(r.created_at).isoformat() if r.created_at else None,
+            "reply": r.reply or "", "reply_at": aware(r.reply_at).isoformat() if r.reply_at else None}
     if admin:
         data.update(user_id=r.user_id, ref=r.ref, hidden=bool(r.hidden))
     return data
@@ -124,6 +126,21 @@ async def set_hidden(review_id: int, hidden: bool) -> dict:
         await session.commit()
         await session.refresh(review)
     return view(review, admin=True)
+
+
+async def set_reply(review_id: int, text: str) -> tuple[dict, bool]:
+    """The shop's public answer under a review (empty text removes it). Returns (review, is_new_answer)."""
+    text = (text or "").strip()[:REPLY_MAX]
+    async with Session() as session:
+        review = await session.get(Review, review_id)
+        if not review:
+            raise ReviewError("not_found", 404)
+        first = bool(text) and not review.reply
+        review.reply = text
+        review.reply_at = utcnow() if text else None
+        await session.commit()
+        await session.refresh(review)
+    return view(review, admin=True), first
 
 
 async def delete(review_id: int) -> None:

@@ -11,6 +11,7 @@ Order / top-up / purchase actions, pricing and settings reuse the existing /api/
 from __future__ import annotations
 
 import asyncio
+import html as _html
 import logging
 import secrets
 import time
@@ -823,6 +824,58 @@ async def panel_review_hide(review_id: int, body: ReviewHideBody, admin: Current
         return await reviews.set_hidden(review_id, body.hidden)
     except reviews.ReviewError:
         raise HTTPException(404, "not found") from None
+
+
+class ReviewReplyBody(BaseModel):
+    text: str = ""
+
+
+@router.post("/reviews/{review_id}/reply")
+async def panel_review_reply(review_id: int, body: ReviewReplyBody, admin: CurrentUser = Depends(admin_user)):
+    from . import reviews
+    try:
+        data, first = await reviews.set_reply(review_id, body.text)
+    except reviews.ReviewError:
+        raise HTTPException(404, "not found") from None
+    notifier = getattr(get_context(), "notifier", None)
+    if first and notifier:      # tell the customer once, when the shop first answers
+        try:
+            await notifier.user_text(data["user_id"], "rv_replied", review=None, reply=_html.escape(data["reply"][:300]))
+        except Exception:  # noqa: BLE001
+            pass
+    return data
+
+
+# ---------------------------------------------------------------------------- weekly leaderboard
+class LbPrizesBody(BaseModel):
+    prizes: list[int]
+
+
+class LbPayBody(BaseModel):
+    rank: int
+
+
+@router.get("/leaderboard")
+async def panel_leaderboard(admin: CurrentUser = Depends(admin_user)):
+    from . import leaderboard
+    return {"current": await leaderboard.panel_current(), "weeks": await leaderboard.history()}
+
+
+@router.post("/leaderboard/prizes")
+async def panel_leaderboard_prizes(body: LbPrizesBody, admin: CurrentUser = Depends(owner_user)):
+    from . import leaderboard
+    if any(p < 0 or p > 100_000_000 for p in body.prizes):
+        raise HTTPException(400, "bad prize")
+    return {"prizes": await leaderboard.set_prizes(body.prizes)}
+
+
+@router.post("/leaderboard/{week_id}/pay")
+async def panel_leaderboard_pay(week_id: int, body: LbPayBody, admin: CurrentUser = Depends(owner_user)):
+    from . import leaderboard
+    try:
+        return await leaderboard.pay(get_context(), week_id, body.rank, admin.id)
+    except leaderboard.LeaderboardError as exc:
+        raise HTTPException(exc.status, exc.code) from None
 
 
 @router.delete("/reviews/{review_id}")

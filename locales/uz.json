@@ -33,7 +33,8 @@
     "market": "Market",
     "inventory": "Inventar",
     "activity": "Faollik",
-    "cart": "Savat"
+    "cart": "Savat",
+    "leaders": "Reyting"
   },
   "banner": {
     "title": "To'lov so'mda — karta orqali",
@@ -478,7 +479,8 @@
     "purchase_wallet_low": "⚠️ <b>Hamyonda TON yetmadi</b>\n{what} uchun {need} TON kerak, hamyonda {have} TON.\nMijozga «adminga murojaat qiling» deyildi, puli yechilmadi. Hamyonni to'ldiring.",
     "tggift_manual": "🎁 <b>Telegram gift #{id} — qo'lda yuboring</b>\n{what} → @{to}\n💰 To'landi: {amount}\nSabab: {error}\n\nGiftni @{to} ga yuboring va «Bajarildi» ni bosing (yoki pulni qaytaring).",
     "premium_manual": "💎 <b>Premium 1 oy #{id} — qo'lda ulang</b>\nQabul qiluvchi: @{to}\n💰 To'landi: {amount} (balansdan)\n\nPremium'ni @{to} ga ulang va «Bajarildi» ni bosing (yoki pulni qaytaring).",
-    "gone_refunded": "ℹ️ #{id}: «{name}» to'lovdan keyin band bo'lib qoldi — {amount} mijoz balansiga avtomatik qaytarildi. Hech narsa qilish shart emas.\n<code>{error}</code>"
+    "gone_refunded": "ℹ️ #{id}: «{name}» to'lovdan keyin band bo'lib qoldi — {amount} mijoz balansiga avtomatik qaytarildi. Hech narsa qilish shart emas.\n<code>{error}</code>",
+    "lb_winners": "🏆 Haftalik reyting yakunlandi. G'oliblar:\n\n{lines}\n\nSovrinlarni admin paneldagi «Reyting» bo'limidan balansga tushiring."
   },
   "tgc": {
     "title": "Giftni Telegram profilingizga chiqaring",
@@ -612,7 +614,11 @@
     "purchase_refunded": "↩️ {what} @{to} ga yuborilmadi. <b>{amount}</b> balansingizga qaytarildi.",
     "fav_cheaper": "❤️ Sevimli giftingiz arzonladi!\n\n<b>{name}</b> — kunlik narx {percent}% ga tushdi. Hozir ijaraga olish foydali.",
     "tgg_waiting": "🧾 Chek: {what} — @{to}, {amount} to'landi. Admin giftni tez orada yuboradi.",
-    "premium_waiting": "🧾 Chek: {what} — @{to}, {amount} to'landi. Admin Premium'ni tez orada ulaydi."
+    "premium_waiting": "🧾 Chek: {what} — @{to}, {amount} to'landi. Admin Premium'ni tez orada ulaydi.",
+    "k_prize": "Reyting sovrini",
+    "rv_replied": "💬 RentaGift sharhingizga javob berdi:\n\n«{reply}»\n\nRahmat, fikringiz biz uchun muhim!",
+    "lb_won": "🏆 Tabriklaymiz! Siz haftalik reytingda {rank}-o'rinni egalladingiz.\n\nSovriningiz {amount} so'm — admin tez orada balansingizga tushiradi.",
+    "lb_paid": "🎁 Haftalik reyting sovrini ({rank}-o'rin) balansingizga tushdi: +{amount} so'm.\nBalans: {balance} so'm."
   },
   "stars": {
     "seg_stars": "Stars",
@@ -750,8 +756,8 @@
     "invite_title": "Do'stlaringizni taklif qiling va har bir to'lovidan {p}% oling",
     "earn_t": "Har bir to'lovdan daromad",
     "earn_d": "Do'stingiz har safar to'laganda {p}% darhol balansingizga tushadi · ishlab topildi: {sum}",
-    "rank_t": "Top reyting",
-    "rank_d": "Eng faol xaridorlar reytingi — o'rningiz: {rank}",
+    "rank_t": "Haftalik reyting",
+    "rank_d": "Bu haftadagi o'rningiz: {rank} · sovrin uchun kurashing",
     "rank_none": "birinchi xariddan keyin",
     "settings": "Sozlamalar",
     "dev_title": "Sizga ham shunday bot kerakmi?",
@@ -870,6 +876,32 @@
     "r2": "Yomon 😕",
     "r3": "O'rtacha 😐",
     "r4": "Yaxshi 🙂",
-    "r5": "A'lo! 🤩"
+    "r5": "A'lo! 🤩",
+    "reply_from": "RentaGift javobi"
+  },
+  "lb": {
+    "title": "Haftalik reyting",
+    "sub": "Ko'proq ijara va xarid qiling — haftaning g'olibi sovrin oladi!",
+    "ends_in": "Tugashiga",
+    "fund": "Sovrin jamg'armasi",
+    "winners": "{n} ta g'olib",
+    "players": "{n} ishtirokchi",
+    "top": "Top ishtirokchilar",
+    "prize": "Sovrin",
+    "points": "Ball",
+    "you": "SIZ",
+    "empty": "Bu hafta hali hech kim ball to'plamagan. Birinchi bo'ling!",
+    "last_week": "O'tgan hafta g'oliblari",
+    "behind": "Yuqoriga ko'tarilish uchun yana {n} ball kerak",
+    "join": "Sovrinli o'ringa kirish uchun {n} ball to'plang",
+    "lead": "Siz birinchi o'rindasiz! O'rningizni saqlab qoling 🔥",
+    "go": "Ball to'plash",
+    "d": "kun",
+    "place": "o'rin",
+    "rules_title": "Reyting qanday ishlaydi?",
+    "r1": "Ijara, uzaytirish, Stars, Premium va gift xaridlarida to'lagan har 1 so'm = 1 ball.",
+    "r2": "Reyting har dushanba 00:00 da (Toshkent vaqti) yangidan boshlanadi.",
+    "r3": "Hafta oxirida eng ko'p ball to'plaganlar g'olib bo'ladi. Ballar teng bo'lsa — oldinroq to'plagan yuqorida.",
+    "r4": "Sovrinni admin g'olibning balansiga tushiradi. Bekor qilingan yoki qaytarilgan to'lovlar hisobga olinmaydi."
   }
 }

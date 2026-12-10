@@ -1285,6 +1285,12 @@ async def worker_tick(ctx: AppContext) -> None:
     except Exception:
         log.exception("Top-up / purchase tick failed")
 
+    # 0. a leaderboard week just ended: store its winners, tell the admins and the winners (once)
+    try:
+        from . import leaderboard
+        await leaderboard.settle(ctx, now)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Leaderboard settle failed: %s", exc)
     # 0a. keep the first page of the market warm, so opening the Mini App never waits for Marketapp
     try:
         await ctx.market.rent_gifts()

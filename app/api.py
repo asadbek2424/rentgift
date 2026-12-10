@@ -996,6 +996,12 @@ async def referral(user: CurrentUser = Depends(current_user)):
     return {**info, "percent": percent, "link": link}
 
 
+@router.get("/leaderboard")
+async def leaderboard_view(user: CurrentUser = Depends(current_user)):
+    from . import leaderboard
+    return await leaderboard.board(user.id)
+
+
 @router.get("/top")
 async def top(user: CurrentUser = Depends(current_user)):
     return await wallet.top_rating(user.id)

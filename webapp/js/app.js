@@ -136,14 +136,14 @@ function avatarHtml(user) {
   return `<div class="avatar">${esc(initials.trim() || '?')}</div>`;
 }
 
-const TAB_LABEL = { catalog: 'nav.market', rentals: 'nav.inventory', cart: 'nav.cart', profile: 'nav.profile', stars: 'nav.stars', admin: 'nav.admin', guide: 'nav.guide' };
+const TAB_LABEL = { catalog: 'nav.market', rentals: 'nav.inventory', top: 'nav.leaders', cart: 'nav.cart', profile: 'nav.profile', stars: 'nav.stars', admin: 'nav.admin', guide: 'nav.guide' };
 
 function pageTitle() {
   if (state.view?.name === 'order') return t('order.title', { id: state.view.id });
   if (state.view?.name === 'notices') return t('x.bell');
   if (state.view?.name === 'favorites') return t('x.favorites');
   if (state.view) return t(`nav.${state.view.name}`);
-  return ['catalog', 'profile'].includes(state.tab) ? '' : t(TAB_LABEL[state.tab] || `nav.${state.tab}`);
+  return ['catalog', 'profile', 'top'].includes(state.tab) ? '' : t(TAB_LABEL[state.tab] || `nav.${state.tab}`);
 }
 
 function pageSub() {
@@ -183,13 +183,13 @@ function renderTopbar() {
 }
 
 function renderTabbar() {
-  const tabs = [['catalog', nav.market], ['rentals', nav.inventory], ['cart', nav.cart], ['profile', nav.profile]];
+  const tabs = [['catalog', nav.market], ['rentals', nav.inventory], ['top', '<img class="tab-trophy" src="/static/img/trophy-sm.webp" alt="">'], ['cart', nav.cart], ['profile', nav.profile]];
   const bar = $('#tabbar');
   if (!bar) return;
   const current = state.tab === 'stars' ? 'catalog' : state.tab;
   const n = state.cart.length;
   bar.innerHTML = tabs.map(([id, icon]) =>
-    `<button class="tab ${current === id && !state.view ? 'active' : ''}" data-tab="${id}"><span class="tab-ico">${icon}${id === 'cart' && n ? `<i class="tab-badge">${n > 99 ? '99+' : n}</i>` : ''}</span><span>${esc(t(TAB_LABEL[id]))}</span></button>`).join('');
+    `<button class="tab ${id === 'top' ? 'tab-top ' : ''}${current === id && !state.view ? 'active' : ''}" data-tab="${id}"><span class="tab-ico">${icon}${id === 'cart' && n ? `<i class="tab-badge">${n > 99 ? '99+' : n}</i>` : ''}</span><span>${esc(t(TAB_LABEL[id]))}</span></button>`).join('');
   bar.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
 }
 
@@ -230,7 +230,8 @@ export async function render() {
   if (state.view) {
     const mod = await import('./wallet.js');
     if (state.view.name === 'cart') { state.view = null; state.tab = 'cart'; return render(); }
-    const fn = { balance: mod.balanceView, topup: mod.topupView, referral: mod.referralView, top: mod.topView }[state.view.name];
+    if (state.view.name === 'top') { state.view = null; state.tab = 'top'; return render(); }
+    const fn = { balance: mod.balanceView, topup: mod.topupView, referral: mod.referralView }[state.view.name];
     if (fn) return fn(view, helpers(), state.view.id);
   }
   if (state.tab === 'stars') { state.tab = 'catalog'; state.category = 'stars'; }
@@ -254,6 +255,7 @@ export async function render() {
   if (state.tab === 'catalog') return state.segment === 'all' ? catalogView(view) : collectionsView(view);
   if (state.tab === 'rentals') return inventoryView(view);
   if (state.tab === 'activity') { state.tab = 'rentals'; state.invSeg = 'history'; return render(); }
+  if (state.tab === 'top') return leaderboardView(view);
   if (state.tab === 'cart') return cartView(view);
   if (state.tab === 'guide') return guideView(view);
   if (state.tab === 'profile') return profileView(view);
@@ -300,7 +302,71 @@ function reviewDate(iso) {
   return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 const reviewCard = r => `<div class="rv-item"><div class="rv-head"><b>${esc(r.name)}</b>${starsRow(r.rating)}</div>
-  ${r.text ? `<p>${esc(r.text)}</p>` : ''}<small>${esc(r.item ? `${r.item} · ` : '')}${esc(reviewDate(r.created_at))}</small></div>`;
+  ${r.text ? `<p>${esc(r.text)}</p>` : ''}<small>${esc(r.item ? `${r.item} · ` : '')}${esc(reviewDate(r.created_at))}</small>
+  ${r.reply ? `<div class="rv-reply"><b><img src="/static/img/logo.webp" alt="">${esc(t('rv.reply_from'))}</b><p>${esc(r.reply)}</p></div>` : ''}</div>`;
+
+// ---------------------------------------------------------------------------- weekly leaderboard
+// Every paid so'm this week (rentals, extensions, Stars/Premium/gifts) is one point; Monday 00:00 (Tashkent) it starts
+// again. The admin pays the prizes of the top places to their balance.
+const lbNum = n => {
+  n = Number(n || 0);
+  if (n >= 1e6) return `${(n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '')}M`;
+  if (n >= 1e4) return `${(n / 1e3).toFixed(n >= 1e5 ? 0 : 1).replace(/\.0$/, '')}K`;
+  return rvNum(n);
+};
+const lbLeft = iso => {
+  let s = Math.max(0, Math.floor((new Date(iso) - Date.now()) / 1000));
+  const d = Math.floor(s / 86400); s -= d * 86400;
+  const h = Math.floor(s / 3600); s -= h * 3600;
+  const m = Math.floor(s / 60); s -= m * 60;
+  const p2 = v => String(v).padStart(2, '0');
+  return `${d ? `${d} ${t('lb.d')} ` : ''}${p2(h)}:${p2(m)}:${p2(s)}`;
+};
+const lbAvatar = (photo, name) => photo
+  ? `<img src="${esc(photo)}" alt="" loading="lazy" onerror="this.outerHTML='<i>${esc((name || '?').slice(0, 1).toUpperCase())}</i>'">`
+  : `<i>${esc((name || '?').slice(0, 1).toUpperCase())}</i>`;
+const lbRow = (r, prizeLabel) => `<div class="lb-row ${r.rank <= 3 ? `p${r.rank}` : ''} ${r.me ? 'me' : ''}">
+    <span class="lb-pos">${r.rank || '—'}</span><span class="lb-ava">${lbAvatar(r.photo, r.name)}</span>
+    <b class="lb-name">${esc(r.name)}${r.me ? ` <em>${esc(t('lb.you'))}</em>` : ''}</b>
+    <span class="lb-prize">${r.prize ? `${lbNum(r.prize)}<small>${esc(prizeLabel)}</small>` : '—'}</span>
+    <span class="lb-pts">${lbNum(r.points)}</span></div>`;
+
+async function leaderboardView(view) {
+  view.innerHTML = `<div class="skeleton" style="height:190px"></div><div class="skeleton mt" style="height:320px"></div>`;
+  let d;
+  try { d = await api.leaderboard(); } catch (e) { view.innerHTML = `<div class="empty">${esc(errText(e))}</div>`; return; }
+  if (state.tab !== 'top' || state.view) return;
+  const sum = t('common.sum');
+  const total = d.prizes.reduce((a, b) => a + b, 0);
+  const meRow = { ...d.me, name: state.me?.user?.first_name || t('lb.you'), me: true };
+  view.innerHTML = `<div class="lb-hero">
+      <img class="lb-cup" src="/static/img/trophy.webp" alt="">
+      <div class="lb-hero-top"><h2>${esc(t('lb.title'))}</h2><button class="lb-help" id="lb-help" aria-label="?">?</button></div>
+      <p class="lb-sub">${esc(t('lb.sub'))}</p>
+      <div class="lb-stats">
+        <div class="lb-ends"><small>${esc(t('lb.ends_in'))}</small><b>${icons.clock || ''}<span id="lb-left">${esc(lbLeft(d.ends_at))}</span></b></div>
+        <div class="lb-fund"><small>${esc(t('lb.fund'))}</small><b>${total ? `${rvNum(total)} <em>${esc(sum)}</em>` : '—'}</b>
+          <span>${esc(t('lb.winners', { n: d.prizes.length }))} · ${esc(t('lb.players', { n: rvNum(d.players) }))}</span></div>
+      </div></div>
+    ${d.prizes.length ? `<div class="lb-prizes">${d.prizes.slice(0, 3).map((p, i) => `<div class="lb-pz p${i + 1}"><span>${['🥇', '🥈', '🥉'][i]}</span><b>${rvNum(p)}</b><small>${esc(sum)}</small></div>`).join('')}</div>` : ''}
+    <div class="lb-head"><h3>${icons.trophy || ''} ${esc(t('lb.top'))}</h3><button class="lb-refresh" id="lb-refresh" aria-label="refresh">↻</button>
+      <span>${esc(t('lb.prize'))}</span><span>${esc(t('lb.points'))}</span></div>
+    <div class="lb-list">${d.items.length ? d.items.map(r => lbRow(r, sum)).join('') : `<div class="empty lb-empty">${esc(t('lb.empty'))}</div>`}</div>
+    ${d.last.length ? `<details class="lb-last"><summary>🏆 ${esc(t('lb.last_week'))}</summary>${d.last.map(r => lbRow(r, sum)).join('')}</details>` : ''}
+    <div class="lb-me-wrap"><div class="lb-me">${lbRow({ ...meRow, rank: d.me.rank ? (d.me.rank > 999 ? '999+' : d.me.rank) : '—' }, sum)}
+      <p>${esc(d.me.rank === 1 ? t('lb.lead') : t(d.me.rank ? 'lb.behind' : 'lb.join', { n: rvNum(d.me.behind) }))}
+        <button class="lb-go" id="lb-go">${esc(t('lb.go'))} →</button></p></div></div>`;
+  const tick = () => { const el = $('#lb-left'); if (el) el.textContent = lbLeft(d.ends_at); };
+  state.timers.push(setInterval(tick, 1000));
+  $('#lb-refresh', view).onclick = () => { haptic(); leaderboardView(view); };
+  $('#lb-go', view).onclick = () => switchTab('catalog');
+  $('#lb-help', view).onclick = () => {
+    haptic();
+    openSheet(`<div class="lb-rules"><img src="/static/img/trophy.webp" alt=""><h3>${esc(t('lb.rules_title'))}</h3>
+      <ol>${['r1', 'r2', 'r3', 'r4'].map(k => `<li>${esc(t(`lb.${k}`))}</li>`).join('')}</ol>
+      ${d.prizes.length ? `<div class="lb-rule-prizes">${d.prizes.map((p, i) => `<div><span>${i + 1}-${esc(t('lb.place'))}</span><b>${rvNum(p)} ${esc(sum)}</b></div>`).join('')}</div>` : ''}</div>`);
+  };
+}
 
 // Bottom sheet with every review; «Sharh qoldirish» for customers who have a finished, unreviewed rental/purchase.
 export async function openReviews(writeRef = '') {
@@ -1898,7 +1964,7 @@ function profileView(view) {
     rentals: () => { state.invSeg = 'gifts'; switchTab('rentals'); }, activity: () => { state.invSeg = 'history'; switchTab('rentals'); },
     offer: () => openLink(app.offer_url), balance: () => openView('balance'), topup: () => openView('balance'),
     favorites: () => openView('favorites'), notices: () => openView('notices'),
-    referral: () => openView('referral'), top: () => openView('top'), guide: () => openView('guide'),
+    referral: () => openView('referral'), top: () => switchTab('top'), guide: () => openView('guide'),
     premium: () => { state.starsSeg = 'premium'; state.category = 'stars'; switchTab('catalog'); },
     admin: () => (app.admin_panel_url ? openLink(app.admin_panel_url) : switchTab('admin')),
     developer: () => openTg(DEVELOPER),
@@ -1913,7 +1979,7 @@ function profileView(view) {
     fill('pf-inv-title', t('pf.invite_title', { p }));
     fill('pf-earn', t('pf.earn_d', { p, sum: money(r.earned_uzs) }));
   }).catch(() => { fill('pf-refs', '—'); fill('pf-earn', ''); });
-  api.top().then(r => fill('pf-rank', t('pf.rank_d', { rank: r.me?.rank ? `#${r.me.rank}` : t('pf.rank_none') })))
+  api.leaderboard().then(r => fill('pf-rank', t('pf.rank_d', { rank: r.me?.rank ? `#${r.me.rank}` : t('pf.rank_none') })))
     .catch(() => fill('pf-rank', ''));
 }
 
@@ -2048,7 +2114,7 @@ async function boot() {
   await loadLang(state.me.user.lang);
   document.title = state.me.app.name;
   if (params.get('admin') && state.me.user.is_admin) state.tab = 'admin';
-  else if (['balance', 'referral', 'top'].includes(params.get('tab'))) state.view = { name: params.get('tab') };
+  else if (['balance', 'referral'].includes(params.get('tab'))) state.view = { name: params.get('tab') };
   else if (params.get('tab')) state.tab = params.get('tab');
   const orderId = params.get('order') || (startParam.startsWith('order_') ? startParam.slice(6) : '');
   if (orderId && state.tab !== 'admin') state.view = { name: 'order', id: Number(orderId) };

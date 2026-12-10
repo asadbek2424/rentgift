@@ -33,7 +33,8 @@
     "market": "Market",
     "inventory": "Inventory",
     "activity": "Activity",
-    "cart": "Cart"
+    "cart": "Cart",
+    "leaders": "Leaders"
   },
   "banner": {
     "title": "Pay in UZS — by card transfer",
@@ -478,7 +479,8 @@
     "purchase_wallet_low": "⚠️ <b>Not enough TON on the wallet</b>\n{what} needs {need} TON, the wallet has {have} TON.\nThe customer was told to contact the admin; nothing was charged. Top up the wallet.",
     "tggift_manual": "🎁 <b>Telegram gift #{id} — send it by hand</b>\n{what} → @{to}\n💰 Paid: {amount}\nReason: {error}\n\nSend the gift to @{to} and tap «Done» (or refund).",
     "premium_manual": "💎 <b>Premium 1 month #{id} — activate by hand</b>\nRecipient: @{to}\n💰 Paid: {amount} (from the balance)\n\nActivate Premium for @{to} and tap «Done» (or refund).",
-    "gone_refunded": "ℹ️ #{id}: «{name}» became unavailable after payment — {amount} was refunded to the customer's balance automatically. Nothing to do.\n<code>{error}</code>"
+    "gone_refunded": "ℹ️ #{id}: «{name}» became unavailable after payment — {amount} was refunded to the customer's balance automatically. Nothing to do.\n<code>{error}</code>",
+    "lb_winners": "🏆 The weekly leaderboard has ended. Winners:\n\n{lines}\n\nPay the prizes in the «Leaderboard» section of the admin panel."
   },
   "tgc": {
     "title": "Show the gift on your Telegram profile",
@@ -612,7 +614,11 @@
     "purchase_refunded": "↩️ {what} for @{to} was not sent. <b>{amount}</b> returned to your balance.",
     "fav_cheaper": "❤️ Your favorite gift got cheaper!\n\n<b>{name}</b> — the daily price dropped by {percent}%. Good time to rent.",
     "tgg_waiting": "🧾 Receipt: {what} — @{to}, {amount} paid. The admin will send the gift soon.",
-    "premium_waiting": "🧾 Receipt: {what} — @{to}, {amount} paid. The admin will activate Premium soon."
+    "premium_waiting": "🧾 Receipt: {what} — @{to}, {amount} paid. The admin will activate Premium soon.",
+    "k_prize": "Leaderboard prize",
+    "rv_replied": "💬 RentaGift replied to your review:\n\n«{reply}»\n\nThank you, your feedback matters to us!",
+    "lb_won": "🏆 Congratulations! You took place #{rank} in the weekly leaderboard.\n\nYour prize is {amount} sum — the admin will add it to your balance soon.",
+    "lb_paid": "🎁 Weekly leaderboard prize (place #{rank}) added to your balance: +{amount} sum.\nBalance: {balance} sum."
   },
   "stars": {
     "seg_stars": "Stars",
@@ -750,8 +756,8 @@
     "invite_title": "Invite your friends and earn {p}% of their payments",
     "earn_t": "Earnings per payment",
     "earn_d": "Every time a friend pays, {p}% goes straight to your balance · earned: {sum}",
-    "rank_t": "Top rating",
-    "rank_d": "Most active buyers — your place: {rank}",
+    "rank_t": "Weekly leaderboard",
+    "rank_d": "Your place this week: {rank} · compete for the prize",
     "rank_none": "after your first purchase",
     "settings": "Settings",
     "dev_title": "Want a bot like this?",
@@ -870,6 +876,32 @@
     "r2": "Bad 😕",
     "r3": "Okay 😐",
     "r4": "Good 🙂",
-    "r5": "Excellent! 🤩"
+    "r5": "Excellent! 🤩",
+    "reply_from": "RentaGift reply"
+  },
+  "lb": {
+    "title": "Weekly leaderboard",
+    "sub": "Rent and buy more — the winner of the week gets a prize!",
+    "ends_in": "Ends in",
+    "fund": "Prize pool",
+    "winners": "{n} winners",
+    "players": "{n} players",
+    "top": "Top players",
+    "prize": "Prize",
+    "points": "Points",
+    "you": "YOU",
+    "empty": "Nobody has points this week yet. Be the first!",
+    "last_week": "Last week's winners",
+    "behind": "{n} more points to move up",
+    "join": "Get {n} points to reach the prize places",
+    "lead": "You're in first place! Keep the lead 🔥",
+    "go": "Earn points",
+    "d": "d",
+    "place": "place",
+    "rules_title": "How does the leaderboard work?",
+    "r1": "Every 1 sum paid for rentals, extensions, Stars, Premium and gifts = 1 point.",
+    "r2": "The leaderboard restarts every Monday at 00:00 (Tashkent time).",
+    "r3": "At the end of the week the players with the most points win. On a tie, whoever got there first ranks higher.",
+    "r4": "The admin adds the prize to the winner's balance. Cancelled or refunded payments don't count."
   }
 }

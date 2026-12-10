@@ -74,6 +74,7 @@ export const api = {
   addReview: (ref, rating, text) => request('POST', '/api/reviews', { ref, rating, text }),
   referral: () => request('GET', '/api/referral'),
   top: () => request('GET', '/api/top'),
+  leaderboard: () => request('GET', '/api/leaderboard'),
   admin: {
     orders: filter => request('GET', `/api/admin/orders?filter=${filter}`),
     stats: () => request('GET', '/api/admin/stats'),

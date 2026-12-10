@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Trash2, Star } from 'lucide-react';
+import { Eye, EyeOff, Trash2, Star, Reply } from 'lucide-react';
 import { Card, PageHeader, Badge, Modal, Loading, ErrorBox, Empty, fmt } from '../components/ui.jsx';
 import { useAction } from '../components/Layout.jsx';
 import { api, useApi } from '../data/api.js';
@@ -15,6 +15,7 @@ export default function Reviews() {
   const [page, setPage] = useState(1);
   const { data, error, loading, reload } = useApi(`/reviews?page=${page}`);
   const [confirm, setConfirm] = useState(null);
+  const [answer, setAnswer] = useState(null);     // { review, text }
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorBox error={error} onRetry={reload} />;
@@ -41,9 +42,16 @@ export default function Reviews() {
               </div>
               {r.text ? <p className="mt-3 whitespace-pre-wrap break-words text-sm">{r.text}</p> : <p className="mt-3 text-sm italic text-slate-400">izohsiz</p>}
               <p className="mt-3 text-xs text-slate-500">{r.item} · {when(r.created_at)}</p>
+              {r.reply && (
+                <div className="mt-3 rounded-xl border-l-4 border-sky-400 bg-sky-50/80 px-3 py-2">
+                  <p className="text-xs font-semibold text-sky-700">RentaGift javobi · {when(r.reply_at)}</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-sm">{r.reply}</p>
+                </div>
+              )}
               <div className="mt-3 flex items-center justify-between border-t border-white/60 pt-2">
                 {r.hidden ? <Badge>Yashirin</Badge> : <Badge tone="green">Ko'rinadi</Badge>}
                 <div className="flex gap-1">
+                  <button title={r.reply ? 'Javobni tahrirlash' : 'Javob berish'} onClick={() => setAnswer({ review: r, text: r.reply || '' })} className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold text-sky-600 hover:bg-white/80"><Reply size={15} />{r.reply ? 'Tahrirlash' : 'Javob'}</button>
                   <button title={r.hidden ? "Ko'rsatish" : 'Yashirish'} onClick={() => hide(r, !r.hidden)} className="rounded-lg p-1.5 text-slate-500 hover:bg-white/80">{r.hidden ? <Eye size={16} /> : <EyeOff size={16} />}</button>
                   <button title="O'chirish" onClick={() => setConfirm(r)} className="rounded-lg p-1.5 text-slate-500 hover:bg-white/80 hover:text-rose-500"><Trash2 size={16} /></button>
                 </div>
@@ -58,6 +66,22 @@ export default function Reviews() {
           <button className="btn-light" disabled={data.items.length < 50} onClick={() => setPage(page + 1)}>Keyingi →</button>
         </div>
       )}
+      <Modal open={!!answer} onClose={() => setAnswer(null)} title="Sharhga javob"
+        footer={<>
+          {answer?.review?.reply && <button className="btn-light text-rose-600 mr-auto" onClick={() => act(() => api(`/reviews/${answer.review.id}/reply`, { method: 'POST', body: { text: '' } }), "Javob o'chirildi").then((x) => { if (x) { setAnswer(null); reload(); } })}>Javobni o'chirish</button>}
+          <button className="btn-light" onClick={() => setAnswer(null)}>Bekor</button>
+          <button className="btn-dark" disabled={!answer?.text?.trim()} onClick={() => act(() => api(`/reviews/${answer.review.id}/reply`, { method: 'POST', body: { text: answer.text } }), '✅ Javob saqlandi — Mini App\'da sharh ostida ko\'rinadi').then((x) => { if (x) { setAnswer(null); reload(); } })}>Saqlash</button>
+        </>}>
+        {answer && (
+          <div className="space-y-3">
+            <div className="rounded-xl bg-slate-50 p-3 text-sm"><div className="flex items-center justify-between gap-2"><b>{answer.review.name}</b><Stars n={answer.review.rating} /></div>
+              {answer.review.text ? <p className="mt-1 whitespace-pre-wrap break-words">{answer.review.text}</p> : <p className="mt-1 italic text-slate-400">izohsiz</p>}</div>
+            <textarea className="input min-h-[110px]" maxLength={600} autoFocus placeholder="Masalan: Rahmat! Muammoni hal qildik, keyingi safar tezroq ulanadi."
+              value={answer.text} onChange={(e) => setAnswer({ ...answer, text: e.target.value })} />
+            <p className="text-xs text-slate-500">Javob hamma uchun sharh ostida «RentaGift javobi» bo'lib ko'rinadi. Birinchi javobda mijozga bot orqali xabar boradi.</p>
+          </div>
+        )}
+      </Modal>
       <Modal open={!!confirm} onClose={() => setConfirm(null)} title="Sharhni o'chirish"
         footer={<><button className="btn-light" onClick={() => setConfirm(null)}>Yo'q</button><button className="btn-red" onClick={() => act(() => api(`/reviews/${confirm.id}`, { method: 'DELETE' }), "Sharh o'chirildi").then((x) => { if (x) { setConfirm(null); reload(); } })}>Ha, o'chirish</button></>}>
         <p className="text-sm"><b>{confirm?.name}</b> ning sharhi butunlay o'chirilsinmi? Shundan keyin mijoz shu xarid uchun yangi sharh yozishi mumkin.</p>

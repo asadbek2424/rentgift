@@ -15,7 +15,7 @@ from decimal import Decimal
 from sqlalchemy import func, select, update
 
 from .context import AppContext
-from .db import (Ledger, Order, OrderStatus as S, Session, Topup, TopupStatus as T, User, aware, get_setting, utcnow)
+from .db import (Ledger, Order, OrderStatus as S, Session, Spend, Topup, TopupStatus as T, User, aware, get_setting, utcnow)
 
 log = logging.getLogger(__name__)
 
@@ -88,6 +88,7 @@ async def record_spend(ctx: AppContext, user_id: int, amount: int, kind: str, re
         return
     async with Session() as session:
         await session.execute(update(User).where(User.id == user_id).values(spent_uzs=User.spent_uzs + int(amount)))
+        session.add(Spend(user_id=user_id, amount_uzs=int(amount), kind=kind, ref_id=ref_id))   # weekly leaderboard
         user = await session.get(User, user_id)
         referrer = user.referrer_id if user else None
         await session.commit()

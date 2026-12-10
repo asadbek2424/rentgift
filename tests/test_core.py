@@ -1577,3 +1577,70 @@ def test_listing_served_stale_while_refreshing():
         assert calls["n"] == 2 and (await client.rent_gifts())["n"] == 2         # refreshed in the background
         await client.close()
     _a.run(run())
+
+
+def test_weekly_leaderboard_settles_and_pays_once():
+    from datetime import timedelta
+    import asyncio as _a
+    from datetime import datetime as _dt, timezone as _tz
+    from app import leaderboard as lb, orders as svc, reviews, wallet
+    from app.db import Order, OrderStatus as S, Review, Session, Spend, User, init_db
+
+    sent = []
+
+    class Rec:
+        async def admin_text(self, key, **kw):
+            sent.append(("admin", key, kw))
+
+        async def user_text(self, uid, key, **kw):
+            sent.append((uid, key, kw))
+
+    ctx = type("Ctx", (), {"notifier": Rec()})()
+
+    async def run():
+        await init_db()
+        for uid in (701, 702, 703):
+            await svc.upsert_user(uid, f"Player{uid}")
+        start = lb.week_start(_dt(2025, 3, 12, 10, tzinfo=_tz.utc))
+        local = start.astimezone(lb.TZ)
+        assert local.weekday() == 0 and local.hour == 0 and start.hour == 19
+        async with Session() as session:
+            refunded = Order(user_id=701, status=S.REFUNDED, nft_address="x", nft_name="x", days=1, amount_uzs=99999,
+                             price_per_day_nano="0", ton_total_nano="0", rate_uzs_per_ton="0", markup_percent="0")
+            session.add(refunded)
+            await session.flush()
+            at = lambda h: start + timedelta(hours=h)
+            session.add_all([Spend(user_id=701, amount_uzs=3000, kind="order", created_at=at(1)),
+                             Spend(user_id=701, amount_uzs=99999, kind="order", ref_id=refunded.id, created_at=at(2)),
+                             Spend(user_id=702, amount_uzs=5000, kind="purchase", created_at=at(3)),
+                             Spend(user_id=703, amount_uzs=5000, kind="purchase", created_at=at(5)),
+                             Spend(user_id=702, amount_uzs=7000, kind="order", created_at=at(24 * 7 + 1))])  # next week
+            await session.commit()
+        rows = await lb.standings(start)
+        assert [(r["user_id"], r["points"]) for r in rows] == [(702, 5000), (703, 5000), (701, 3000)]  # refund ignored
+        await lb.set_prizes([100, 50])
+        assert await lb.prizes() == [100, 50]
+        closed = await lb.settle(ctx, start + timedelta(days=7, hours=1))
+        assert [w["user_id"] for w in closed["winners"]] == [702, 703]
+        assert await lb.settle(ctx, start + timedelta(days=7, hours=2)) is None         # once
+        assert any(k == "lb_winners" for _, k, _ in sent) and any(u == 702 and k == "lb_won" for u, k, _ in sent)
+        week = next(w for w in await lb.history(50) if _dt.fromisoformat(w["week_start"]) == start)
+        async with Session() as session:
+            before = (await session.get(User, 702)).balance_uzs or 0
+        await lb.pay(ctx, week["id"], 1, 1)
+        with pytest.raises(lb.LeaderboardError):
+            await lb.pay(ctx, week["id"], 1, 1)                                         # never twice
+        async with Session() as session:
+            assert (await session.get(User, 702)).balance_uzs == before + 100
+        # the shop answers a review once; the customer is told only the first time
+        async with Session() as session:
+            r = Review(user_id=701, ref="order_999999", item="x", name="P", rating=3, text="ok")
+            session.add(r)
+            await session.commit()
+            rid = r.id
+        data, first = await reviews.set_reply(rid, "  Rahmat! ")
+        assert data["reply"] == "Rahmat!" and first
+        data, first = await reviews.set_reply(rid, "Rahmat!!")
+        assert not first and data["reply"] == "Rahmat!!"
+        await lb.set_prizes([50000])
+    _a.run(run())
