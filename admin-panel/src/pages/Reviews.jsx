@@ -8,6 +8,7 @@ const Stars = ({ n }) => (
   <span className="inline-flex gap-0.5">{[1, 2, 3, 4, 5].map((i) => (
     <Star key={i} size={15} className={i <= n ? 'fill-amber-400 text-amber-400' : 'text-slate-300'} />))}</span>
 );
+const STICKERS = ['❤️', '🙏', '🎁', '🔥', '😊'];   // one tap adds it to the reply
 const when = (iso) => (iso ? new Date(iso).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }) : '');
 
 export default function Reviews() {
@@ -78,6 +79,12 @@ export default function Reviews() {
               {answer.review.text ? <p className="mt-1 whitespace-pre-wrap break-words">{answer.review.text}</p> : <p className="mt-1 italic text-slate-400">izohsiz</p>}</div>
             <textarea className="input min-h-[110px]" maxLength={600} autoFocus placeholder="Masalan: Rahmat! Muammoni hal qildik, keyingi safar tezroq ulanadi."
               value={answer.text} onChange={(e) => setAnswer({ ...answer, text: e.target.value })} />
+            <div className="flex flex-wrap gap-2">
+              {STICKERS.map((s) => (
+                <button key={s} type="button" title="Qo'shish" className="grid h-11 w-11 place-items-center rounded-xl border border-slate-200 bg-white text-2xl transition hover:scale-110 hover:bg-amber-50 active:scale-95"
+                  onClick={() => setAnswer((a) => ({ ...a, text: `${a.text.replace(/\s+$/, '')}${a.text.trim() ? ' ' : ''}${s}`.slice(0, 600) }))}>{s}</button>
+              ))}
+            </div>
             <p className="text-xs text-slate-500">Javob hamma uchun sharh ostida «RentaGift javobi» bo'lib ko'rinadi. Birinchi javobda mijozga bot orqali xabar boradi.</p>
           </div>
         )}
