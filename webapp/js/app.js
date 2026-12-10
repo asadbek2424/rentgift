@@ -353,9 +353,12 @@ async function leaderboardView(view) {
         <div class="lb-ends"><small>${esc(t('lb.ends_in'))}</small><b>${icons.clock || ''}<span id="lb-left">${esc(lbLeft(d.ends_at))}</span></b></div>
         <div class="lb-fund"><small>${esc(t('lb.fund'))}</small><b>${total ? `${rvNum(total)} <em>${esc(sum)}</em>` : '—'}</b>
           <span>${esc(t('lb.winners', { n: d.prizes.length }))} · ${esc(t('lb.players', { n: rvNum(d.players) }))}</span></div>
-      </div></div>
+      </div>
+      ${d.min_points && d.prizes.length ? `<p class="lb-min">🎯 ${esc(t('lb.min_note', { n: rvNum(d.min_points) }))}</p>` : ''}
+    </div>
     <div class="lb-me-wrap"><div class="lb-me">${lbRow({ ...meRow, rank: d.me.rank ? (d.me.rank > 999 ? '999+' : d.me.rank) : '—' }, sum)}
-      <p>${esc(d.me.rank === 1 ? t('lb.lead') : t(d.me.rank ? 'lb.behind' : 'lb.join', { n: rvNum(d.me.behind) }))}
+      <p>${esc(d.me.to_min > 0 && d.prizes.length ? t('lb.to_min', { n: rvNum(d.me.to_min), min: rvNum(d.min_points) })
+        : d.me.rank === 1 ? t('lb.lead') : t(d.me.rank ? 'lb.behind' : 'lb.join', { n: rvNum(d.me.behind) }))}
         <button class="lb-go" id="lb-go">${esc(t('lb.go'))} →</button></p></div></div>
     <div class="lb-head"><h3>${icons.trophy || ''} ${esc(t('lb.top'))}</h3><button class="lb-refresh" id="lb-refresh" aria-label="refresh">↻</button>
       <span>${esc(t('lb.prize'))}</span><span>${esc(t('lb.points'))}</span></div>
@@ -368,7 +371,7 @@ async function leaderboardView(view) {
   $('#lb-help', view).onclick = () => {
     haptic();
     openSheet(`<div class="lb-rules"><img src="/static/img/trophy.webp" alt=""><h3>${esc(t('lb.rules_title'))}</h3>
-      <ol>${['r1', 'r2', 'r3', 'r4'].map(k => `<li>${esc(t(`lb.${k}`))}</li>`).join('')}</ol>
+      <ol>${['r1', 'r2', 'r3', 'r4'].map(k => `<li>${esc(t(`lb.${k}`))}</li>`).join('')}${d.min_points ? `<li><b>${esc(t('lb.r5', { n: rvNum(d.min_points) }))}</b></li>` : ''}</ol>
       ${d.prizes.length ? `<div class="lb-rule-prizes">${d.prizes.map((p, i) => `<div><span>${i + 1}-${esc(t('lb.place'))}</span><b>${rvNum(p)} ${esc(sum)}</b></div>`).join('')}</div>` : ''}</div>`);
   };
 }

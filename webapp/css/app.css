@@ -1599,3 +1599,6 @@ button, a, .tab, [role="button"], .gift-card { touch-action: manipulation; }
   .lb-cup { width: 120px; } .lb-hero-top, .lb-sub { padding-right: 92px; }
   .lb-ends b { font-size: 14px; }
 }
+
+.lb-min { position: relative; margin: 10px 0 0; padding: 8px 12px; border-radius: 12px; background: rgba(255, 196, 60, .10);
+  border: 1px dashed rgba(255, 196, 60, .45); font-size: 13px; font-weight: 700; color: #ffd35a; text-align: center; }

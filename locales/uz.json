@@ -480,7 +480,8 @@
     "tggift_manual": "🎁 <b>Telegram gift #{id} — qo'lda yuboring</b>\n{what} → @{to}\n💰 To'landi: {amount}\nSabab: {error}\n\nGiftni @{to} ga yuboring va «Bajarildi» ni bosing (yoki pulni qaytaring).",
     "premium_manual": "💎 <b>Premium 1 oy #{id} — qo'lda ulang</b>\nQabul qiluvchi: @{to}\n💰 To'landi: {amount} (balansdan)\n\nPremium'ni @{to} ga ulang va «Bajarildi» ni bosing (yoki pulni qaytaring).",
     "gone_refunded": "ℹ️ #{id}: «{name}» to'lovdan keyin band bo'lib qoldi — {amount} mijoz balansiga avtomatik qaytarildi. Hech narsa qilish shart emas.\n<code>{error}</code>",
-    "lb_winners": "🏆 Haftalik reyting yakunlandi. G'oliblar:\n\n{lines}\n\nSovrinlarni admin paneldagi «Reyting» bo'limidan balansga tushiring."
+    "lb_winners": "🏆 Haftalik reyting yakunlandi. G'oliblar:\n\n{lines}\n\nSovrinlarni admin paneldagi «Reyting» bo'limidan balansga tushiring.",
+    "lb_no_winners": "🏁 Haftalik reyting yakunlandi, lekin hech kim sovrin uchun minimal {min} ballga yetmadi — bu hafta g'olib yo'q, sovrinlar sizda qoladi."
   },
   "tgc": {
     "title": "Giftni Telegram profilingizga chiqaring",
@@ -903,6 +904,9 @@
     "r2": "Reyting har dushanba 00:00 da (Toshkent vaqti) yangidan boshlanadi.",
     "r3": "Hafta oxirida eng ko'p ball to'plaganlar g'olib bo'ladi. Ballar teng bo'lsa — oldinroq to'plagan yuqorida.",
     "r4": "Sovrinni admin g'olibning balansiga tushiradi. Bekor qilingan yoki qaytarilgan to'lovlar hisobga olinmaydi.",
-    "off": "Reyting hozircha to'xtatilgan. Yangi hafta boshlanganda shu yerda e'lon qilamiz — kuzatib boring!"
+    "off": "Reyting hozircha to'xtatilgan. Yangi hafta boshlanganda shu yerda e'lon qilamiz — kuzatib boring!",
+    "r5": "Sovrin olish uchun hafta davomida kamida {n} ball to'plash kerak. Undan kam ball to'plagan o'rin egasi sovrin olmaydi.",
+    "to_min": "Sovrin olish uchun yana {n} ball kerak (kamida {min} ball)",
+    "min_note": "Sovrin uchun kamida {n} ball"
   }
 }

@@ -1618,7 +1618,7 @@ def test_weekly_leaderboard_settles_and_pays_once():
             await session.commit()
         rows = await lb.standings(start)
         assert [(r["user_id"], r["points"]) for r in rows] == [(702, 5000), (703, 5000), (701, 3000)]  # refund ignored
-        await lb.set_config(200, [50, 25])
+        await lb.set_config(200, [50, 25], min_points=0)
         assert await lb.prizes() == [100, 50]
         with pytest.raises(lb.LeaderboardError):
             await lb.set_config(1000, [60, 50])
@@ -1645,7 +1645,7 @@ def test_weekly_leaderboard_settles_and_pays_once():
         data, first = await reviews.set_reply(rid, "Rahmat!!")
         assert not first and data["reply"] == "Rahmat!!"
         await lb.set_config(50000, [50, 30, 20])
-        assert await lb.prizes() == [25000, 15000, 10000]
+        assert await lb.prizes() == [25000, 15000, 10000] and await lb.min_points() == 100000
     _a.run(run())
 
 
@@ -1669,4 +1669,43 @@ def test_leaderboard_plan_for_next_week_and_switch_off():
         assert await lb.prizes() == [] and not await lb.enabled()
         await lb.set_config(50000, [50, 30, 20], enabled=True)
         assert await lb.enabled()
+    _a.run(run())
+
+
+def test_leaderboard_minimum_points_for_a_prize():
+    import asyncio as _a
+    from datetime import datetime as _dt, timedelta, timezone as _tz
+    from app import leaderboard as lb, orders as svc
+    from app.db import Session, Spend, init_db
+
+    sent = []
+
+    class Rec:
+        async def admin_text(self, key, **kw):
+            sent.append(key)
+
+        async def user_text(self, uid, key, **kw):
+            sent.append((uid, key))
+
+    ctx = type("Ctx", (), {"notifier": Rec()})()
+
+    async def run():
+        await init_db()
+        for uid in (731, 732):
+            await svc.upsert_user(uid, f"Min{uid}")
+        start = lb.week_start(_dt(2025, 6, 11, 10, tzinfo=_tz.utc))
+        async with Session() as session:
+            session.add_all([Spend(user_id=731, amount_uzs=150000, kind="order", created_at=start + timedelta(hours=1)),
+                             Spend(user_id=732, amount_uzs=40000, kind="order", created_at=start + timedelta(hours=2))])
+            await session.commit()
+        await lb.set_config(50000, [50, 30, 20], min_points=100000)
+        closed = await lb.settle(ctx, start + timedelta(days=7, hours=1))
+        assert [w["user_id"] for w in closed["winners"]] == [731]               # 40 000 points: below the minimum
+        # a week where nobody reached the minimum: no winners, the admins are told
+        start2 = start + timedelta(days=7)
+        async with Session() as session:
+            session.add(Spend(user_id=732, amount_uzs=5000, kind="order", created_at=start2 + timedelta(hours=1)))
+            await session.commit()
+        closed = await lb.settle(ctx, start2 + timedelta(days=7, hours=1))
+        assert closed["winners"] == [] and "lb_no_winners" in sent
     _a.run(run())

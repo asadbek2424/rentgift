@@ -17,7 +17,7 @@ function left(iso) {
 }
 
 const PRESETS = [['50 / 30 / 20', ['50', '30', '20']], ["Faqat 1-o'rin", ['100']], ['60 / 40', ['60', '40']], ['40 / 25 / 15 / 10 / 10', ['40', '25', '15', '10', '10']]];
-const toForm = (c) => ({ fund: String(c.fund), split: c.split.map(String), enabled: c.enabled !== false });
+const toForm = (c) => ({ fund: String(c.fund), split: c.split.map(String), enabled: c.enabled !== false, min: String(c.min_points ?? 100000) });
 
 // Prize pool + percent per place (+ on/off). `saved` is what the server has, `onSave(body)` stores the form.
 function PrizeEditor({ saved, onSave, saveLabel = 'Saqlash', extra }) {
@@ -27,8 +27,8 @@ function PrizeEditor({ saved, onSave, saveLabel = 'Saqlash', extra }) {
   const split = c.split.map((p) => Number(p) || 0);
   const used = split.reduce((a, b) => a + b, 0);
   const amounts = split.map((p) => Math.floor((fund * p) / 100));
-  const body = { fund, split: split.filter((p) => p > 0), enabled: c.enabled };
-  const changed = JSON.stringify(body) !== JSON.stringify({ fund: saved.fund, split: saved.split, enabled: saved.enabled !== false });
+  const body = { fund, split: split.filter((p) => p > 0), enabled: c.enabled, min_points: Number(c.min) || 0 };
+  const changed = JSON.stringify(body) !== JSON.stringify({ fund: saved.fund, split: saved.split, enabled: saved.enabled !== false, min_points: saved.min_points ?? 100000 });
   const setSplit = (i, v) => setC({ ...c, split: c.split.map((x, j) => (j === i ? v.replace(/\D/g, '').slice(0, 3) : x)) });
   return (
     <>
@@ -38,6 +38,12 @@ function PrizeEditor({ saved, onSave, saveLabel = 'Saqlash', extra }) {
         <label className="mt-3 block text-sm font-medium">Haftalik umumiy fond
           <div className="mt-1 flex items-center gap-2"><input className="input max-w-[200px] font-semibold" inputMode="numeric" value={c.fund}
             onChange={(e) => setC({ ...c, fund: e.target.value.replace(/\D/g, '').slice(0, 10) })} /><span className="text-sm text-slate-500">so'm</span></div>
+        </label>
+        <label className="mt-3 block text-sm font-medium">Sovrin olish uchun minimal ball
+          <div className="mt-1 flex items-center gap-2"><input className="input max-w-[200px] font-semibold" inputMode="numeric" value={c.min}
+            onChange={(e) => setC({ ...c, min: e.target.value.replace(/\D/g, '').slice(0, 10) })} /><span className="text-sm text-slate-500">ball (= so'm xarid)</span></div>
+          <span className="mt-1 block text-xs font-normal text-slate-500">Haftada shundan kam xarid qilgan o'rin egasi sovrin olmaydi — pul sizda qoladi. 0 — chegara yo'q.
+            {fund > 0 && Number(c.min) > 0 && Number(c.min) < fund ? <b className="text-amber-600"> Diqqat: chegara fonddan kichik — zarar ko'rishingiz mumkin.</b> : null}</span>
         </label>
         <div className="mt-3 flex flex-wrap gap-2">{PRESETS.map(([label, sp]) => (
           <button key={label} className={JSON.stringify(c.split) === JSON.stringify(sp) ? 'btn-dark' : 'btn-light'} onClick={() => setC({ ...c, split: sp })}>{label}</button>))}</div>
@@ -78,7 +84,7 @@ export default function Leaderboard() {
   const saveNow = (body) => act(() => api('/leaderboard/config', { method: 'POST', body }), '✅ Joriy hafta sozlamasi saqlandi').then((r) => r && reload());
   const savePlan = (body) => act(() => api('/leaderboard/next', { method: 'POST', body: { plan: body } }), '📅 Keyingi hafta rejalashtirildi').then((r) => { if (r) { setPlanOpen(false); reload(); } });
   const dropPlan = () => act(() => api('/leaderboard/next', { method: 'POST', body: { plan: null } }), "Reja bekor qilindi — keyingi hafta joriy sozlama bilan davom etadi").then((r) => r && reload());
-  const describe = (c) => (c.enabled === false ? "o'chirilgan" : `${som(c.fund)} · ${c.split.map((p) => `${p}%`).join(' / ')}`);
+  const describe = (c) => (c.enabled === false ? "o'chirilgan" : `${som(c.fund)} · ${c.split.map((p) => `${p}%`).join(' / ')} · min ${fmt(c.min_points ?? 0)} ball`);
 
   return (
     <>

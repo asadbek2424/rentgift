@@ -851,6 +851,7 @@ class LbConfigBody(BaseModel):
     fund: int = Field(ge=0, le=1_000_000_000)
     split: list[int]
     enabled: bool = True
+    min_points: int = Field(default=100000, ge=0, le=10_000_000_000)
 
 
 class LbNextBody(BaseModel):
@@ -871,7 +872,7 @@ async def panel_leaderboard(admin: CurrentUser = Depends(admin_user)):
 async def panel_leaderboard_config(body: LbConfigBody, admin: CurrentUser = Depends(owner_user)):
     from . import leaderboard
     try:
-        cfg = await leaderboard.set_config(body.fund, body.split, body.enabled)
+        cfg = await leaderboard.set_config(body.fund, body.split, body.enabled, body.min_points)
     except leaderboard.LeaderboardError:
         raise HTTPException(400, "Foizlar yig'indisi 100% dan oshmasin") from None
     return {**cfg, "prizes": await leaderboard.prizes()}
@@ -883,7 +884,8 @@ async def panel_leaderboard_next(body: LbNextBody, admin: CurrentUser = Depends(
     try:
         if body.plan is None:
             return {"next": await leaderboard.set_next(None, None)}
-        return {"next": await leaderboard.set_next(body.plan.fund, body.plan.split, body.plan.enabled)}
+        return {"next": await leaderboard.set_next(body.plan.fund, body.plan.split, body.plan.enabled,
+                                                    body.plan.min_points)}
     except leaderboard.LeaderboardError:
         raise HTTPException(400, "Foizlar yig'indisi 100% dan oshmasin") from None
 

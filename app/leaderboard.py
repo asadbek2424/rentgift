@@ -22,6 +22,7 @@ TZ = ZoneInfo("Asia/Tashkent")
 CONFIG_KEY = "lb_config"
 NEXT_KEY = "lb_next"
 DEFAULT_FUND = 50000
+DEFAULT_MIN = 100000                  # nobody under this many points gets a prize
 DEFAULT_SPLIT = (50, 30, 20)          # 25 000 / 15 000 / 10 000 so'm
 LIST_SIZE = 50
 UNDONE_ORDERS = (S.CANCELLED, S.REFUNDED)       # money went back: the points go too
@@ -55,9 +56,10 @@ def _parse(raw: str | None) -> dict:
         fund = max(0, int(data.get("fund", DEFAULT_FUND)))
         split = [int(x) for x in data.get("split", DEFAULT_SPLIT) if int(x) > 0][:20]
         enabled = bool(data.get("enabled", True))
+        min_points = max(0, int(data.get("min_points", DEFAULT_MIN)))
     except Exception:  # noqa: BLE001
-        fund, split, enabled = DEFAULT_FUND, list(DEFAULT_SPLIT), True
-    out = {"fund": fund, "split": split, "enabled": enabled}
+        fund, split, enabled, min_points = DEFAULT_FUND, list(DEFAULT_SPLIT), True, DEFAULT_MIN
+    out = {"fund": fund, "split": split, "enabled": enabled, "min_points": min_points}
     if raw and "week_start" in (json.loads(raw) if raw else {}):
         out["week_start"] = json.loads(raw)["week_start"]
     return out
@@ -91,17 +93,19 @@ def _check(fund: int, split: list[int]) -> list[int]:
     return split
 
 
-async def set_config(fund: int, split: list[int], enabled: bool = True) -> dict:
-    """Change this week's prizes right now."""
+async def set_config(fund: int, split: list[int], enabled: bool = True, min_points: int = DEFAULT_MIN) -> dict:
+    """Change this week's prizes right now. Nobody under ``min_points`` gets a prize."""
     split = _check(fund, split)
     async with Session() as session:
-        await set_setting(session, CONFIG_KEY, json.dumps({"fund": int(fund), "split": split, "enabled": bool(enabled)}))
+        await set_setting(session, CONFIG_KEY, json.dumps({"fund": int(fund), "split": split, "enabled": bool(enabled),
+                                                           "min_points": max(0, int(min_points))}))
         await session.commit()
     await _promote()
     return await config()
 
 
-async def set_next(fund: int | None, split: list[int] | None, enabled: bool = True) -> dict | None:
+async def set_next(fund: int | None, split: list[int] | None, enabled: bool = True,
+                   min_points: int = DEFAULT_MIN) -> dict | None:
     """Plan next week (from next Monday 00:00); ``fund=None`` drops the plan (next week = same as this one)."""
     async with Session() as session:
         if fund is None:
@@ -110,6 +114,7 @@ async def set_next(fund: int | None, split: list[int] | None, enabled: bool = Tr
             clean = _check(fund, split or [])
             start = week_start() + timedelta(days=7)
             await set_setting(session, NEXT_KEY, json.dumps({"fund": int(fund), "split": clean, "enabled": bool(enabled),
+                                                             "min_points": max(0, int(min_points)),
                                                              "week_start": start.isoformat()}))
         await session.commit()
     return await next_plan()
@@ -132,7 +137,7 @@ async def _promote() -> None:
     plan = _parse(raw)
     if plan.get("week_start") and datetime.fromisoformat(plan["week_start"]) <= week_start():
         async with Session() as session:
-            await set_setting(session, CONFIG_KEY, json.dumps({k: plan[k] for k in ("fund", "split", "enabled")}))
+            await set_setting(session, CONFIG_KEY, json.dumps({k: plan[k] for k in ("fund", "split", "enabled", "min_points")}))
             await set_setting(session, NEXT_KEY, "")
             await session.commit()
 
@@ -145,6 +150,10 @@ async def prizes(week: datetime | None = None) -> list[int]:
     """Prize of each place in so'm (1st first); none while the leaderboard is switched off."""
     cfg = await config(week)
     return _amounts(cfg["fund"], cfg["split"]) if cfg["enabled"] else []
+
+
+async def min_points(week: datetime | None = None) -> int:
+    return (await config(week))["min_points"]
 
 
 async def enabled() -> bool:
@@ -187,6 +196,7 @@ async def board(user_id: int) -> dict:
     start = week_start(now)
     rows = await standings(start)
     prize_list = await prizes()
+    need = await min_points()
     top = rows[:LIST_SIZE]
     users = await _users([r["user_id"] for r in top] + [user_id])
     items = []
@@ -194,7 +204,8 @@ async def board(user_id: int) -> dict:
         u = users.get(r["user_id"])
         items.append({"rank": i + 1, "name": _mask(u.first_name if u else "", u.username if u else ""),
                       "photo": (u.photo_url if u else "") or "", "points": r["points"],
-                      "prize": prize_list[i] if i < len(prize_list) else 0, "me": r["user_id"] == user_id})
+                      "prize": prize_list[i] if i < len(prize_list) and r["points"] >= need else 0,
+                      "me": r["user_id"] == user_id})
     mine = next((i for i, r in enumerate(rows) if r["user_id"] == user_id), None)
     me_user = users.get(user_id)
     if mine:                                    # points to pass the one above
@@ -203,12 +214,14 @@ async def board(user_id: int) -> dict:
         behind = rows[len(prize_list) - 1]["points"] + 1 if prize_list and len(rows) >= len(prize_list) else 1
     else:
         behind = 0
-    me = {"rank": mine + 1 if mine is not None else None, "points": rows[mine]["points"] if mine is not None else 0,
-          "prize": prize_list[mine] if mine is not None and mine < len(prize_list) else 0,
-          "photo": (me_user.photo_url if me_user else "") or "", "behind": behind}
+    my_points = rows[mine]["points"] if mine is not None else 0
+    me = {"rank": mine + 1 if mine is not None else None, "points": my_points,
+          "prize": prize_list[mine] if mine is not None and mine < len(prize_list) and my_points >= need else 0,
+          "photo": (me_user.photo_url if me_user else "") or "", "behind": behind,
+          "to_min": max(0, need - my_points)}       # points still missing to be allowed a prize at all
     last = await last_week()
     return {"week_start": start.isoformat(), "ends_at": (start + timedelta(days=7)).isoformat(),
-            "enabled": await enabled(), "prizes": prize_list, "players": len(rows), "items": items, "me": me,
+            "enabled": await enabled(), "prizes": prize_list, "min_points": need, "players": len(rows), "items": items, "me": me,
             "last": [{k: w[k] for k in ("rank", "name", "points", "prize", "photo")} | {"me": w["user_id"] == user_id}
                      for w in (last or {}).get("winners", [])]}
 
@@ -236,11 +249,13 @@ async def panel_current() -> dict:
     rows = (await standings(start))[:LIST_SIZE]
     users = await _users([r["user_id"] for r in rows])
     prize_list = await prizes()
+    cfg_min = await min_points()
     return {"week_start": start.isoformat(), "ends_at": (start + timedelta(days=7)).isoformat(), "prizes": prize_list,
             "config": await config(), "next": await next_plan(), "items": [{"rank": i + 1, "user_id": r["user_id"], "points": r["points"],
                        "name": ((users[r["user_id"]].first_name or "") if r["user_id"] in users else "").strip(),
                        "username": users[r["user_id"]].username if r["user_id"] in users else "",
-                       "prize": prize_list[i] if i < len(prize_list) else 0} for i, r in enumerate(rows)]}
+                       "prize": prize_list[i] if i < len(prize_list) and r["points"] >= cfg_min else 0}
+                      for i, r in enumerate(rows)]}
 
 
 async def settle(ctx, now: datetime | None = None) -> dict | None:
@@ -265,7 +280,8 @@ async def _settle(ctx, now: datetime | None) -> dict | None:
             await session.commit()
         return None
     prize_list = await prizes(prev)          # the prizes of the week that ended, not of a plan for the new one
-    rows = (await standings(prev))[:len(prize_list)]
+    need = await min_points(prev)
+    rows = [r for r in await standings(prev) if r["points"] >= need][:len(prize_list)]   # below the minimum: no prize
     users = await _users([r["user_id"] for r in rows])
     winners = []
     for i, r in enumerate(rows):
@@ -281,6 +297,11 @@ async def _settle(ctx, now: datetime | None) -> dict | None:
         except Exception:   # noqa: BLE001 — another worker closed it at the same moment
             return None
     notifier = getattr(ctx, "notifier", None)
+    if notifier and prize_list and not winners:
+        try:
+            await notifier.admin_text("lb_no_winners", min=f"{need:,}".replace(",", " "))
+        except Exception as exc:  # noqa: BLE001
+            log.warning("leaderboard admin notice failed: %s", exc)
     if notifier and winners:
         lines = "\n".join(f"{w['rank']}. {html.escape(w['full_name'] or w['name'])}"
                           f"{' @' + html.escape(w['username']) if w['username'] else ''} (id <code>{w['user_id']}</code>) — "

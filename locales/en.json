@@ -480,7 +480,8 @@
     "tggift_manual": "🎁 <b>Telegram gift #{id} — send it by hand</b>\n{what} → @{to}\n💰 Paid: {amount}\nReason: {error}\n\nSend the gift to @{to} and tap «Done» (or refund).",
     "premium_manual": "💎 <b>Premium 1 month #{id} — activate by hand</b>\nRecipient: @{to}\n💰 Paid: {amount} (from the balance)\n\nActivate Premium for @{to} and tap «Done» (or refund).",
     "gone_refunded": "ℹ️ #{id}: «{name}» became unavailable after payment — {amount} was refunded to the customer's balance automatically. Nothing to do.\n<code>{error}</code>",
-    "lb_winners": "🏆 The weekly leaderboard has ended. Winners:\n\n{lines}\n\nPay the prizes in the «Leaderboard» section of the admin panel."
+    "lb_winners": "🏆 The weekly leaderboard has ended. Winners:\n\n{lines}\n\nPay the prizes in the «Leaderboard» section of the admin panel.",
+    "lb_no_winners": "🏁 The weekly leaderboard has ended, but nobody reached the minimum of {min} points — no winners this week, the prizes stay with you."
   },
   "tgc": {
     "title": "Show the gift on your Telegram profile",
@@ -903,6 +904,9 @@
     "r2": "The leaderboard restarts every Monday at 00:00 (Tashkent time).",
     "r3": "At the end of the week the players with the most points win. On a tie, whoever got there first ranks higher.",
     "r4": "The admin adds the prize to the winner's balance. Cancelled or refunded payments don't count.",
-    "off": "The leaderboard is paused for now. We'll announce the next week here — stay tuned!"
+    "off": "The leaderboard is paused for now. We'll announce the next week here — stay tuned!",
+    "r5": "To win a prize you need at least {n} points in the week. A place with fewer points gets no prize.",
+    "to_min": "{n} more points to qualify for a prize (minimum {min})",
+    "min_note": "Prize needs at least {n} points"
   }
 }
