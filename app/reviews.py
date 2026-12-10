@@ -13,7 +13,7 @@ from .db import Order, OrderStatus as S, Purchase, PurchaseStatus as P, Review, 
 
 TEXT_MAX = 300
 DONE_ORDERS = (S.ACTIVE, S.EXPIRED)          # the gift reached the customer
-ASK_WITHIN = timedelta(days=3)               # the pop-up asks only about things finished lately
+ASK_WITHIN = timedelta(minutes=15)           # the pop-up asks only about what was finished just now
 
 
 class ReviewError(Exception):
@@ -52,7 +52,7 @@ async def can_review(user_id: int, limit: int = 6) -> list[dict]:
 
 
 async def to_ask(user_id: int) -> dict | None:
-    """The newest thing finished in the last days that has no review and was not offered in the pop-up yet.
+    """The newest thing finished in the last minutes that has no review and was not offered in the pop-up yet.
     Marks it as asked, so the pop-up comes once per rental/purchase."""
     async with Session() as session:
         asked = set(((await session.execute(select(User.rv_asked).where(User.id == user_id))).scalar_one_or_none()

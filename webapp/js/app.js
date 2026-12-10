@@ -334,7 +334,8 @@ export async function openReviews(writeRef = '') {
   });
 }
 
-// Something was just delivered (gift shown on the profile, Stars/Premium/gift sent): pop up the star rating once.
+// Right after the customer's own action is delivered (gift shown on the profile, Stars/Premium/gift sent) — never just
+// because the app was opened — pop up the star rating once.
 // The server remembers what it already asked about, so the window never repeats for the same rental/purchase.
 let rvAsking = false;
 export async function askReview() {
@@ -2048,8 +2049,6 @@ async function boot() {
   }
   const reviewRef = params.get('review') || (startParam.startsWith('review_') ? startParam.slice(7) : '');
   if (/^(order|purchase)_\d+$/.test(reviewRef)) setTimeout(() => openReviews(reviewRef), 600);
-  else setTimeout(askReview, 2500);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(askReview, 800); });
   const sharedGift = params.get('g') || (startParam.startsWith('g_') ? startParam.slice(2) : '');
   if (sharedGift) api.gift(sharedGift).then(giftSheet).catch(e => toast(errText(e), true));
 }
