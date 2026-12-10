@@ -1647,3 +1647,26 @@ def test_weekly_leaderboard_settles_and_pays_once():
         await lb.set_config(50000, [50, 30, 20])
         assert await lb.prizes() == [25000, 15000, 10000]
     _a.run(run())
+
+
+def test_leaderboard_plan_for_next_week_and_switch_off():
+    import asyncio as _a
+    from datetime import timedelta
+    from app import leaderboard as lb
+    from app.db import init_db
+
+    async def run():
+        await init_db()
+        await lb.set_config(50000, [50, 30, 20])
+        plan = await lb.set_next(100000, [100], enabled=True)
+        assert plan["prizes"] == [100000]
+        assert await lb.prizes() == [25000, 15000, 10000]                     # this week unchanged
+        nxt = lb.week_start() + timedelta(days=7)
+        assert await lb.prizes(nxt) == [100000]                               # next week uses the plan
+        assert await lb.set_next(None, None) is None
+        assert await lb.prizes(nxt) == [25000, 15000, 10000]
+        await lb.set_config(50000, [50, 30, 20], enabled=False)
+        assert await lb.prizes() == [] and not await lb.enabled()
+        await lb.set_config(50000, [50, 30, 20], enabled=True)
+        assert await lb.enabled()
+    _a.run(run())

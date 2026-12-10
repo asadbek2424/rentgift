@@ -850,6 +850,11 @@ async def panel_review_reply(review_id: int, body: ReviewReplyBody, admin: Curre
 class LbConfigBody(BaseModel):
     fund: int = Field(ge=0, le=1_000_000_000)
     split: list[int]
+    enabled: bool = True
+
+
+class LbNextBody(BaseModel):
+    plan: LbConfigBody | None = None      # None: next week stays the same as this one
 
 
 class LbPayBody(BaseModel):
@@ -866,10 +871,21 @@ async def panel_leaderboard(admin: CurrentUser = Depends(admin_user)):
 async def panel_leaderboard_config(body: LbConfigBody, admin: CurrentUser = Depends(owner_user)):
     from . import leaderboard
     try:
-        cfg = await leaderboard.set_config(body.fund, body.split)
+        cfg = await leaderboard.set_config(body.fund, body.split, body.enabled)
     except leaderboard.LeaderboardError:
         raise HTTPException(400, "Foizlar yig'indisi 100% dan oshmasin") from None
     return {**cfg, "prizes": await leaderboard.prizes()}
+
+
+@router.post("/leaderboard/next")
+async def panel_leaderboard_next(body: LbNextBody, admin: CurrentUser = Depends(owner_user)):
+    from . import leaderboard
+    try:
+        if body.plan is None:
+            return {"next": await leaderboard.set_next(None, None)}
+        return {"next": await leaderboard.set_next(body.plan.fund, body.plan.split, body.plan.enabled)}
+    except leaderboard.LeaderboardError:
+        raise HTTPException(400, "Foizlar yig'indisi 100% dan oshmasin") from None
 
 
 @router.post("/leaderboard/{week_id}/pay")

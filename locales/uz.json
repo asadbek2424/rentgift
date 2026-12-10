@@ -902,6 +902,7 @@
     "r1": "Ijara, uzaytirish, Stars, Premium va gift xaridlarida to'lagan har 1 so'm = 1 ball.",
     "r2": "Reyting har dushanba 00:00 da (Toshkent vaqti) yangidan boshlanadi.",
     "r3": "Hafta oxirida eng ko'p ball to'plaganlar g'olib bo'ladi. Ballar teng bo'lsa — oldinroq to'plagan yuqorida.",
-    "r4": "Sovrinni admin g'olibning balansiga tushiradi. Bekor qilingan yoki qaytarilgan to'lovlar hisobga olinmaydi."
+    "r4": "Sovrinni admin g'olibning balansiga tushiradi. Bekor qilingan yoki qaytarilgan to'lovlar hisobga olinmaydi.",
+    "off": "Reyting hozircha to'xtatilgan. Yangi hafta boshlanganda shu yerda e'lon qilamiz — kuzatib boring!"
   }
 }

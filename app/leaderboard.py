@@ -20,6 +20,7 @@ from .db import (LbWeek, Order, OrderStatus as S, Purchase, PurchaseStatus as P,
 log = logging.getLogger(__name__)
 TZ = ZoneInfo("Asia/Tashkent")
 CONFIG_KEY = "lb_config"
+NEXT_KEY = "lb_next"
 DEFAULT_FUND = 50000
 DEFAULT_SPLIT = (50, 30, 20)          # 25 000 / 15 000 / 10 000 so'm
 LIST_SIZE = 50
@@ -48,37 +49,106 @@ def _mask(first: str, username: str) -> str:
     return name[:2] + "***" + name[-2:] if len(name) > 4 else name[:2] + "***"
 
 
-async def config() -> dict:
-    """{fund, split}: the weekly prize pool and how it is shared between places, in percent (50/30/20 → 1st/2nd/3rd)."""
-    async with Session() as session:
-        raw = await get_setting(session, CONFIG_KEY, None)
+def _parse(raw: str | None) -> dict:
     try:
         data = json.loads(raw) if raw else {}
         fund = max(0, int(data.get("fund", DEFAULT_FUND)))
         split = [int(x) for x in data.get("split", DEFAULT_SPLIT) if int(x) > 0][:20]
+        enabled = bool(data.get("enabled", True))
     except Exception:  # noqa: BLE001
-        fund, split = DEFAULT_FUND, list(DEFAULT_SPLIT)
-    return {"fund": fund, "split": split}
+        fund, split, enabled = DEFAULT_FUND, list(DEFAULT_SPLIT), True
+    out = {"fund": fund, "split": split, "enabled": enabled}
+    if raw and "week_start" in (json.loads(raw) if raw else {}):
+        out["week_start"] = json.loads(raw)["week_start"]
+    return out
 
 
-async def set_config(fund: int, split: list[int]) -> dict:
+async def _raw(key: str) -> str | None:
+    async with Session() as session:
+        return await get_setting(session, key, None)
+
+
+async def config(week: datetime | None = None) -> dict:
+    """{fund, split, enabled} of the week starting ``week`` (default: this week).
+    The weekly prize pool and how it is shared between places in percent (50/30/20 → 1st/2nd/3rd).
+    A plan saved for next week (``lb_next``) takes over once that week begins."""
+    week = week or week_start()
+    nxt = await _raw(NEXT_KEY)
+    if nxt:
+        plan = _parse(nxt)
+        if plan.get("week_start") and datetime.fromisoformat(plan["week_start"]) <= week:
+            plan.pop("week_start", None)
+            return plan
+    cfg = _parse(await _raw(CONFIG_KEY))
+    cfg.pop("week_start", None)
+    return cfg
+
+
+def _check(fund: int, split: list[int]) -> list[int]:
     split = [int(x) for x in split if int(x) > 0][:20]
     if int(fund) < 0 or sum(split) > 100:
         raise LeaderboardError("bad_split")
+    return split
+
+
+async def set_config(fund: int, split: list[int], enabled: bool = True) -> dict:
+    """Change this week's prizes right now."""
+    split = _check(fund, split)
     async with Session() as session:
-        await set_setting(session, CONFIG_KEY, json.dumps({"fund": int(fund), "split": split}))
+        await set_setting(session, CONFIG_KEY, json.dumps({"fund": int(fund), "split": split, "enabled": bool(enabled)}))
         await session.commit()
+    await _promote()
     return await config()
+
+
+async def set_next(fund: int | None, split: list[int] | None, enabled: bool = True) -> dict | None:
+    """Plan next week (from next Monday 00:00); ``fund=None`` drops the plan (next week = same as this one)."""
+    async with Session() as session:
+        if fund is None:
+            await set_setting(session, NEXT_KEY, "")
+        else:
+            clean = _check(fund, split or [])
+            start = week_start() + timedelta(days=7)
+            await set_setting(session, NEXT_KEY, json.dumps({"fund": int(fund), "split": clean, "enabled": bool(enabled),
+                                                             "week_start": start.isoformat()}))
+        await session.commit()
+    return await next_plan()
+
+
+async def next_plan() -> dict | None:
+    raw = await _raw(NEXT_KEY)
+    if not raw:
+        return None
+    plan = _parse(raw)
+    plan["prizes"] = _amounts(plan["fund"], plan["split"])
+    return plan
+
+
+async def _promote() -> None:
+    """Once the planned week has begun, the plan becomes the normal setting."""
+    raw = await _raw(NEXT_KEY)
+    if not raw:
+        return
+    plan = _parse(raw)
+    if plan.get("week_start") and datetime.fromisoformat(plan["week_start"]) <= week_start():
+        async with Session() as session:
+            await set_setting(session, CONFIG_KEY, json.dumps({k: plan[k] for k in ("fund", "split", "enabled")}))
+            await set_setting(session, NEXT_KEY, "")
+            await session.commit()
 
 
 def _amounts(fund: int, split: list[int]) -> list[int]:
     return [fund * p // 100 for p in split if fund * p // 100 > 0]
 
 
-async def prizes() -> list[int]:
-    """Prize of each place in so'm (1st first)."""
-    cfg = await config()
-    return _amounts(cfg["fund"], cfg["split"])
+async def prizes(week: datetime | None = None) -> list[int]:
+    """Prize of each place in so'm (1st first); none while the leaderboard is switched off."""
+    cfg = await config(week)
+    return _amounts(cfg["fund"], cfg["split"]) if cfg["enabled"] else []
+
+
+async def enabled() -> bool:
+    return (await config())["enabled"]
 
 
 async def standings(start: datetime) -> list[dict]:
@@ -138,7 +208,7 @@ async def board(user_id: int) -> dict:
           "photo": (me_user.photo_url if me_user else "") or "", "behind": behind}
     last = await last_week()
     return {"week_start": start.isoformat(), "ends_at": (start + timedelta(days=7)).isoformat(),
-            "prizes": prize_list, "players": len(rows), "items": items, "me": me,
+            "enabled": await enabled(), "prizes": prize_list, "players": len(rows), "items": items, "me": me,
             "last": [{k: w[k] for k in ("rank", "name", "points", "prize", "photo")} | {"me": w["user_id"] == user_id}
                      for w in (last or {}).get("winners", [])]}
 
@@ -167,14 +237,22 @@ async def panel_current() -> dict:
     users = await _users([r["user_id"] for r in rows])
     prize_list = await prizes()
     return {"week_start": start.isoformat(), "ends_at": (start + timedelta(days=7)).isoformat(), "prizes": prize_list,
-            "config": await config(), "items": [{"rank": i + 1, "user_id": r["user_id"], "points": r["points"],
+            "config": await config(), "next": await next_plan(), "items": [{"rank": i + 1, "user_id": r["user_id"], "points": r["points"],
                        "name": ((users[r["user_id"]].first_name or "") if r["user_id"] in users else "").strip(),
                        "username": users[r["user_id"]].username if r["user_id"] in users else "",
                        "prize": prize_list[i] if i < len(prize_list) else 0} for i, r in enumerate(rows)]}
 
 
 async def settle(ctx, now: datetime | None = None) -> dict | None:
-    """Close the week that just ended (once): store its winners and tell the admins and the winners."""
+    """Close the week that just ended (once): store its winners and tell the admins and the winners.
+    Then a plan saved for the new week becomes the normal setting."""
+    try:
+        return await _settle(ctx, now)
+    finally:
+        await _promote()
+
+
+async def _settle(ctx, now: datetime | None) -> dict | None:
     prev = week_start(now) - timedelta(days=7)
     async with Session() as session:
         if (await session.execute(select(func.count(LbWeek.id)).where(LbWeek.week_start == prev))).scalar_one():
@@ -186,7 +264,7 @@ async def settle(ctx, now: datetime | None = None) -> dict | None:
             session.add(LbWeek(week_start=prev, winners="[]"))
             await session.commit()
         return None
-    prize_list = await prizes()
+    prize_list = await prizes(prev)          # the prizes of the week that ended, not of a plan for the new one
     rows = (await standings(prev))[:len(prize_list)]
     users = await _users([r["user_id"] for r in rows])
     winners = []

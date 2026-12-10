@@ -902,6 +902,7 @@
     "r1": "Every 1 sum paid for rentals, extensions, Stars, Premium and gifts = 1 point.",
     "r2": "The leaderboard restarts every Monday at 00:00 (Tashkent time).",
     "r3": "At the end of the week the players with the most points win. On a tie, whoever got there first ranks higher.",
-    "r4": "The admin adds the prize to the winner's balance. Cancelled or refunded payments don't count."
+    "r4": "The admin adds the prize to the winner's balance. Cancelled or refunded payments don't count.",
+    "off": "The leaderboard is paused for now. We'll announce the next week here — stay tuned!"
   }
 }

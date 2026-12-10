@@ -184,6 +184,7 @@ function renderTopbar() {
 
 function renderTabbar() {
   const tabs = [['catalog', nav.market], ['rentals', nav.inventory], ['top', '<img class="tab-trophy" src="/static/img/trophy-sm.webp" alt="">'], ['cart', nav.cart], ['profile', nav.profile]];
+  if (state.me && state.me.leaderboard === false) tabs.splice(2, 1);     // switched off in the admin panel
   const bar = $('#tabbar');
   if (!bar) return;
   const current = state.tab === 'stars' ? 'catalog' : state.tab;
@@ -336,6 +337,11 @@ async function leaderboardView(view) {
   let d;
   try { d = await api.leaderboard(); } catch (e) { view.innerHTML = `<div class="empty">${esc(errText(e))}</div>`; return; }
   if (state.tab !== 'top' || state.view) return;
+  if (d.enabled === false) {
+    view.innerHTML = `<div class="lb-hero lb-off"><img class="lb-cup" src="/static/img/trophy.webp" alt=""><div class="lb-hero-top"><h2>${esc(t('lb.title'))}</h2></div>
+      <p class="lb-sub">${esc(t('lb.off'))}</p></div>`;
+    return;
+  }
   const sum = t('common.sum');
   const total = d.prizes.reduce((a, b) => a + b, 0);
   const meRow = { ...d.me, name: state.me?.user?.first_name || t('lb.you'), me: true };
@@ -348,7 +354,6 @@ async function leaderboardView(view) {
         <div class="lb-fund"><small>${esc(t('lb.fund'))}</small><b>${total ? `${rvNum(total)} <em>${esc(sum)}</em>` : '—'}</b>
           <span>${esc(t('lb.winners', { n: d.prizes.length }))} · ${esc(t('lb.players', { n: rvNum(d.players) }))}</span></div>
       </div></div>
-    ${d.prizes.length ? `<div class="lb-prizes">${d.prizes.slice(0, 3).map((p, i) => `<div class="lb-pz p${i + 1}"><span>${['🥇', '🥈', '🥉'][i]}</span><b>${rvNum(p)}</b><small>${esc(sum)}</small></div>`).join('')}</div>` : ''}
     <div class="lb-me-wrap"><div class="lb-me">${lbRow({ ...meRow, rank: d.me.rank ? (d.me.rank > 999 ? '999+' : d.me.rank) : '—' }, sum)}
       <p>${esc(d.me.rank === 1 ? t('lb.lead') : t(d.me.rank ? 'lb.behind' : 'lb.join', { n: rvNum(d.me.behind) }))}
         <button class="lb-go" id="lb-go">${esc(t('lb.go'))} →</button></p></div></div>
@@ -1939,7 +1944,7 @@ function profileView(view) {
     <div class="pf-invite">
       <h3 id="pf-inv-title">${esc(t('pf.invite_title', { p: '…' }))}</h3>
       <button class="pf-perk" data-row="referral">${glow('wallet', 'green', 34)}<div><b>${esc(t('pf.earn_t'))}</b><small id="pf-earn">…</small></div></button>
-      <button class="pf-perk" data-row="top">${glow('ticket', 'violet', 34)}<div><b>${esc(t('pf.rank_t'))}</b><small id="pf-rank">…</small></div></button>
+      ${state.me?.leaderboard === false ? '' : `<button class="pf-perk" data-row="top">${glow('ticket', 'violet', 34)}<div><b>${esc(t('pf.rank_t'))}</b><small id="pf-rank">…</small></div></button>`}
       <button class="btn mt" data-row="referral">${esc(t('ref.share'))}</button>
     </div>
     <div class="section-title">${esc(t('pf.settings'))}</div>

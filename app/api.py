@@ -212,7 +212,12 @@ async def me(user: CurrentUser = Depends(current_user)):
     from . import extras
     unread = await extras.unread_count(user.id)
     favs = [f["address"] for f in await extras.favorites(user.id)]
-    return {"subscribe": need, "channel_promo": promo, "unread": unread, "favorites": favs, "user": {**user.model_dump(), "tg_display_ready": bool(db_user and db_user.tg_display_ready),
+    from . import leaderboard
+    try:
+        lb_on = await leaderboard.enabled()
+    except Exception:  # noqa: BLE001
+        lb_on = True
+    return {"subscribe": need, "channel_promo": promo, "unread": unread, "favorites": favs, "leaderboard": lb_on, "user": {**user.model_dump(), "tg_display_ready": bool(db_user and db_user.tg_display_ready),
                      "tg_display_name": db_user.tg_display_name if db_user else "",
                      "balance_uzs": int(db_user.balance_uzs or 0) if db_user else 0,
                      "spent_uzs": int(db_user.spent_uzs or 0) if db_user else 0},
