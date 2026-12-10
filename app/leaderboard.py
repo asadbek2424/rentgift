@@ -19,8 +19,9 @@ from .db import (LbWeek, Order, OrderStatus as S, Purchase, PurchaseStatus as P,
 
 log = logging.getLogger(__name__)
 TZ = ZoneInfo("Asia/Tashkent")
-PRIZES_KEY = "lb_prizes"
-DEFAULT_PRIZES = "50000"
+CONFIG_KEY = "lb_config"
+DEFAULT_FUND = 50000
+DEFAULT_SPLIT = (50, 30, 20)          # 25 000 / 15 000 / 10 000 so'm
 LIST_SIZE = 50
 UNDONE_ORDERS = (S.CANCELLED, S.REFUNDED)       # money went back: the points go too
 UNDONE_BUYS = (P.REFUNDED,)
@@ -47,22 +48,37 @@ def _mask(first: str, username: str) -> str:
     return name[:2] + "***" + name[-2:] if len(name) > 4 else name[:2] + "***"
 
 
-async def prizes() -> list[int]:
+async def config() -> dict:
+    """{fund, split}: the weekly prize pool and how it is shared between places, in percent (50/30/20 → 1st/2nd/3rd)."""
     async with Session() as session:
-        raw = await get_setting(session, PRIZES_KEY, DEFAULT_PRIZES)
-    out = []
-    for part in str(raw or "").replace(" ", "").split(","):
-        if part.isdigit() and int(part) > 0:
-            out.append(int(part))
-    return out[:20]
+        raw = await get_setting(session, CONFIG_KEY, None)
+    try:
+        data = json.loads(raw) if raw else {}
+        fund = max(0, int(data.get("fund", DEFAULT_FUND)))
+        split = [int(x) for x in data.get("split", DEFAULT_SPLIT) if int(x) > 0][:20]
+    except Exception:  # noqa: BLE001
+        fund, split = DEFAULT_FUND, list(DEFAULT_SPLIT)
+    return {"fund": fund, "split": split}
 
 
-async def set_prizes(values: list[int]) -> list[int]:
-    clean = [int(v) for v in values if int(v) > 0][:20]
+async def set_config(fund: int, split: list[int]) -> dict:
+    split = [int(x) for x in split if int(x) > 0][:20]
+    if int(fund) < 0 or sum(split) > 100:
+        raise LeaderboardError("bad_split")
     async with Session() as session:
-        await set_setting(session, PRIZES_KEY, ",".join(map(str, clean)))
+        await set_setting(session, CONFIG_KEY, json.dumps({"fund": int(fund), "split": split}))
         await session.commit()
-    return clean
+    return await config()
+
+
+def _amounts(fund: int, split: list[int]) -> list[int]:
+    return [fund * p // 100 for p in split if fund * p // 100 > 0]
+
+
+async def prizes() -> list[int]:
+    """Prize of each place in so'm (1st first)."""
+    cfg = await config()
+    return _amounts(cfg["fund"], cfg["split"])
 
 
 async def standings(start: datetime) -> list[dict]:
@@ -151,7 +167,7 @@ async def panel_current() -> dict:
     users = await _users([r["user_id"] for r in rows])
     prize_list = await prizes()
     return {"week_start": start.isoformat(), "ends_at": (start + timedelta(days=7)).isoformat(), "prizes": prize_list,
-            "items": [{"rank": i + 1, "user_id": r["user_id"], "points": r["points"],
+            "config": await config(), "items": [{"rank": i + 1, "user_id": r["user_id"], "points": r["points"],
                        "name": ((users[r["user_id"]].first_name or "") if r["user_id"] in users else "").strip(),
                        "username": users[r["user_id"]].username if r["user_id"] in users else "",
                        "prize": prize_list[i] if i < len(prize_list) else 0} for i, r in enumerate(rows)]}

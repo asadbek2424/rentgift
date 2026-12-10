@@ -349,13 +349,13 @@ async function leaderboardView(view) {
           <span>${esc(t('lb.winners', { n: d.prizes.length }))} · ${esc(t('lb.players', { n: rvNum(d.players) }))}</span></div>
       </div></div>
     ${d.prizes.length ? `<div class="lb-prizes">${d.prizes.slice(0, 3).map((p, i) => `<div class="lb-pz p${i + 1}"><span>${['🥇', '🥈', '🥉'][i]}</span><b>${rvNum(p)}</b><small>${esc(sum)}</small></div>`).join('')}</div>` : ''}
+    <div class="lb-me-wrap"><div class="lb-me">${lbRow({ ...meRow, rank: d.me.rank ? (d.me.rank > 999 ? '999+' : d.me.rank) : '—' }, sum)}
+      <p>${esc(d.me.rank === 1 ? t('lb.lead') : t(d.me.rank ? 'lb.behind' : 'lb.join', { n: rvNum(d.me.behind) }))}
+        <button class="lb-go" id="lb-go">${esc(t('lb.go'))} →</button></p></div></div>
     <div class="lb-head"><h3>${icons.trophy || ''} ${esc(t('lb.top'))}</h3><button class="lb-refresh" id="lb-refresh" aria-label="refresh">↻</button>
       <span>${esc(t('lb.prize'))}</span><span>${esc(t('lb.points'))}</span></div>
     <div class="lb-list">${d.items.length ? d.items.map(r => lbRow(r, sum)).join('') : `<div class="empty lb-empty">${esc(t('lb.empty'))}</div>`}</div>
-    ${d.last.length ? `<details class="lb-last"><summary>🏆 ${esc(t('lb.last_week'))}</summary>${d.last.map(r => lbRow(r, sum)).join('')}</details>` : ''}
-    <div class="lb-me-wrap"><div class="lb-me">${lbRow({ ...meRow, rank: d.me.rank ? (d.me.rank > 999 ? '999+' : d.me.rank) : '—' }, sum)}
-      <p>${esc(d.me.rank === 1 ? t('lb.lead') : t(d.me.rank ? 'lb.behind' : 'lb.join', { n: rvNum(d.me.behind) }))}
-        <button class="lb-go" id="lb-go">${esc(t('lb.go'))} →</button></p></div></div>`;
+    ${d.last.length ? `<details class="lb-last"><summary>🏆 ${esc(t('lb.last_week'))}</summary>${d.last.map(r => lbRow(r, sum)).join('')}</details>` : ''}`;
   const tick = () => { const el = $('#lb-left'); if (el) el.textContent = lbLeft(d.ends_at); };
   state.timers.push(setInterval(tick, 1000));
   $('#lb-refresh', view).onclick = () => { haptic(); leaderboardView(view); };

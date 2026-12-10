@@ -847,8 +847,9 @@ async def panel_review_reply(review_id: int, body: ReviewReplyBody, admin: Curre
 
 
 # ---------------------------------------------------------------------------- weekly leaderboard
-class LbPrizesBody(BaseModel):
-    prizes: list[int]
+class LbConfigBody(BaseModel):
+    fund: int = Field(ge=0, le=1_000_000_000)
+    split: list[int]
 
 
 class LbPayBody(BaseModel):
@@ -861,12 +862,14 @@ async def panel_leaderboard(admin: CurrentUser = Depends(admin_user)):
     return {"current": await leaderboard.panel_current(), "weeks": await leaderboard.history()}
 
 
-@router.post("/leaderboard/prizes")
-async def panel_leaderboard_prizes(body: LbPrizesBody, admin: CurrentUser = Depends(owner_user)):
+@router.post("/leaderboard/config")
+async def panel_leaderboard_config(body: LbConfigBody, admin: CurrentUser = Depends(owner_user)):
     from . import leaderboard
-    if any(p < 0 or p > 100_000_000 for p in body.prizes):
-        raise HTTPException(400, "bad prize")
-    return {"prizes": await leaderboard.set_prizes(body.prizes)}
+    try:
+        cfg = await leaderboard.set_config(body.fund, body.split)
+    except leaderboard.LeaderboardError:
+        raise HTTPException(400, "Foizlar yig'indisi 100% dan oshmasin") from None
+    return {**cfg, "prizes": await leaderboard.prizes()}
 
 
 @router.post("/leaderboard/{week_id}/pay")

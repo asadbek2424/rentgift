@@ -19,19 +19,24 @@ function left(iso) {
 export default function Leaderboard() {
   const act = useAction();
   const { data, error, loading, reload } = useApi('/leaderboard', { refreshMs: 30000 });
-  const [prizes, setPrizes] = useState(null);
+  const [cfg, setCfg] = useState(null);       // { fund: '50000', split: ['50','30','20'] } while editing
   const [pay, setPay] = useState(null);       // { week, winner }
 
-  useEffect(() => { if (data && prizes === null) setPrizes(data.current.prizes.map(String)); }, [data, prizes]);
+  useEffect(() => { if (data && cfg === null) setCfg({ fund: String(data.current.config.fund), split: data.current.config.split.map(String) }); }, [data, cfg]);
 
   if (loading && !data) return <Loading />;
   if (error && !data) return <ErrorBox error={error} onRetry={reload} />;
   const cur = data.current;
-  const list = prizes || [];
-  const clean = list.map((p) => Number(String(p).replace(/\D/g, '')) || 0).filter((p) => p > 0);
-  const changed = JSON.stringify(clean) !== JSON.stringify(cur.prizes);
-  const savePrizes = () => act(() => api('/leaderboard/prizes', { method: 'POST', body: { prizes: clean } }), '✅ Sovrinlar saqlandi')
-    .then((r) => { if (r) { setPrizes(r.prizes.map(String)); reload(); } });
+  const c = cfg || { fund: '0', split: [] };
+  const fund = Number(c.fund) || 0;
+  const split = c.split.map((p) => Number(p) || 0);
+  const used = split.reduce((a, b) => a + b, 0);
+  const amounts = split.map((p) => Math.floor((fund * p) / 100));
+  const changed = fund !== cur.config.fund || JSON.stringify(split.filter((p) => p > 0)) !== JSON.stringify(cur.config.split);
+  const setSplit = (i, v) => setCfg({ ...c, split: c.split.map((x, j) => (j === i ? v.replace(/\D/g, '').slice(0, 3) : x)) });
+  const PRESETS = [['50 / 30 / 20', ['50', '30', '20']], ['Faqat 1-o\'rin', ['100']], ['60 / 40', ['60', '40']], ['40 / 25 / 15 / 10 / 10', ['40', '25', '15', '10', '10']]];
+  const save = () => act(() => api('/leaderboard/config', { method: 'POST', body: { fund, split: split.filter((p) => p > 0) } }), '✅ Sovrinlar saqlandi')
+    .then((r) => { if (r) { setCfg({ fund: String(r.fund), split: r.split.map(String) }); reload(); } });
 
   return (
     <>
@@ -47,23 +52,29 @@ export default function Leaderboard() {
           <p className="mt-3 text-sm text-slate-600">Ishtirokchilar: <b>{fmt(cur.items.length)}</b>{cur.items.length >= 50 ? '+' : ''}</p>
         </Card>
         <Card className="p-5 lg:col-span-2">
-          <p className="font-semibold">Sovrinlar (o'rinlar bo'yicha)</p>
-          <p className="mb-3 text-xs text-slate-500">Nechta qator bo'lsa, shuncha g'olib bo'ladi. Faqat 1-o'ringa sovrin bersangiz — bitta qator qoldiring.</p>
-          <div className="flex flex-wrap items-center gap-2">
-            {list.map((p, i) => (
-              <div key={i} className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white/70 px-2 py-1">
-                <span className="text-sm">{MEDAL[i] || `${i + 1}.`}</span>
-                <input className="w-28 bg-transparent px-1 py-1 text-sm font-semibold outline-none" inputMode="numeric" value={p}
-                  onChange={(e) => setPrizes(list.map((x, j) => (j === i ? e.target.value.replace(/\D/g, '') : x)))} />
-                <span className="text-xs text-slate-500">so'm</span>
-                <button className="rounded p-1 text-slate-400 hover:text-rose-500" onClick={() => setPrizes(list.filter((_, j) => j !== i))}><X size={14} /></button>
+          <p className="font-semibold">Sovrin jamg'armasi va taqsimot</p>
+          <p className="mb-3 text-xs text-slate-500">Umumiy summani kiriting va har bir o'ringa necha foiz berilishini belgilang — so'mdagi miqdor o'zi hisoblanadi. Masalan 50 000 → 50% / 30% / 20% = 25 000 / 15 000 / 10 000.</p>
+          <label className="text-sm font-medium">Haftalik umumiy fond
+            <div className="mt-1 flex items-center gap-2"><input className="input max-w-[200px] font-semibold" inputMode="numeric" value={c.fund}
+              onChange={(e) => setCfg({ ...c, fund: e.target.value.replace(/\D/g, '').slice(0, 10) })} /><span className="text-sm text-slate-500">so'm</span></div>
+          </label>
+          <div className="mt-3 flex flex-wrap gap-2">{PRESETS.map(([label, sp]) => (
+            <button key={label} className={JSON.stringify(c.split) === JSON.stringify(sp) ? 'btn-dark' : 'btn-light'} onClick={() => setCfg({ ...c, split: sp })}>{label}</button>))}</div>
+          <div className="mt-3 space-y-2">
+            {c.split.map((p, i) => (
+              <div key={i} className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white/70 px-3 py-2">
+                <span className="w-16 text-sm font-semibold">{MEDAL[i] || ''} {i + 1}-o'rin</span>
+                <input className="w-16 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-sm font-semibold outline-none" inputMode="numeric" value={p} onChange={(e) => setSplit(i, e.target.value)} />
+                <span className="text-sm text-slate-500">%</span>
+                <span className="ml-auto text-sm">= <b>{som(amounts[i])}</b></span>
+                <button className="rounded p-1 text-slate-400 hover:text-rose-500" onClick={() => setCfg({ ...c, split: c.split.filter((_, j) => j !== i) })}><X size={15} /></button>
               </div>
             ))}
-            {list.length < 20 && <button className="btn-light" onClick={() => setPrizes([...list, ''])}><Plus size={15} /> O'rin qo'shish</button>}
+            {c.split.length < 20 && <button className="btn-light" onClick={() => setCfg({ ...c, split: [...c.split, ''] })}><Plus size={15} /> O'rin qo'shish</button>}
           </div>
-          <div className="mt-3 flex items-center gap-3">
-            <button className="btn-dark" disabled={!changed} onClick={savePrizes}>Saqlash</button>
-            <span className="text-sm text-slate-500">Jami fond: <b>{som(clean.reduce((a, b) => a + b, 0))}</b></span>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button className="btn-dark" disabled={!changed || used > 100 || !fund} onClick={save}>Saqlash</button>
+            <span className={`text-sm ${used > 100 ? 'font-semibold text-rose-600' : 'text-slate-500'}`}>Taqsimlangan: <b>{used}%</b>{used > 100 ? ' — 100% dan oshmasin' : used < 100 ? ` (${100 - used}% sizda qoladi)` : ''} · jami <b>{som(amounts.reduce((a, b) => a + b, 0))}</b></span>
           </div>
         </Card>
       </div>

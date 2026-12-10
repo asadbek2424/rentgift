@@ -1618,8 +1618,10 @@ def test_weekly_leaderboard_settles_and_pays_once():
             await session.commit()
         rows = await lb.standings(start)
         assert [(r["user_id"], r["points"]) for r in rows] == [(702, 5000), (703, 5000), (701, 3000)]  # refund ignored
-        await lb.set_prizes([100, 50])
+        await lb.set_config(200, [50, 25])
         assert await lb.prizes() == [100, 50]
+        with pytest.raises(lb.LeaderboardError):
+            await lb.set_config(1000, [60, 50])
         closed = await lb.settle(ctx, start + timedelta(days=7, hours=1))
         assert [w["user_id"] for w in closed["winners"]] == [702, 703]
         assert await lb.settle(ctx, start + timedelta(days=7, hours=2)) is None         # once
@@ -1642,5 +1644,6 @@ def test_weekly_leaderboard_settles_and_pays_once():
         assert data["reply"] == "Rahmat!" and first
         data, first = await reviews.set_reply(rid, "Rahmat!!")
         assert not first and data["reply"] == "Rahmat!!"
-        await lb.set_prizes([50000])
+        await lb.set_config(50000, [50, 30, 20])
+        assert await lb.prizes() == [25000, 15000, 10000]
     _a.run(run())
