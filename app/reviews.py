@@ -5,6 +5,7 @@ Admins can hide a review in the panel; hidden ones leave the list and the averag
 
 from __future__ import annotations
 
+import math
 from datetime import timedelta
 
 from sqlalchemy import func, select, update
@@ -101,7 +102,7 @@ async def summary() -> dict:
         latest = (await session.execute(
             select(Review).where(Review.hidden.is_(False), Review.text != "")
             .order_by(Review.id.desc()).limit(1))).scalar_one_or_none()
-    return {"count": int(count or 0), "avg": round(float(avg or 0), 1),
+    return {"count": int(count or 0), "avg": math.floor(float(avg or 0) * 10 + 1e-9) / 10,   # 4.96 shows 4.9: one low star is never hidden as 5.0
             "latest": {"name": latest.name, "text": latest.text} if latest else None}
 
 
