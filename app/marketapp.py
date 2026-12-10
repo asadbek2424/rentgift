@@ -25,6 +25,7 @@ log = logging.getLogger(__name__)
 
 RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
 LISTING_SORTS = ("price_per_day", "min_price", "duration_asc", "duration_desc", "item_num_asc", "item_num_desc", "recently_touch")
+LISTING_GRACE = 15 * 60     # seconds an expired listing page may still be shown while it refreshes
 _SAFE_ADDRESS = re.compile(r"[A-Za-z0-9_:\-]{48,80}\Z")
 
 
@@ -47,6 +48,13 @@ class _Cache:
     def get(self, key):
         hit = self.items.get(key)
         if hit and hit[0] > time.monotonic():
+            return hit[1]
+        return None
+
+    def get_stale(self, key, grace: float):
+        """A value that expired less than ``grace`` seconds ago (shown while a fresh copy is fetched)."""
+        hit = self.items.get(key)
+        if hit and hit[0] + grace > time.monotonic():
             return hit[1]
         return None
 
@@ -73,6 +81,8 @@ class MarketappClient:
         self._http = httpx.AsyncClient(base_url=base_url, timeout=timeout, transport=transport, follow_redirects=False,
                                        headers={"Authorization": token, "Accept": "application/json"})
         self._listing_cache = _Cache(ttl=45)
+        self._refreshing: set = set()           # listing keys being refreshed in the background
+        self._tasks: set = set()                # keeps those background tasks alive
         self._collections_cache = _Cache(ttl=3600)
         self.seen: dict[str, dict] = {}     # canonical address -> last listing seen (free plan has no /nfts/{a}/)
 
@@ -149,6 +159,35 @@ class MarketappClient:
         return value
 
     # ------------------------------------------------------------------ catalogue
+    async def _listing(self, key, path: str, params: dict, remember) -> dict:
+        """Listing pages: fresh from the 45 s cache; a copy up to 15 min old is returned at once while a fresh one
+        is fetched in the background (the Mini App opens instantly instead of waiting for Marketapp's queue)."""
+        cached = self._listing_cache.get(key)
+        if cached is not None:
+            return cached
+        stale = self._listing_cache.get_stale(key, LISTING_GRACE)
+        if stale is not None:
+            if key not in self._refreshing:
+                self._refreshing.add(key)
+                task = asyncio.create_task(self._refresh_listing(key, path, params, remember))
+                self._tasks.add(task)
+                task.add_done_callback(self._tasks.discard)
+            return stale
+        data = await self._request("GET", path, params=params)
+        self._listing_cache.put(key, data)
+        remember(data)
+        return data
+
+    async def _refresh_listing(self, key, path: str, params: dict, remember) -> None:
+        try:
+            data = await self._request("GET", path, params=params)
+            self._listing_cache.put(key, data)
+            remember(data)
+        except Exception as exc:                         # the stale copy stays; the next visitor tries again
+            log.info("listing refresh failed: %s", exc)
+        finally:
+            self._refreshing.discard(key)
+
     async def rent_gifts(self, *, cursor: str | None = None, collection_address: str | None = None,
                          sort_by: str = "recently_touch", model: str | None = None, symbol: str | None = None,
                          backdrop: str | None = None, limit: int = 20) -> dict:
@@ -160,13 +199,8 @@ class MarketappClient:
                   "model": model, "symbol": symbol, "backdrop": backdrop, "limit": max(1, min(int(limit), 100)),
                   "include_sellable": "true"}
         key = tuple(sorted((k, str(v)) for k, v in params.items()))
-        cached = self._listing_cache.get(key)
-        if cached is not None:
-            return cached
-        data = await self._request("GET", "/v1/rent/gifts/", params=params)
-        self._listing_cache.put(key, data)
-        remember_listings(self.seen, data.get("items") or [], collection_address)
-        return data
+        return await self._listing(key, "/v1/rent/gifts/", params,
+                                   lambda data: remember_listings(self.seen, data.get("items") or [], collection_address))
 
     async def rent_list(self, category: str, *, cursor: str | None = None, sort_by: str = "recently_touch",
                         limit: int = 20) -> dict:
@@ -178,13 +212,8 @@ class MarketappClient:
         if category == "username":
             params["include_sellable"] = "true"       # numbers have no sale during rent
         key = (category,) + tuple(sorted((k, str(v)) for k, v in params.items()))
-        cached = self._listing_cache.get(key)
-        if cached is not None:
-            return cached
-        data = await self._request("GET", path, params=params)
-        self._listing_cache.put(key, data)
-        remember_listings(self.seen, data.get("items") or [], None, category)
-        return data
+        return await self._listing(key, path, params,
+                                   lambda data: remember_listings(self.seen, data.get("items") or [], None, category))
 
     # ------------------------------------------------------------------ Fragment: Stars / Premium (free plan)
     async def stars_price(self, quantity: int) -> dict:

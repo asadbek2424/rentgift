@@ -1551,3 +1551,29 @@ def test_root_owner_sale_shows_usual_price():
         assert "100 000 so'm" in ctx.bot.sent[-1]
 
     asyncio.run(scenario())
+
+
+def test_listing_served_stale_while_refreshing():
+    """An expired listing page is returned at once (no wait for Marketapp's queue) and refreshed in the background."""
+    import asyncio as _a
+    import httpx
+    from app.marketapp import MarketappClient
+
+    calls = {"n": 0}
+
+    def handler(request):
+        calls["n"] += 1
+        return httpx.Response(200, json={"items": [], "cursor": None, "n": calls["n"]})
+
+    async def run():
+        client = MarketappClient("token", transport=httpx.MockTransport(handler), rps=100)
+        first = await client.rent_gifts()
+        assert first["n"] == 1 and (await client.rent_gifts())["n"] == 1          # fresh cache
+        for key, (_, value) in list(client._listing_cache.items.items()):        # 45 s later
+            client._listing_cache.items[key] = (0.0 + __import__("time").monotonic() - 1, value)
+        assert (await client.rent_gifts())["n"] == 1                              # stale copy, no waiting
+        for _ in range(20):
+            await _a.sleep(0.01)
+        assert calls["n"] == 2 and (await client.rent_gifts())["n"] == 2         # refreshed in the background
+        await client.close()
+    _a.run(run())

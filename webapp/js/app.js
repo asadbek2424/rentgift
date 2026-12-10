@@ -511,7 +511,11 @@ async function loadGifts(reset) {
   if (reset) { state.gifts = []; state.cursor = null; state.giftsLoaded = false; }
   state.giftsError = false;
   try {
-    const page = await api.gifts({ ...filterParams(), cursor: reset ? null : state.cursor });
+    // the first page may already be on its way (asked at start-up together with the profile)
+    const pf = reset ? state.giftsPrefetch : null;
+    state.giftsPrefetch = null;
+    let page = pf && pf.key === JSON.stringify(filterParams()) ? await pf.page : null;
+    if (!page) page = await api.gifts({ ...filterParams(), cursor: reset ? null : state.cursor });
     state.gifts = reset ? page.items : state.gifts.concat(page.items);
     state.cursor = page.cursor;
   } catch { state.giftsError = true; }
@@ -2026,6 +2030,10 @@ async function boot() {
   }
   const params = new URLSearchParams(location.search);
   const startParam = tg?.initDataUnsafe?.start_param || '';
+  // ask for the gift list at once, in parallel with the profile, when the app opens on the market
+  if (!params.get('tab') && !params.get('order') && !params.get('admin') && !startParam.startsWith('order_')) {
+    state.giftsPrefetch = { key: JSON.stringify(filterParams()), page: api.gifts({ ...filterParams(), cursor: null }).catch(() => null) };
+  }
   try {
     state.me = await api.me();
   } catch (e) {
