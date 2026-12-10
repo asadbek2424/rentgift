@@ -1467,6 +1467,9 @@ async function orderView(view, id) {
   if (['awaiting_payment', 'awaiting_link'].includes(o.status)) body += guideBtn(o.category || 'gift');
   view.innerHTML = head + `<div class="mt">${body}</div>`;
   bindOrder(view, o);
+  // the gift just reached the profile (auto display, server retry, Fragment, Android login in the browser…):
+  // the server offers the rating only within minutes of that and only once
+  if (o.status === 'active' && o.kind !== 'extend') setTimeout(askReview, 1500);
   // countdowns
   const tick = () => {
     view.querySelectorAll('[data-until]').forEach(el => { el.textContent = clock((new Date(el.dataset.until) - Date.now()) / 1000); });
@@ -2059,6 +2062,9 @@ async function boot() {
     const show = () => setTimeout(() => channelPromo(state.me.channel_promo), 450);
     if (!$('#splash') || window.__splashDone) show(); else window.addEventListener('splash:done', show, { once: true });
   }
+  // came back right after getting something (e.g. Android finished the login in the browser and the app closed):
+  // the server asks only about what was finished in the last minutes, once
+  setTimeout(askReview, 4000);
   const reviewRef = params.get('review') || (startParam.startsWith('review_') ? startParam.slice(7) : '');
   if (/^(order|purchase)_\d+$/.test(reviewRef)) setTimeout(() => openReviews(reviewRef), 600);
   const sharedGift = params.get('g') || (startParam.startsWith('g_') ? startParam.slice(2) : '');
