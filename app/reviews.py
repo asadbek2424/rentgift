@@ -5,12 +5,15 @@ Admins can hide a review in the panel; hidden ones leave the list and the averag
 
 from __future__ import annotations
 
-from sqlalchemy import func, select
+from datetime import timedelta
 
-from .db import Order, OrderStatus as S, Purchase, PurchaseStatus as P, Review, Session, User, aware
+from sqlalchemy import func, select, update
+
+from .db import Order, OrderStatus as S, Purchase, PurchaseStatus as P, Review, Session, User, aware, utcnow
 
 TEXT_MAX = 300
 DONE_ORDERS = (S.ACTIVE, S.EXPIRED)          # the gift reached the customer
+ASK_WITHIN = timedelta(days=3)               # the pop-up asks only about things finished lately
 
 
 class ReviewError(Exception):
@@ -42,10 +45,28 @@ async def can_review(user_id: int, limit: int = 6) -> list[dict]:
         buys = (await session.execute(
             select(Purchase).where(Purchase.user_id == user_id, Purchase.status == P.DONE)
             .order_by(Purchase.id.desc()).limit(20))).scalars().all()
-    items = [(aware(o.created_at), f"order_{o.id}", _order_item(o)) for o in orders] + \
-            [(aware(p.created_at), f"purchase_{p.id}", _purchase_item(p)) for p in buys]
+    items = [(aware(o.connected_at or o.updated_at or o.created_at), f"order_{o.id}", _order_item(o)) for o in orders] + \
+            [(aware(p.updated_at or p.created_at), f"purchase_{p.id}", _purchase_item(p)) for p in buys]
     items.sort(key=lambda x: x[0], reverse=True)
-    return [{"ref": ref, "item": item} for _, ref, item in items if ref not in done][:limit]
+    return [{"ref": ref, "item": item, "at": at} for at, ref, item in items if ref not in done][:limit]
+
+
+async def to_ask(user_id: int) -> dict | None:
+    """The newest thing finished in the last days that has no review and was not offered in the pop-up yet.
+    Marks it as asked, so the pop-up comes once per rental/purchase."""
+    async with Session() as session:
+        asked = set(((await session.execute(select(User.rv_asked).where(User.id == user_id))).scalar_one_or_none()
+                     or "").split(","))
+    since = utcnow() - ASK_WITHIN
+    for item in await can_review(user_id, limit=10):
+        if item["ref"] in asked or not item["at"] or item["at"] < since:
+            continue
+        kept = [r for r in asked if r][-30:] + [item["ref"]]
+        async with Session() as session:
+            await session.execute(update(User).where(User.id == user_id).values(rv_asked=",".join(kept)))
+            await session.commit()
+        return {"ref": item["ref"], "item": item["item"]}
+    return None
 
 
 async def add(user_id: int, ref: str, rating: int, text: str) -> dict:

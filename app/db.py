@@ -36,6 +36,7 @@ class User(Base):
     tg_busy_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     bot_blocked: Mapped[bool] = mapped_column(Boolean, default=False)   # user blocked the bot (broadcast skips)
     balance_uzs: Mapped[int] = mapped_column(BigInteger, default=0)      # prepaid so'm (top-ups, refunds, referral)
+    rv_asked: Mapped[str] = mapped_column(Text, default="")             # refs the review pop-up already asked about
     spent_uzs: Mapped[int] = mapped_column(BigInteger, default=0)        # paid rentals + purchases (top rating)
     referrer_id: Mapped[int | None] = mapped_column(BigInteger, nullable=True, index=True)
     ref_earned_uzs: Mapped[int] = mapped_column(BigInteger, default=0)

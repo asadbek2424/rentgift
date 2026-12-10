@@ -333,6 +333,7 @@ function tgGiftSheet(h, g) {
         const p = await api.tgGiftBuy(g.id, other ? to : '', anonymous, text.value.trim());
         h.haptic('medium'); close();
         h.toast(t(p.status === 'done' ? 'tgg.done' : 'tgg.waiting'));
+        h.askReviewSoon?.();
         await refreshMe(h); h.renderTopbar();
       } catch (err) {
         btn.disabled = false;
@@ -443,6 +444,7 @@ export async function starsView(view, h) {
     try {
       const done = await api.purchase(seg, r.username, qty);
       h.haptic('medium'); h.toast(t(done?.manual ? 'stars.manual_paid' : 'stars.sent'));
+      h.askReviewSoon?.();
       await refreshMe(h); h.renderTopbar();
       const box = $('#plist', view); box.hidden = false; box.innerHTML = await purchasesList(h, seg);
       buy.disabled = false;

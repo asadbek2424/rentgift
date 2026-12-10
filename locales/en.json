@@ -856,6 +856,9 @@
     "placeholder": "Your comment (optional)",
     "send": "Send",
     "thanks": "Thank you! Your review is added",
-    "rate_btn": "⭐ Rate us"
+    "rate_btn": "⭐ Rate us",
+    "pop_title": "Done! Did you like our service?",
+    "pop_sub": "Rate us with stars — it helps other customers",
+    "later": "Later"
   }
 }

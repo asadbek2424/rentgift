@@ -1494,3 +1494,6 @@ button, a, .tab, [role="button"], .gift-card { touch-action: manipulation; }
 .rv-rate button { font-size: 38px; line-height: 1; color: #3a4459; transition: transform .12s, color .12s; }
 .rv-rate button.on { color: #ffc43d; text-shadow: 0 0 12px rgba(255, 196, 61, .5); }
 .rv-rate button:active { transform: scale(.85); }
+.rv-pop { font-size: 46px; line-height: 1; text-align: center; margin: 4px 0 10px; animation: rv-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+.rv-form:has(.rv-pop) h3, .rv-form:has(.rv-pop) > p.muted { text-align: center; }
+@keyframes rv-pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }

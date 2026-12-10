@@ -856,6 +856,9 @@
     "placeholder": "Fikringiz (ixtiyoriy)",
     "send": "Yuborish",
     "thanks": "Rahmat! Sharhingiz qo'shildi",
-    "rate_btn": "⭐ Baholash"
+    "rate_btn": "⭐ Baholash",
+    "pop_title": "Tayyor! Xizmatimiz yoqdimi?",
+    "pop_sub": "Yulduzcha bilan baholang — bu boshqa mijozlarga yordam beradi",
+    "later": "Keyinroq"
   }
 }

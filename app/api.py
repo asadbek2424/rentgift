@@ -966,8 +966,15 @@ async def reviews_summary(user: CurrentUser = Depends(current_user)):
 async def reviews_list(offset: int = 0, user: CurrentUser = Depends(current_user)):
     data = {"items": await reviews.page(offset, 20)}
     if offset == 0:
-        data.update(summary=await reviews.summary(), can=await reviews.can_review(user.id))
+        can = [{"ref": c["ref"], "item": c["item"]} for c in await reviews.can_review(user.id)]
+        data.update(summary=await reviews.summary(), can=can)
     return data
+
+
+@router.get("/reviews/ask")
+async def reviews_ask(user: CurrentUser = Depends(current_user)):
+    """Something just finished → the Mini App pops up the star rating once for it."""
+    return {"ask": await reviews.to_ask(user.id)}
 
 
 @router.post("/reviews")

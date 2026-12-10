@@ -207,7 +207,7 @@ export function openView(name, extra = {}) {
   window.scrollTo({ top: 0 });
 }
 
-const helpers = () => ({ state, exactBox, render, renderTopbar, openSheet, toast, errText, esc, giftImage, statusBadge, copy, haptic, loadLottie,
+const helpers = () => ({ askReviewSoon, state, exactBox, render, renderTopbar, openSheet, toast, errText, esc, giftImage, statusBadge, copy, haptic, loadLottie,
   openView, switchTab, openTg, openLink });
 
 export function openOrder(id) {
@@ -334,15 +334,31 @@ export async function openReviews(writeRef = '') {
   });
 }
 
-function reviewForm(can, ref = '') {
+// Something was just delivered (gift shown on the profile, Stars/Premium/gift sent): pop up the star rating once.
+// The server remembers what it already asked about, so the window never repeats for the same rental/purchase.
+let rvAsking = false;
+export async function askReview() {
+  if (rvAsking || document.hidden || $('#sheet-root')?.children.length) return;
+  rvAsking = true;
+  try {
+    const { ask } = await api.reviewAsk();
+    if (ask && !$('#sheet-root')?.children.length) reviewForm([ask], ask.ref, true);
+  } catch { /* not important */ } finally { rvAsking = false; }
+}
+// a purchase finishes in the background: look again a few times
+export function askReviewSoon() { [8, 25, 60, 120].forEach(s => setTimeout(askReview, s * 1000)); }
+
+function reviewForm(can, ref = '', popup = false) {
   let chosen = ref || can[0]?.ref, rating = 5;
-  openSheet(`<div class="rv-form"><h3>${esc(t('rv.form_title'))}</h3>
+  openSheet(`<div class="rv-form">${popup ? `<div class="rv-pop">🎉</div><h3>${esc(t('rv.pop_title'))}</h3><p class="muted" style="margin:0 0 2px">${esc(t('rv.pop_sub'))}</p>` : `<h3>${esc(t('rv.form_title'))}</h3>`}
       ${can.length > 1 ? `<p class="muted">${esc(t('rv.which'))}</p><div class="chips rv-pick">${can.map(c =>
         `<button class="chip ${c.ref === chosen ? 'active' : ''}" data-ref="${esc(c.ref)}">${esc(c.item)}</button>`).join('')}</div>`
         : `<p class="muted">${esc(can[0]?.item || '')}</p>`}
       <div class="rv-rate">${[1, 2, 3, 4, 5].map(i => `<button data-r="${i}" class="on">★</button>`).join('')}</div>
       <textarea class="input" id="rv-text" rows="3" maxlength="300" placeholder="${esc(t('rv.placeholder'))}"></textarea>
-      <button class="btn mt" id="rv-send">${esc(t('rv.send'))}</button></div>`, (sheet, close) => {
+      <button class="btn mt" id="rv-send">${esc(t('rv.send'))}</button>
+      ${popup ? `<button class="btn secondary mt" id="rv-later">${esc(t('rv.later'))}</button>` : ''}</div>`, (sheet, close) => {
+    $('#rv-later', sheet)?.addEventListener('click', close);
     sheet.querySelectorAll('.rv-pick .chip').forEach(b => b.onclick = () => {
       chosen = b.dataset.ref; haptic();
       sheet.querySelectorAll('.rv-pick .chip').forEach(x => x.classList.toggle('active', x === b));
@@ -357,7 +373,7 @@ function reviewForm(can, ref = '') {
         await api.addReview(chosen, rating, $('#rv-text', sheet).value.trim());
         haptic('medium'); toast(t('rv.thanks')); close();
         await loadReviewSummary(true);
-        openReviews();
+        if (!popup) openReviews();
       } catch (err) { toast(errText(err), true); e.target.disabled = false; }
     };
   });
@@ -1280,6 +1296,7 @@ function bindTg(view, o) {
     try { state.me = await api.me(); } catch { /* keep old profile */ }
     toast(t('tgc.displayed', { account: state.me?.user?.tg_display_name || 'Telegram' }));
     render();
+    setTimeout(askReview, 1500);
   };
   const msgFor = status => t(status === 'consumed' ? 'tgc.consumed' : status === 'refresh' ? 'tgc.refresh' : 'tgc.waiting');
   // Android Telegram does not open the login link from inside a Mini App: the bot sends it to the chat as a
@@ -2024,6 +2041,8 @@ async function boot() {
   }
   const reviewRef = params.get('review') || (startParam.startsWith('review_') ? startParam.slice(7) : '');
   if (/^(order|purchase)_\d+$/.test(reviewRef)) setTimeout(() => openReviews(reviewRef), 600);
+  else setTimeout(askReview, 2500);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(askReview, 800); });
   const sharedGift = params.get('g') || (startParam.startsWith('g_') ? startParam.slice(2) : '');
   if (sharedGift) api.gift(sharedGift).then(giftSheet).catch(e => toast(errText(e), true));
 }

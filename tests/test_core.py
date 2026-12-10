@@ -800,6 +800,8 @@ def test_reviews_only_for_own_finished_things():
             await session.execute(_update(Order).where(Order.id == order.id).values(status=S.ACTIVE))
             await session.commit()
         assert [c["ref"] for c in await reviews.can_review(641)] == [ref]
+        assert (await reviews.to_ask(641))["ref"] == ref                  # the pop-up asks once…
+        assert await reviews.to_ask(641) is None                          # …and never again for the same order
         with pytest.raises(reviews.ReviewError):                         # someone else's order
             await reviews.add(642, ref, 5, "fake")
         before = (await reviews.summary())["count"]
