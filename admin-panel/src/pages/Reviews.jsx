@@ -8,7 +8,7 @@ const Stars = ({ n }) => (
   <span className="inline-flex gap-0.5">{[1, 2, 3, 4, 5].map((i) => (
     <Star key={i} size={15} className={i <= n ? 'fill-amber-400 text-amber-400' : 'text-slate-300'} />))}</span>
 );
-const STICKERS = ['❤️', '🙏', '🎁', '🔥', '😊'];   // one tap adds it to the reply
+const STICKERS = ['🎉', '💎', '⭐', '👍', '❤️', '🎁', '🔥', '🙏', '😊'];   // one tap adds it to the reply
 const when = (iso) => (iso ? new Date(iso).toLocaleString('ru-RU', { dateStyle: 'short', timeStyle: 'short' }) : '');
 
 export default function Reviews() {
