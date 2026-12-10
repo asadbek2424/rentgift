@@ -19,6 +19,7 @@ from sqlalchemy.orm import selectinload
 from . import admin_auth
 from . import orders as svc
 from . import purchases as shop
+from . import reviews
 from . import wallet
 from .config import is_root_owner
 from .context import get_context
@@ -947,6 +948,34 @@ async def create_purchase(body: PurchaseBody, user: CurrentUser = Depends(curren
 @router.get("/purchases")
 async def my_purchases(user: CurrentUser = Depends(current_user)):
     return {"items": [shop.purchase_view(p) for p in await shop.list_purchases(user.id, limit=30)]}
+
+
+# ---------------------------------------------------------------------------- reviews
+class ReviewBody(BaseModel):
+    ref: str = Field(max_length=24)
+    rating: int = Field(ge=1, le=5)
+    text: str = Field(default="", max_length=600)
+
+
+@router.get("/reviews/summary")
+async def reviews_summary(user: CurrentUser = Depends(current_user)):
+    return await reviews.summary()
+
+
+@router.get("/reviews")
+async def reviews_list(offset: int = 0, user: CurrentUser = Depends(current_user)):
+    data = {"items": await reviews.page(offset, 20)}
+    if offset == 0:
+        data.update(summary=await reviews.summary(), can=await reviews.can_review(user.id))
+    return data
+
+
+@router.post("/reviews")
+async def reviews_add(body: ReviewBody, user: CurrentUser = Depends(current_user)):
+    try:
+        return await reviews.add(user.id, body.ref, body.rating, body.text)
+    except reviews.ReviewError as exc:
+        raise HTTPException(exc.status, detail={"code": exc.code}) from None
 
 
 # ---------------------------------------------------------------------------- referral / rating

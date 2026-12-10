@@ -775,6 +775,46 @@ def test_tg_busy_pause_and_server_retry():
     _a.run(run())
 
 
+def test_reviews_only_for_own_finished_things():
+    import asyncio as _a
+    from sqlalchemy import update as _update
+    from app import orders as svc, reviews
+    from app.config import get_settings
+    from app.context import AppContext, NullNotifier
+    from app.db import Order, OrderStatus as S, Session, init_db
+    from app.marketapp import DemoMarketapp
+    from app.pricing import RateProvider
+
+    async def run():
+        await init_db()
+        market = DemoMarketapp()
+        ctx = AppContext(settings=get_settings(), market=market, rates=RateProvider(), notifier=NullNotifier())
+        await svc.upsert_user(641, "Reviewer")
+        await svc.upsert_user(642, "Other")
+        order = await svc.create_order(ctx, 641, market.items[11]["nft_address"], 3)
+        ref = f"order_{order.id}"
+        assert await reviews.can_review(641) == []                       # not paid / not delivered yet
+        with pytest.raises(reviews.ReviewError):
+            await reviews.add(641, ref, 5, "early")
+        async with Session() as session:
+            await session.execute(_update(Order).where(Order.id == order.id).values(status=S.ACTIVE))
+            await session.commit()
+        assert [c["ref"] for c in await reviews.can_review(641)] == [ref]
+        with pytest.raises(reviews.ReviewError):                         # someone else's order
+            await reviews.add(642, ref, 5, "fake")
+        before = (await reviews.summary())["count"]
+        r = await reviews.add(641, ref, 4, "  Zo'r   xizmat ")
+        assert r["text"] == "Zo'r xizmat" and r["name"] == "Reviewer" and r["rating"] == 4
+        with pytest.raises(reviews.ReviewError):                         # only once
+            await reviews.add(641, ref, 5, "again")
+        s = await reviews.summary()
+        assert s["count"] == before + 1 and s["latest"]["text"] == "Zo'r xizmat"
+        await reviews.set_hidden(r["id"], True)
+        assert (await reviews.summary())["count"] == before
+        assert all(x["id"] != r["id"] for x in await reviews.page())
+    _a.run(run())
+
+
 def test_monitor_low_balance_and_marketapp_alerts():
     from types import SimpleNamespace
     from app import monitor

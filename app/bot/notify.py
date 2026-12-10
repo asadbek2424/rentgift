@@ -54,14 +54,18 @@ class BotNotifier:
         except TelegramAPIError as exc:
             log.warning("Cannot message %s: %s", chat_id, exc)
 
-    async def user_text(self, user_id: int, key: str, tab: str | None = None, **params) -> None:
-        """Balance / Stars / referral messages (not tied to an order)."""
+    async def user_text(self, user_id: int, key: str, tab: str | None = None, review: str | None = None,
+                        **params) -> None:
+        """Balance / Stars / referral messages (not tied to an order). ``review`` adds a «⭐ Baholash» button."""
         lang = await user_lang(user_id)
         values = {k: fmt_sum(v) if k in ("amount", "balance") and isinstance(v, int) else v for k, v in params.items()}
         button = webapp_button(t(lang, "notify.open_app"), tab=tab) if tab else None
+        rows = [[button]] if button else []
+        if review:
+            rows.append([webapp_button(t(lang, "rv.rate_btn"), review=review)])
         text = t(lang, f"wallet.{key}", **values)
         await add_notice(user_id, text, tab=tab or "")
-        await self._send(user_id, text, markup([button]) if button else None)
+        await self._send(user_id, text, markup(*rows) if rows else None)
 
     async def admin_topup(self, topup, key: str, **params) -> None:
         async with Session() as session:
@@ -171,6 +175,8 @@ class BotNotifier:
                 rows.insert(1, [InlineKeyboardButton(text=t(lang, "notify.tg_browser_btn"), url=str(params["browser_link"]))])
         if key == "expiring":
             rows.insert(0, [webapp_button(t(lang, "ext.btn"), order=order.id, extend=1)])
+        if key == "displayed" and (order.kind or "rent") == "rent":
+            rows.append([webapp_button(t(lang, "rv.rate_btn"), review=f"order_{order.id}")])
         keyboard = markup(*rows)
         await add_notice(order.user_id, text, order_id=target)
         try:

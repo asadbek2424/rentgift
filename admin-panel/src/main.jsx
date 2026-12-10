@@ -16,6 +16,7 @@ import BotSettings from './pages/BotSettings.jsx';
 import Channels from './pages/Channels.jsx';
 import ConnectIssues from './pages/ConnectIssues.jsx';
 import Promos from './pages/Promos.jsx';
+import Reviews from './pages/Reviews.jsx';
 import Analytics from './pages/Analytics.jsx';
 import Staff from './pages/Staff.jsx';
 import Designs from './pages/Designs.jsx';
@@ -40,6 +41,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="channels" element={<Channels />} />
           <Route path="connect-issues" element={<ConnectIssues />} />
           <Route path="promos" element={<Promos />} />
+          <Route path="reviews" element={<Reviews />} />
           <Route path="analytics" element={<Analytics />} />
           <Route path="staff" element={<Staff />} />
           <Route path="designs" element={<Designs />} />

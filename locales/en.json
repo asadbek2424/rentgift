@@ -278,7 +278,9 @@
     "bad_link": "Invalid link.",
     "wallet_low": "There's a funds problem on our side right now. Please contact the admin — they will complete your order manually.",
     "gift_taken_now": "Someone else just took this gift. Nothing was charged — please pick another one.",
-    "username_manual": "This username couldn't be set automatically — use the Fragment way (guide on the order page)."
+    "username_manual": "This username couldn't be set automatically — use the Fragment way (guide on the order page).",
+    "review_not_allowed": "You can't review this purchase (or you already did)",
+    "review_rating": "Pick 1 to 5 stars"
   },
   "bot": {
     "welcome": "Hello, {name}! 👋\n\n<b>{app}</b> — rent Telegram gifts and pay in UZS. The gift is connected straight to your Telegram profile through Fragment.\n\nTap the button below to start.",
@@ -842,5 +844,18 @@
     "anon": "Anonymous",
     "named": "With my name",
     "comment_ph": "💬 Comment (optional) — e.g. Happy birthday!"
+  },
+  "rv": {
+    "count": "{n} reviews",
+    "first": "Be the first to leave a review",
+    "title": "Customer reviews",
+    "write": "Leave a review",
+    "empty": "No reviews yet",
+    "form_title": "Rate our service",
+    "which": "Which purchase?",
+    "placeholder": "Your comment (optional)",
+    "send": "Send",
+    "thanks": "Thank you! Your review is added",
+    "rate_btn": "⭐ Rate us"
   }
 }

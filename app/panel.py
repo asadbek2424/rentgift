@@ -803,3 +803,30 @@ async def staff_remove(user_id: int, admin: CurrentUser = Depends(owner_user)):
         raise HTTPException(400, detail={"code": "staff", "error": str(exc)}) from None
     log.info("Staff %s removed by %s", user_id, admin.id)
     return {"ok": True, "items": await staff.describe()}
+
+
+# ---------------------------------------------------------------------------- reviews
+class ReviewHideBody(BaseModel):
+    hidden: bool
+
+
+@router.get("/reviews")
+async def panel_reviews(page: int = 1, admin: CurrentUser = Depends(admin_user)):
+    from . import reviews
+    return {"summary": await reviews.summary(), "items": await reviews.page((max(page, 1) - 1) * 50, 50, admin=True)}
+
+
+@router.post("/reviews/{review_id}/hide")
+async def panel_review_hide(review_id: int, body: ReviewHideBody, admin: CurrentUser = Depends(admin_user)):
+    from . import reviews
+    try:
+        return await reviews.set_hidden(review_id, body.hidden)
+    except reviews.ReviewError:
+        raise HTTPException(404, "not found") from None
+
+
+@router.delete("/reviews/{review_id}")
+async def panel_review_delete(review_id: int, admin: CurrentUser = Depends(admin_user)):
+    from . import reviews
+    await reviews.delete(review_id)
+    return {"ok": True}

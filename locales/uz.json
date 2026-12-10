@@ -278,7 +278,9 @@
     "bad_link": "Havola noto'g'ri.",
     "wallet_low": "Hozirda mablag' bo'yicha xatolik. Iltimos, adminga murojaat qiling — u buyurtmangizni qo'lda bajaradi.",
     "gift_taken_now": "Bu giftni hozirgina boshqa mijoz olib qo'ydi. Pulingiz yechilmadi — boshqa giftni tanlang.",
-    "username_manual": "Bu username'ni avtomatik qo'yib bo'lmadi — Fragment usulidan foydalaning (ko'rsatma buyurtma sahifasida)."
+    "username_manual": "Bu username'ni avtomatik qo'yib bo'lmadi — Fragment usulidan foydalaning (ko'rsatma buyurtma sahifasida).",
+    "review_not_allowed": "Bu xarid uchun sharh qoldirib bo'lmaydi (yoki allaqachon qoldirilgan)",
+    "review_rating": "1 dan 5 gacha yulduz tanlang"
   },
   "bot": {
     "welcome": "Assalomu alaykum, {name}! 👋\n\n<b>{app}</b> — Telegram giftlarini so'mda ijaraga oling. Gift Fragment orqali to'g'ridan-to'g'ri sizning Telegram profilingizga ulanadi.\n\nBoshlash uchun pastdagi tugmani bosing.",
@@ -842,5 +844,18 @@
     "anon": "Anonim",
     "named": "Ismim bilan",
     "comment_ph": "💬 Izoh (ixtiyoriy) — masalan: Tug'ilgan kuning bilan!"
+  },
+  "rv": {
+    "count": "{n} ta sharh",
+    "first": "Birinchi bo'lib fikringizni yozing",
+    "title": "Mijozlar fikri",
+    "write": "Sharh qoldirish",
+    "empty": "Hali sharh yo'q",
+    "form_title": "Xizmatimizni baholang",
+    "which": "Qaysi xarid uchun?",
+    "placeholder": "Fikringiz (ixtiyoriy)",
+    "send": "Yuborish",
+    "thanks": "Rahmat! Sharhingiz qo'shildi",
+    "rate_btn": "⭐ Baholash"
   }
 }

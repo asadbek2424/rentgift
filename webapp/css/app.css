@@ -1454,3 +1454,43 @@ button, a, .tab, [role="button"], .gift-card { touch-action: manipulation; }
 
 /* «Telegram gave no login link» note under the connect button */
 .tg-busy { color: #ffc66b; }
+
+/* =====================================================================
+   Reviews: card on the market page (in place of the promo banner) + sheet
+   ===================================================================== */
+.rv-card { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 14px 12px 16px; margin: 2px 0 14px; border-radius: 20px; text-align: left;
+  background: radial-gradient(120% 160% at 0% 50%, rgba(255, 196, 61, .12), transparent 50%), linear-gradient(135deg, #12203d 0%, #0d1428 60%, #0b1122 100%);
+  border: 1.5px solid rgba(64, 150, 255, .45);
+  box-shadow: 0 0 0 1px rgba(64, 150, 255, .12), 0 0 22px -8px rgba(43, 140, 255, .6), inset 0 1px 0 rgba(255, 255, 255, .06); }
+.rv-card:active { transform: scale(.985); }
+.rv-score { display: flex; align-items: center; gap: 6px; flex: none; }
+.rv-score svg { width: 24px; height: 24px; color: #ffc43d; fill: #ffc43d; filter: drop-shadow(0 0 6px rgba(255, 196, 61, .55)); }
+.rv-score b { font-size: 26px; font-weight: 800; letter-spacing: -.02em; color: #fff; }
+.rv-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.rv-txt b { font-size: 15px; font-weight: 700; color: #fff; }
+.rv-txt small { font-size: 13px; color: #9aa8c2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rv-card > svg { width: 18px; height: 18px; flex: none; color: #8796b3; }
+
+.rv-sheet, .rv-form { padding-top: 6px; }
+.rv-top { display: flex; align-items: center; gap: 16px; }
+.rv-big { flex: none; width: 92px; height: 88px; border-radius: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  background: linear-gradient(160deg, #173365, #0f1c3b); border: 1.5px solid rgba(64, 150, 255, .5); box-shadow: 0 0 22px -8px rgba(43, 140, 255, .7); }
+.rv-big b { font-size: 32px; line-height: 1; font-weight: 800; color: #fff; }
+.rv-top h3 { margin: 0 0 4px; font-size: 20px; }
+.rv-stars { display: inline-flex; gap: 2px; font-style: normal; flex: none; }
+.rv-stars i { font-style: normal; font-size: 15px; color: #3a4459; }
+.rv-stars i.on { color: #ffc43d; }
+.rv-stars.gold i { font-size: 13px; }
+.rv-list { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.rv-item { padding: 14px 16px; border-radius: 18px; background: linear-gradient(160deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .02));
+  border: 1px solid rgba(120, 160, 230, .16); }
+.rv-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.rv-head b { font-size: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rv-item p { margin: 8px 0 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
+.rv-item small { display: block; margin-top: 8px; font-size: 12.5px; color: #8796b3; }
+.rv-form h3 { margin: 0 0 6px; font-size: 20px; }
+.rv-pick { flex-wrap: wrap; margin: 8px 0 4px; }
+.rv-rate { display: flex; justify-content: center; gap: 8px; margin: 16px 0 14px; }
+.rv-rate button { font-size: 38px; line-height: 1; color: #3a4459; transition: transform .12s, color .12s; }
+.rv-rate button.on { color: #ffc43d; text-shadow: 0 0 12px rgba(255, 196, 61, .5); }
+.rv-rate button:active { transform: scale(.85); }

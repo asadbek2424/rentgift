@@ -283,6 +283,21 @@ class Favorite(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
+class Review(Base):
+    """A customer's star rating + comment for one finished rental or purchase (shown on the market page)."""
+    __tablename__ = "reviews"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, index=True)
+    ref: Mapped[str] = mapped_column(String(24), unique=True)           # order_12 | purchase_34
+    item: Mapped[str] = mapped_column(String(128), default="")          # what was bought, e.g. «50 ⭐»
+    name: Mapped[str] = mapped_column(String(64), default="")           # first name when written
+    rating: Mapped[int] = mapped_column(Integer)                        # 1..5
+    text: Mapped[str] = mapped_column(String(400), default="")
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+
+
 class FunnelEvent(Base):
     """Conversion funnel: one row per user, step and day (app opened, gift viewed). Orders give the later steps."""
     __tablename__ = "funnel_events"

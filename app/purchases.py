@@ -467,7 +467,8 @@ async def _tell_user(ctx: AppContext, p: Purchase, key: str) -> None:
         what = f"{p.quantity} ⭐" if p.kind == "stars" else f"Premium {p.quantity}"
         if p.kind == "tggift":
             what = f"{_gift_meta(p).get('emoji', '🎁')} gift ({p.quantity} ⭐)"
-        await notify(p.user_id, key, what=what, to=p.recipient, amount=await public_price(ctx, p), tab="stars")
+        extra = {"review": f"purchase_{p.id}"} if key == "purchase_done" else {}
+        await notify(p.user_id, key, what=what, to=p.recipient, amount=await public_price(ctx, p), tab="stars", **extra)
 
 
 async def _tell_admin(ctx: AppContext, p: Purchase, key: str, error: str = "") -> None:

@@ -82,7 +82,7 @@ html[data-season="spring"] .fpill.on, html[data-season="spring"] .fpill.active, 
 html[data-season="spring"] .link-btn { color: #7fe35e; }
 
 /* ---------- main banner: green frame ---------- */
-html[data-season="spring"] .banner.promo {
+html[data-season="spring"] .banner.promo, html[data-season="spring"] .rv-card {
   background: radial-gradient(120% 140% at 100% 50%, rgba(90, 210, 60, .2), transparent 55%), linear-gradient(135deg, #10301a 0%, #0b2213 60%, #091c10 100%);
   border-color: rgba(120, 230, 90, .55);
   box-shadow: 0 0 0 1px rgba(120, 230, 90, .14), 0 0 24px -8px rgba(90, 225, 60, .6), inset 0 1px 0 rgba(255, 255, 255, .06);

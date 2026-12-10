@@ -87,7 +87,7 @@ html[data-season="summer"] .link-btn { color: #ffd23f; }
 html[data-season="summer"] .cat-text button.active::after { background: #4ad85a !important; box-shadow: 0 0 8px rgba(80, 230, 100, .7); }
 
 /* ---------- main banner ---------- */
-html[data-season="summer"] .banner.promo {
+html[data-season="summer"] .banner.promo, html[data-season="summer"] .rv-card {
   background: radial-gradient(120% 140% at 100% 50%, rgba(40, 180, 230, .22), transparent 55%), linear-gradient(135deg, #0c2e3d 0%, #08202c 60%, #061a24 100%);
   border-color: rgba(90, 225, 160, .55);
   box-shadow: 0 0 0 1px rgba(90, 225, 160, .14), 0 0 24px -8px rgba(70, 225, 120, .6), inset 0 1px 0 rgba(255, 255, 255, .06);

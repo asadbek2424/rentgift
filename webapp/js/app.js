@@ -264,34 +264,6 @@ export async function render() {
 }
 
 // ------------------------------------------------------------------ catalog
-// Promo banner: dark glass card with a glowing blue edge, CTA pill and 3D-ish bank cards on a light ring.
-const BANNER_ART = `<svg viewBox="0 0 170 120" aria-hidden="true">
-  <defs>
-    <linearGradient id="bc1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb4ff"/><stop offset=".55" stop-color="#2a7cf0"/><stop offset="1" stop-color="#1650c8"/></linearGradient>
-    <linearGradient id="bc2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f8ff5" stop-opacity=".95"/><stop offset="1" stop-color="#1b46a8" stop-opacity=".9"/></linearGradient>
-    <linearGradient id="bchip" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe59a"/><stop offset="1" stop-color="#e5a52a"/></linearGradient>
-    <radialGradient id="bring" cx=".5" cy=".5" r=".5"><stop offset=".6" stop-color="#3da0ff" stop-opacity="0"/><stop offset=".86" stop-color="#5cc3ff" stop-opacity=".9"/><stop offset="1" stop-color="#5cc3ff" stop-opacity="0"/></radialGradient>
-    <filter id="bglow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3"/></filter>
-  </defs>
-  <ellipse cx="88" cy="96" rx="72" ry="16" fill="url(#bring)" filter="url(#bglow)"/>
-  <ellipse cx="88" cy="96" rx="66" ry="13" fill="none" stroke="#7fd2ff" stroke-opacity=".75" stroke-width="1.4"/>
-  <g transform="rotate(-12 100 52)">
-    <rect x="58" y="18" width="92" height="58" rx="9" fill="url(#bc2)" stroke="#9fd3ff" stroke-opacity=".45"/>
-    <rect x="58" y="30" width="92" height="9" fill="#0d2a66" opacity=".55"/>
-  </g>
-  <g transform="rotate(-8 80 66)">
-    <rect x="34" y="38" width="96" height="60" rx="9" fill="url(#bc1)" stroke="#bfe3ff" stroke-opacity=".6"/>
-    <path d="M34 47 Q82 30 130 52" stroke="#fff" stroke-opacity=".18" stroke-width="10" fill="none"/>
-    <rect x="45" y="55" width="17" height="13" rx="3" fill="url(#bchip)"/>
-    <path d="M49 55v13M58 55v13M45 61.5h17" stroke="#b8801a" stroke-width=".8" opacity=".7"/>
-    <path d="M103 56a6 6 0 0 1 0 9M108 53a10 10 0 0 1 0 15M113 50a14 14 0 0 1 0 21" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" opacity=".9"/>
-    <rect x="45" y="80" width="34" height="4" rx="2" fill="#fff" opacity=".55"/>
-  </g>
-  <circle cx="132" cy="86" r="13" fill="#2b8cff" stroke="#bfe3ff" stroke-width="2"/>
-  <circle cx="132" cy="86" r="17" fill="#2b8cff" opacity=".25" filter="url(#bglow)"/>
-  <path d="m126 86 4 4 8-8" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`;
-
 const SEASON = document.documentElement.dataset.season || '';
 // seasonal pictures (css/winter.css, css/spring.css)
 const SEASON_ART = {
@@ -299,12 +271,98 @@ const SEASON_ART = {
   spring: { brand: '/static/img/spring/logo-text.webp', icon: '/static/img/spring/app-icon.webp', logo: '/static/img/spring/logo-full.webp' },
   summer: { brand: '/static/img/summer/logo-sky.webp', icon: '/static/img/summer/app-icon.webp', logo: '/static/img/summer/logo-full.webp' },
 }[SEASON] || null;
+// Reviews card in place of the old promo banner: average, count and the latest comment; opens the reviews sheet.
 function banner() {
-  const main = `<button class="banner promo" id="banner">
-    <div class="promo-txt"><b>${esc(t('banner.title'))}</b><span class="promo-cta">${esc(t('banner.subtitle'))} ${icons.chevronRight}</span></div>
-    <div class="promo-art">${BANNER_ART}</div></button>`;
-  return main;
+  const r = state.rvSummary;
+  if (!r) loadReviewSummary();
+  const latest = r?.latest ? `«${r.latest.text}» — ${r.latest.name}` : t('rv.first');
+  return `<button class="rv-card" id="banner">
+    <span class="rv-score">${icons.star}<b>${r && r.count ? r.avg.toFixed(1) : '5.0'}</b></span>
+    <span class="rv-txt"><b>${esc(t('rv.count', { n: rvNum(r?.count || 0) }))}</b><small>${esc(latest)}</small></span>
+    ${icons.chevronRight}</button>`;
 }
+let rvLoading = null;
+const rvNum = n => Number(n || 0).toLocaleString('ru-RU').replace(/,/g, ' ');
+function loadReviewSummary(force = false) {
+  if (rvLoading && !force) return rvLoading;
+  rvLoading = api.reviewsSummary().then(r => {
+    const had = JSON.stringify(state.rvSummary || null);
+    state.rvSummary = r;
+    const el = $('#banner');
+    if (el && had !== JSON.stringify(r)) el.outerHTML = banner(), $('#banner').onclick = () => openReviews();
+  }).catch(() => {});
+  return rvLoading;
+}
+const starsRow = (n, cls = '') => `<span class="rv-stars ${cls}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('')}</span>`;
+function reviewDate(iso) {
+  const d = new Date(iso);
+  const p = v => String(v).padStart(2, '0');
+  return `${p(d.getDate())}.${p(d.getMonth() + 1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+const reviewCard = r => `<div class="rv-item"><div class="rv-head"><b>${esc(r.name)}</b>${starsRow(r.rating)}</div>
+  ${r.text ? `<p>${esc(r.text)}</p>` : ''}<small>${esc(r.item ? `${r.item} · ` : '')}${esc(reviewDate(r.created_at))}</small></div>`;
+
+// Bottom sheet with every review; «Sharh qoldirish» for customers who have a finished, unreviewed rental/purchase.
+export async function openReviews(writeRef = '') {
+  haptic();
+  openSheet(`<div class="rv-sheet"><div class="skeleton" style="height:96px"></div><div class="skeleton mt" style="height:110px"></div></div>`, async (sheet, close) => {
+    const box = $('.rv-sheet', sheet);
+    let data;
+    try { data = await api.reviews(0); } catch (e) { box.innerHTML = `<div class="empty">${esc(errText(e))}</div>`; return; }
+    state.rvSummary = data.summary;
+    let offset = data.items.length;
+    const s = data.summary;
+    box.innerHTML = `<div class="rv-top"><div class="rv-big"><b>${s.count ? s.avg.toFixed(1) : '—'}</b>${starsRow(Math.round(s.avg), 'gold')}</div>
+        <div><h3>${esc(t('rv.title'))}</h3><span class="muted">${esc(t('rv.count', { n: rvNum(s.count) }))}</span></div></div>
+      ${data.can.length ? `<button class="btn mt" id="rv-write">✍️ ${esc(t('rv.write'))}</button>` : ''}
+      <div class="rv-list">${data.items.length ? data.items.map(reviewCard).join('') : `<div class="empty">${esc(t('rv.empty'))}</div>`}</div>
+      ${data.items.length >= 20 ? `<button class="btn secondary mt" id="rv-more">${esc(t('catalog.load_more'))}</button>` : ''}`;
+    $('#rv-write', box)?.addEventListener('click', () => { close(); reviewForm(data.can); });
+    $('#rv-more', box)?.addEventListener('click', async e => {
+      e.target.disabled = true;
+      try {
+        const more = await api.reviews(offset);
+        offset += more.items.length;
+        $('.rv-list', box).insertAdjacentHTML('beforeend', more.items.map(reviewCard).join(''));
+        if (more.items.length < 20) e.target.remove(); else e.target.disabled = false;
+      } catch (err) { toast(errText(err), true); e.target.disabled = false; }
+    });
+    if (writeRef) {
+      const pick = data.can.find(c => c.ref === writeRef);
+      if (pick) { close(); reviewForm(data.can, pick.ref); }
+    }
+  });
+}
+
+function reviewForm(can, ref = '') {
+  let chosen = ref || can[0]?.ref, rating = 5;
+  openSheet(`<div class="rv-form"><h3>${esc(t('rv.form_title'))}</h3>
+      ${can.length > 1 ? `<p class="muted">${esc(t('rv.which'))}</p><div class="chips rv-pick">${can.map(c =>
+        `<button class="chip ${c.ref === chosen ? 'active' : ''}" data-ref="${esc(c.ref)}">${esc(c.item)}</button>`).join('')}</div>`
+        : `<p class="muted">${esc(can[0]?.item || '')}</p>`}
+      <div class="rv-rate">${[1, 2, 3, 4, 5].map(i => `<button data-r="${i}" class="on">★</button>`).join('')}</div>
+      <textarea class="input" id="rv-text" rows="3" maxlength="300" placeholder="${esc(t('rv.placeholder'))}"></textarea>
+      <button class="btn mt" id="rv-send">${esc(t('rv.send'))}</button></div>`, (sheet, close) => {
+    sheet.querySelectorAll('.rv-pick .chip').forEach(b => b.onclick = () => {
+      chosen = b.dataset.ref; haptic();
+      sheet.querySelectorAll('.rv-pick .chip').forEach(x => x.classList.toggle('active', x === b));
+    });
+    sheet.querySelectorAll('.rv-rate button').forEach(b => b.onclick = () => {
+      rating = Number(b.dataset.r); haptic();
+      sheet.querySelectorAll('.rv-rate button').forEach(x => x.classList.toggle('on', Number(x.dataset.r) <= rating));
+    });
+    $('#rv-send', sheet).onclick = async e => {
+      e.target.disabled = true;
+      try {
+        await api.addReview(chosen, rating, $('#rv-text', sheet).value.trim());
+        haptic('medium'); toast(t('rv.thanks')); close();
+        await loadReviewSummary(true);
+        openReviews();
+      } catch (err) { toast(errText(err), true); e.target.disabled = false; }
+    };
+  });
+}
+
 if (SEASON_ART) {
   // empty lists show the season's gift-box icon
   art.giftBox = `<img class="art-img w-icon" src="${SEASON_ART.icon}" alt="" draggable="false">`;
@@ -384,7 +442,7 @@ async function otherCatalogView(view) {
       <button class="tool icon-only" id="open-sort" aria-label="${esc(t('catalog.sort_btn'))}">${icons.sort}</button></div>
       <p class="note" style="margin-top:-4px">${esc(t('catalog.other_hint'))}</p>` + body;
     bindCategoryTabs(view);
-    $('#banner', view).onclick = () => openView('guide');
+    $('#banner', view).onclick = () => openReviews();
     $('#open-sort', view).onclick = sortSheet;
     const q = $('#q', view);
     let timer;
@@ -512,7 +570,7 @@ async function catalogView(view) {
       + `<div class="sec-row"><b>${icons.gift.replace('<svg', '<svg width="20" height="20"')}${esc(t('catalog.all_gifts'))}</b>
         <button class="link-btn" id="to-cols">${esc(t('catalog.segment_collections'))} ›</button></div><div id="gift-body"></div>`;
     bindCategoryTabs(view);
-    $('#banner', view).onclick = () => openView('guide');
+    $('#banner', view).onclick = () => openReviews();
     $('#open-cols', view).onclick = collectionsSheet;
     $('#open-filters', view).onclick = () => filtersSheet();
     $('#open-sort', view).onclick = sortSheet;
@@ -546,7 +604,7 @@ async function collectionsView(view) {
   const head = () => banner() + categoryTabs() + `<div class="sec-row"><b>${icons.layers.replace('<svg', '<svg width="20" height="20"')}${esc(t('catalog.segment_collections'))}</b>
     <button class="link-btn" id="to-all">${esc(t('catalog.all_gifts'))} ›</button></div>`;
   const bind = () => {
-    $('#banner', view).onclick = () => openView('guide');
+    $('#banner', view).onclick = () => openReviews();
     $('#to-all', view).onclick = () => { state.segment = 'all'; haptic(); render(); };
     bindCategoryTabs(view);
   };
@@ -1964,6 +2022,8 @@ async function boot() {
     const show = () => setTimeout(() => channelPromo(state.me.channel_promo), 450);
     if (!$('#splash') || window.__splashDone) show(); else window.addEventListener('splash:done', show, { once: true });
   }
+  const reviewRef = params.get('review') || (startParam.startsWith('review_') ? startParam.slice(7) : '');
+  if (/^(order|purchase)_\d+$/.test(reviewRef)) setTimeout(() => openReviews(reviewRef), 600);
   const sharedGift = params.get('g') || (startParam.startsWith('g_') ? startParam.slice(2) : '');
   if (sharedGift) api.gift(sharedGift).then(giftSheet).catch(e => toast(errText(e), true));
 }

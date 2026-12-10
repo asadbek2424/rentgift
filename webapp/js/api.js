@@ -68,6 +68,9 @@ export const api = {
   recipient: (kind, username) => request('POST', '/api/recipient', { kind, username }),
   purchase: (kind, username, quantity) => request('POST', '/api/purchases', { kind, username, quantity }),
   purchases: () => request('GET', '/api/purchases'),
+  reviews: (offset = 0) => request('GET', `/api/reviews?offset=${offset}`),
+  reviewsSummary: () => request('GET', '/api/reviews/summary'),
+  addReview: (ref, rating, text) => request('POST', '/api/reviews', { ref, rating, text }),
   referral: () => request('GET', '/api/referral'),
   top: () => request('GET', '/api/top'),
   admin: {
