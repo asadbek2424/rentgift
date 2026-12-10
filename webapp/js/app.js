@@ -2044,7 +2044,9 @@ async function boot() {
   if (orderId && params.get('extend')) state.autoExtend = Number(orderId);
   if (state.tab === 'admin' && orderId) state.adminFocus = Number(orderId);
   if (state.tab === 'rentals' && params.get('tab') === 'rentals' && !orderId) state.invSeg = 'history';
-  await render();
+  // don't hold the intro until the gift list arrives from the market: the page shows its skeleton and fills in
+  // by itself, so the app opens as soon as the logo animation ends
+  render().catch(e => console.error(e));
   hideSplash();
   if (state.me.subscribe?.length) subscribeGate(state.me.subscribe);
   else if (state.me.channel_promo) {
