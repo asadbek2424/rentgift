@@ -256,7 +256,7 @@
     "display_limit": "Fragment limit: a gift can be shown at most 3 times an hour. In about 20 minutes we'll show it again ourselves and tell you in the bot.",
     "display_failed": "Telegram or Fragment refused the request. Connect Telegram again or use the Fragment link method.",
     "extend_unavailable": "This rental can't be extended right now.",
-    "extend_pending": "An extension order for this rental already exists.",
+    "extend_pending": "An extension payment for this rental is being checked — please wait for it.",
     "low_balance": "Not enough balance.",
     "topup_limits": "The amount is outside the allowed range.",
     "bad_username": "Invalid username (4–32 Latin letters, digits or _).",
@@ -521,7 +521,11 @@
     "new_end": "New end",
     "pay": "Go to payment",
     "of": "Extension of rental #{id}",
-    "done": "Rental extended ✅"
+    "done": "Rental extended ✅",
+    "afford": "Balance covers {n} days",
+    "afford_none": "Not enough for 1 day",
+    "low_more": "Your balance doesn't cover these days. Pick fewer days or pay by card.",
+    "low_card": "Not enough balance — you'll pay by card."
   },
   "bc": {
     "prompt": "📣 Send the message to broadcast: text, photo, video or file.\nCancel: /cancel",

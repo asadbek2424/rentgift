@@ -1534,14 +1534,21 @@ function bindOrder(view, o) {
 function extendSheet(o) {
   const html = `<h3>${esc(t('ext.title'))}</h3><p class="sub">${esc(o.nft_name)}</p>
     <div class="card" style="padding:14px" id="ext-body"><div class="skeleton" style="height:120px"></div></div>
-    <div class="mt" id="ext-bd"></div><p class="note center" id="ext-end" style="margin-top:6px"></p>
+    <div id="ext-bal"></div><div class="mt" id="ext-bd"></div><p class="note center" id="ext-end" style="margin-top:6px"></p>
     <button class="btn" id="ext-pay" disabled>${esc(t('ext.pay'))}</button>`;
   openSheet(html, async (sheet, close) => {
     let info;
     try { info = await api.extendQuote(o.id); } catch (e) { $('#ext-body', sheet).innerHTML = `<p class="note warn" style="margin:0">${esc(errText(e))}</p>`; return; }
     let days = 1, seq = 0;
     const quick = [1, 3, 7, 14, 30].filter(d => d <= info.max_days);
+    const afford = Number(info.afford_days || 0), bal = Number(info.balance_uzs || 0);
     const update = async () => {
+      // what the balance pays for: one tap picks that many days, a warning when the choice needs more money
+      $('#ext-bal', sheet).innerHTML = `<div class="ext-bal ${days > afford ? 'low' : ''}"><span>${esc(t('stars.your_balance'))}: <b>${money(bal)}</b></span>
+        ${afford ? `<button class="chip ${days === afford ? 'active' : ''}" id="ext-afford">${esc(t('ext.afford', { n: afford }))}</button>`
+          : `<small>${esc(t('ext.afford_none'))}</small>`}</div>
+        ${days > afford ? `<p class="note warn" style="margin:8px 0 0">${esc(t(afford ? 'ext.low_more' : 'ext.low_card'))}</p>` : ''}`;
+      $('#ext-afford', sheet)?.addEventListener('click', () => { days = afford; haptic(); update(); });
       $('#ext-body', sheet).innerHTML = `<div class="kv" style="padding-top:0"><span>${esc(t('gift.per_day'))}</span><b>${money(info.per_day_uzs)}</b></div>
         <div class="kv" style="border:0;padding-bottom:6px"><span>${esc(t('ext.days'))}</span><b class="muted" style="font-size:13px">${esc(t('ext.max', { n: info.max_days }))}</b></div>
         <div class="stepper"><button id="m" ${days <= 1 ? 'disabled' : ''}>−</button><div class="val"><b>${days}</b><span>${esc(t('gift.days'))}</span></div><button id="p" ${days >= info.max_days ? 'disabled' : ''}>+</button></div>

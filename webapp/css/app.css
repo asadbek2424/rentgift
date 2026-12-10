@@ -1497,3 +1497,8 @@ button, a, .tab, [role="button"], .gift-card { touch-action: manipulation; }
 .rv-pop { font-size: 46px; line-height: 1; text-align: center; margin: 4px 0 10px; animation: rv-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
 .rv-form:has(.rv-pop) h3, .rv-form:has(.rv-pop) > p.muted { text-align: center; }
 @keyframes rv-pop { from { transform: scale(.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.ext-bal { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; padding: 10px 12px;
+  border-radius: 14px; background: rgba(46, 204, 113, .08); border: 1px solid rgba(46, 204, 113, .3); font-size: 14px; }
+.ext-bal.low { background: rgba(255, 176, 32, .07); border-color: rgba(255, 176, 32, .3); }
+.ext-bal .chip { margin: 0; }
+.ext-bal small { color: var(--muted); font-size: 12.5px; }

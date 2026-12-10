@@ -400,6 +400,15 @@ async def extension_quote(ctx: AppContext, user_id: int, parent_id: int, days: i
     if is_root_owner(user_id):
         config = config.waived()
     result = {"max_days": max_days, "per_day_uzs": make_quote(ppd, 1, config).per_day_uzs}
+    if days is None:                         # how many days the customer's balance pays for (the sheet offers it)
+        async with Session() as session:
+            balance = int((await session.execute(select(User.balance_uzs).where(User.id == user_id))).scalar_one_or_none() or 0)
+        afford = 0
+        for d in range(1, max_days + 1):
+            if make_quote(ppd, d, config).amount_uzs > balance:
+                break
+            afford = d
+        result.update(balance_uzs=balance, afford_days=afford)
     if days is not None:
         if not 1 <= days <= max_days:
             raise ServiceError("days_out_of_range")
@@ -412,15 +421,17 @@ async def create_extension(ctx: AppContext, user_id: int, parent_id: int, days: 
     async with Session() as session:
         if not await get_setting(session, "card_number", ctx.settings.card_number):
             raise ServiceError("no_card", 503)
-        if await count_open_orders(session, user_id) >= ctx.settings.max_open_orders_per_user:
+        busy = (await session.execute(select(Order.id, Order.status).where(
+            Order.parent_id == parent_id, Order.status.in_(EXTENSION_OPEN)))).all()
+        if await count_open_orders(session, user_id) - len(busy) >= ctx.settings.max_open_orders_per_user:
             raise ServiceError("too_many_orders", 429)
-        busy = (await session.execute(select(Order.id).where(Order.parent_id == parent_id,
-                                                             Order.status.in_(EXTENSION_OPEN)))).first()
-        if busy:
-            raise ServiceError("extend_pending", 409)
+    if any(status != S.AWAITING_PAYMENT for _, status in busy):
+        raise ServiceError("extend_pending", 409)          # already paid / receipt sent: wait for it
     max_days, ppd, end = await _extension_terms(ctx, parent)
     if not 1 <= days <= max_days:
         raise ServiceError("days_out_of_range")
+    for old_id, _ in busy:                     # an unpaid extension is replaced by the new choice (e.g. fewer days)
+        await _transition(old_id, {S.AWAITING_PAYMENT}, S.CANCELLED, f"user:{user_id}", note="replaced by a new extension")
     try:
         config = (await pricing_config(ctx.rates)).for_category(parent.category)
     except RateUnavailable:

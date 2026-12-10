@@ -256,7 +256,7 @@
     "display_limit": "Fragment cheklovi: bitta giftni soatiga 3 martadan ko'p qo'yib bo'lmaydi. Taxminan 20 daqiqadan keyin biz uni o'zimiz qayta qo'yamiz va botda xabar beramiz.",
     "display_failed": "Telegram yoki Fragment so'rovni rad etdi. Telegramni qayta ulang yoki Fragment havolasi usulidan foydalaning.",
     "extend_unavailable": "Bu ijarani hozir uzaytirib bo'lmaydi.",
-    "extend_pending": "Bu ijara uchun uzaytirish buyurtmasi allaqachon bor.",
+    "extend_pending": "Bu ijara uchun uzaytirish to'lovi tekshirilmoqda — tasdiqlanishini kuting.",
     "low_balance": "Balans yetarli emas.",
     "topup_limits": "Summa ruxsat etilgan oraliqda emas.",
     "bad_username": "Username noto'g'ri (4–32 ta lotin harf, raqam yoki _).",
@@ -521,7 +521,11 @@
     "new_end": "Yangi tugash vaqti",
     "pay": "To'lovga o'tish",
     "of": "#{id} ijarasini uzaytirish",
-    "done": "Ijara uzaytirildi ✅"
+    "done": "Ijara uzaytirildi ✅",
+    "afford": "Balansga yetadi: {n} kun",
+    "afford_none": "1 kunga ham yetmaydi",
+    "low_more": "Balans bu kunlarga yetmaydi. Kunni kamaytiring yoki karta orqali to'lang.",
+    "low_card": "Balans yetmaydi — karta orqali to'laysiz."
   },
   "bc": {
     "prompt": "📣 Hammaga yuboriladigan xabarni yuboring: matn, rasm, video yoki fayl.\nBekor qilish: /cancel",

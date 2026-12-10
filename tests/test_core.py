@@ -251,12 +251,16 @@ async def _extension_and_events():
     # --- extension: quote, order, pay, sign, applied → parent end time moves
     quote = await svc.extension_quote(ctx, 21, order.id, 3)
     assert quote["max_days"] == 30 and quote["amount_uzs"] > 0
-    ext = await svc.create_extension(ctx, 21, order.id, 3)
+    info = await svc.extension_quote(ctx, 21, order.id)
+    assert info["afford_days"] == 0 and info["balance_uzs"] == 0          # nothing on the balance yet
+    first = await svc.create_extension(ctx, 21, order.id, 6)              # unpaid 6 days…
+    ext = await svc.create_extension(ctx, 21, order.id, 3)                # …replaced by a cheaper choice
+    assert (await svc.get_order(first.id)).status == "cancelled"
     assert ext.kind == "extend" and ext.parent_id == order.id
+    await svc.attach_receipt(ctx, 21, ext.id, file_id="r2")               # receipt sent: no more replacing
     with pytest.raises(svc.ServiceError) as busy:
         await svc.create_extension(ctx, 21, order.id, 1)
     assert busy.value.code == "extend_pending"
-    await svc.attach_receipt(ctx, 21, ext.id, file_id="r2")
     await svc.confirm_payment(ctx, ext.id, 1)
     prepared = await svc.prepare_tx(ctx, ext.id)
     assert prepared["kind"] == "rent"
