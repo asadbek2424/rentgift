@@ -1709,3 +1709,28 @@ def test_leaderboard_minimum_points_for_a_prize():
         closed = await lb.settle(ctx, start2 + timedelta(days=7, hours=1))
         assert closed["winners"] == [] and "lb_no_winners" in sent
     _a.run(run())
+
+
+def test_admin_credit_sends_the_topup_message():
+    import asyncio as _a
+    from app import context, orders as svc, wallet
+    from app.db import init_db
+
+    sent = []
+
+    class Rec:
+        async def user_text(self, uid, key, **kw):
+            sent.append((uid, key, kw["amount"], kw["balance"]))
+
+    async def run():
+        await init_db()
+        await svc.upsert_user(751, "Qirol")
+        old = context._ctx
+        context._ctx = type("Ctx", (), {"notifier": Rec()})()
+        try:
+            new = await wallet.admin_adjust(751, 5000, 1)
+            await wallet.admin_adjust(751, -1000, 1)               # taking money back sends nothing
+        finally:
+            context._ctx = old
+        assert sent == [(751, "topup_ok", 5000, new)]
+    _a.run(run())

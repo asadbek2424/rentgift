@@ -69,7 +69,17 @@ async def admin_adjust(user_id: int, delta: int, admin_id: int) -> int:
     async with Session() as session:
         if await session.get(User, user_id) is None:
             raise WalletError("user_not_found", 404)
-    return await _move(user_id, delta, "admin", None, f"admin:{admin_id}")
+    balance = await _move(user_id, delta, "admin", None, f"admin:{admin_id}")
+    if delta > 0:
+        # the customer gets the same «balance topped up» message as after a card top-up (panel and /balance alike)
+        try:
+            from .context import get_context
+            notify = getattr(get_context().notifier, "user_text", None)
+            if notify:
+                await notify(user_id, "topup_ok", amount=int(delta), balance=int(balance), tab="balance")
+        except Exception as exc:  # noqa: BLE001
+            log.warning("Balance notice to %s failed: %s", user_id, exc)
+    return balance
 
 
 # ---------------------------------------------------------------------------- spending, referral, rating
