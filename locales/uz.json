@@ -482,7 +482,7 @@
     "gone_refunded": "ℹ️ #{id}: «{name}» to'lovdan keyin band bo'lib qoldi — {amount} mijoz balansiga avtomatik qaytarildi. Hech narsa qilish shart emas.\n<code>{error}</code>",
     "lb_winners": "🏆 Haftalik reyting yakunlandi. G'oliblar:\n\n{lines}\n\nSovrinlarni admin paneldagi «Reyting» bo'limidan balansga tushiring.",
     "lb_no_winners": "🏁 Haftalik reyting yakunlandi, lekin hech kim sovrin uchun minimal {min} ballga yetmadi — bu hafta g'olib yo'q, sovrinlar sizda qoladi.",
-    "balance_added": "💰 Balans to'ldirildi: <b>+{amount} so'm</b>\n👤 {user}\nJoriy balans: {balance} so'm"
+    "balance_added": "💰 To'ldirish: {amount} balansga tushdi.\n👤 {user}"
   },
   "tgc": {
     "title": "Giftni Telegram profilingizga chiqaring",
