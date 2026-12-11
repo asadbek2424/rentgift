@@ -1722,6 +1722,9 @@ def test_admin_credit_sends_the_topup_message():
         async def user_text(self, uid, key, **kw):
             sent.append((uid, key, kw["amount"], kw["balance"]))
 
+        async def admin_balance_added(self, uid, amount, balance, skip=None):
+            sent.append(("admins", uid, amount, skip))
+
     async def run():
         await init_db()
         await svc.upsert_user(751, "Qirol")
@@ -1732,5 +1735,5 @@ def test_admin_credit_sends_the_topup_message():
             await wallet.admin_adjust(751, -1000, 1)               # taking money back sends nothing
         finally:
             context._ctx = old
-        assert sent == [(751, "topup_ok", 5000, new)]
+        assert sent == [(751, "topup_ok", 5000, new), ("admins", 751, 5000, 1)]
     _a.run(run())

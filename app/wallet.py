@@ -77,6 +77,9 @@ async def admin_adjust(user_id: int, delta: int, admin_id: int) -> int:
             notify = getattr(get_context().notifier, "user_text", None)
             if notify:
                 await notify(user_id, "topup_ok", amount=int(delta), balance=int(balance), tab="balance")
+            tell_admins = getattr(get_context().notifier, "admin_balance_added", None)
+            if tell_admins:
+                await tell_admins(user_id, int(delta), int(balance), skip=admin_id)
         except Exception as exc:  # noqa: BLE001
             log.warning("Balance notice to %s failed: %s", user_id, exc)
     return balance

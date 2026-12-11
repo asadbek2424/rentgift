@@ -481,7 +481,8 @@
     "premium_manual": "💎 <b>Premium 1 month #{id} — activate by hand</b>\nRecipient: @{to}\n💰 Paid: {amount} (from the balance)\n\nActivate Premium for @{to} and tap «Done» (or refund).",
     "gone_refunded": "ℹ️ #{id}: «{name}» became unavailable after payment — {amount} was refunded to the customer's balance automatically. Nothing to do.\n<code>{error}</code>",
     "lb_winners": "🏆 The weekly leaderboard has ended. Winners:\n\n{lines}\n\nPay the prizes in the «Leaderboard» section of the admin panel.",
-    "lb_no_winners": "🏁 The weekly leaderboard has ended, but nobody reached the minimum of {min} points — no winners this week, the prizes stay with you."
+    "lb_no_winners": "🏁 The weekly leaderboard has ended, but nobody reached the minimum of {min} points — no winners this week, the prizes stay with you.",
+    "balance_added": "💰 Balance topped up: <b>+{amount} sum</b>\n👤 {user}\nCurrent balance: {balance} sum"
   },
   "tgc": {
     "title": "Show the gift on your Telegram profile",

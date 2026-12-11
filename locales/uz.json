@@ -481,7 +481,8 @@
     "premium_manual": "💎 <b>Premium 1 oy #{id} — qo'lda ulang</b>\nQabul qiluvchi: @{to}\n💰 To'landi: {amount} (balansdan)\n\nPremium'ni @{to} ga ulang va «Bajarildi» ni bosing (yoki pulni qaytaring).",
     "gone_refunded": "ℹ️ #{id}: «{name}» to'lovdan keyin band bo'lib qoldi — {amount} mijoz balansiga avtomatik qaytarildi. Hech narsa qilish shart emas.\n<code>{error}</code>",
     "lb_winners": "🏆 Haftalik reyting yakunlandi. G'oliblar:\n\n{lines}\n\nSovrinlarni admin paneldagi «Reyting» bo'limidan balansga tushiring.",
-    "lb_no_winners": "🏁 Haftalik reyting yakunlandi, lekin hech kim sovrin uchun minimal {min} ballga yetmadi — bu hafta g'olib yo'q, sovrinlar sizda qoladi."
+    "lb_no_winners": "🏁 Haftalik reyting yakunlandi, lekin hech kim sovrin uchun minimal {min} ballga yetmadi — bu hafta g'olib yo'q, sovrinlar sizda qoladi.",
+    "balance_added": "💰 Balans to'ldirildi: <b>+{amount} so'm</b>\n👤 {user}\nJoriy balans: {balance} so'm"
   },
   "tgc": {
     "title": "Giftni Telegram profilingizga chiqaring",

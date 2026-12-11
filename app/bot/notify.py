@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import logging
 
 from aiogram import Bot
@@ -80,6 +81,19 @@ class BotNotifier:
                                    InlineKeyboardButton(text=t(lang, "admin.btn_reject"), callback_data=f"t:reject:{topup.id}")])
             await self._send(admin_id, t(lang, f"admin.{key}", id=topup.id, user=who, amount=fmt_sum(int(topup.amount_uzs)),
                                          **params), keyboard)
+
+    async def admin_balance_added(self, user_id: int, amount: int, balance: int, skip: int | None = None) -> None:
+        """Money added to a customer's balance from the panel or /balance: every admin but the one who did it is told."""
+        async with Session() as session:
+            customer = await session.get(User, user_id)
+        who = (f"{customer.first_name} {customer.last_name}".strip() if customer else str(user_id)) + \
+            (f" (@{customer.username})" if customer and customer.username else "") + f" · id {user_id}"
+        for admin_id in get_settings().admin_ids:
+            if admin_id == skip:
+                continue
+            lang = await user_lang(admin_id)
+            await self._send(admin_id, t(lang, "admin.balance_added", user=html.escape(who), amount=fmt_sum(int(amount)),
+                                         balance=fmt_sum(int(balance))))
 
     async def purchase_receipt(self, purchase, png: bytes, admin_key: str, user_key: str, error: str = "") -> None:
         """Manual purchase paid from the balance: the receipt picture goes to the admins (incl. MANUAL_ADMIN_USERNAME
